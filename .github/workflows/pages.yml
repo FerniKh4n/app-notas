@@ -22,11 +22,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Generar la web (usuario y contraseña desde los Secrets)
+      - name: Generar la web (contraseña y Firebase desde los Secrets)
         run: node build/build.mjs
         env:
           APP_USER: ${{ secrets.APP_USER }}
           APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
+          FIREBASE_CONFIG: ${{ secrets.FIREBASE_CONFIG }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

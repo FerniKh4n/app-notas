@@ -426,7 +426,7 @@ function renderBanner(){
   if (!storageOK && !noDb) h += `<div class="bn err"><b>Atención:</b> no se ha podido guardar el último cambio. Descarga una copia desde Ajustes y vuelve a intentarlo.</div>`;
   if (state && !noDb && !loadFail && dataIn(state)) {
     const lb = state.lastBackup ? new Date(state.lastBackup) : null, days = lb ? Math.floor((Date.now() - lb.getTime()) / 86400000) : null;
-    if (days === null || days >= 7) h += `<div class="bn"><span>${days === null ? 'Todavía no has hecho ninguna copia de seguridad.' : `Tu última copia de seguridad es de hace ${days} días.`} Los datos viven en este navegador.</span><button class="b sm" data-act="export">Descargar copia ahora</button></div>`;
+    if (days === null || days >= 7) h += `<div class="bn"><span>${days === null ? 'Todavía no has hecho ninguna copia de seguridad.' : `Tu última copia de seguridad es de hace ${days} días.`} Conviene tener también una copia propia.</span><button class="b sm" data-act="export">Descargar copia ahora</button></div>`;
   }
   $('banner').innerHTML = h;
 }
@@ -811,11 +811,11 @@ function viewDatos(g){
   const lb = state.lastBackup ? new Date(state.lastBackup).toLocaleString('es-ES') : 'nunca';
   return `<h2>Ajustes y copias de seguridad</h2>
   ${colorCard()}
-  <div class="card"><h3 style="margin-top:0">Copia de seguridad</h3><p>Lo que escribes se guarda solo, <b>cifrado con tu contraseña, en este navegador y en este ordenador</b>. No se envía a ningún servidor ni se sincroniza con otros equipos: si borras los datos del navegador o cambias de ordenador, los perderías. Por eso conviene descargar una copia (.json) cada semana; también sirve para pasar tus datos a otro equipo.</p>
+  <div class="card"><h3 style="margin-top:0">Copia de seguridad</h3><p>Lo que escribes se guarda solo en <b>tu base de datos de Firebase (Firestore)</b>, protegida con tu usuario: lo tienes igual desde cualquier ordenador y en este navegador no se guarda nada. Aun así conviene descargar una copia (.json) de vez en cuando por si acaso.</p>
   <p class="muted">Última copia de seguridad: ${lb}</p>
   <div class="row"><button class="b" data-act="export">Descargar copia de seguridad (.json)</button>
   <label class="b sec" style="cursor:pointer">Restaurar desde copia…<input type="file" accept=".json,application/json" data-chg="import" style="display:none"></label></div></div>
-  <div class="card"><h3 style="margin-top:0">Borrar todo</h3><p class="muted">Elimina todos los grupos, alumnado, instrumentos y notas guardados en este navegador y deja el programa como nuevo (grupo vacío). Haz antes una copia si no estás seguro.</p><button class="b dan" data-act="wipe">Borrar todos los datos</button></div>
+  <div class="card"><h3 style="margin-top:0">Borrar todo</h3><p class="muted">Elimina todos los grupos, alumnado, instrumentos y notas guardados en tu base de datos y deja el programa como nuevo (grupo vacío). Haz antes una copia si no estás seguro.</p><button class="b dan" data-act="wipe">Borrar todos los datos</button></div>
   <div class="card"><h3 style="margin-top:0">Cómo calcula este programa</h3>
   <ul><li><b>Calificación numérica:</b> en Bachillerato la calificación es de 0 a 10 <b>sin decimales</b>. La calificación de la evaluación siempre es un entero, redondeado como elijas en el Resumen (al entero más próximo, o siempre hacia arriba para favorecer al alumnado). Si activas «Decimales en instrumentos y criterios», las notas de los instrumentos y de cada criterio guardan hasta 2 decimales (como en una hoja de cálculo) y solo se redondea la calificación; si lo desactivas, todo son enteros, como pide la instrucción.</li>
   <li><b>Nota de cada criterio:</b> se obtiene con el procedimiento que elijas en el Resumen (media, más repetido, mediana, último alcanzado o mayor), a partir de todas las evidencias de ese criterio. Debe coincidir con los criterios de calificación de tu programación didáctica.</li>
@@ -990,7 +990,7 @@ document.addEventListener('click', async e => {
       }
       break;
     case 'wipe': {
-      if (await ask('Se borrarán TODOS los datos guardados en este navegador para este programa. ¿Seguro?') && (await ask('Última confirmación: no se puede deshacer salvo que tengas una copia de seguridad.', 'Borrar todo'))) {
+      if (await ask('Se borrarán TODOS los datos guardados en tu base de datos para este programa. ¿Seguro?') && (await ask('Última confirmación: no se puede deshacer salvo que tengas una copia de seguridad.', 'Borrar todo'))) {
         allowEmpty = true; state = seedState(); normalizeState(); save(); render();
       }
       break;

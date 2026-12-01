@@ -4,4 +4,7 @@ dist/
 .env
 .env.*
 node_modules/
+# Copias de seguridad con datos de alumnado: nunca se suben
+copia_*.json
+*.backup.json
 .claude/

@@ -12,9 +12,9 @@
 html,body{margin:0;height:100%}
 body{font-family:Arial,Helvetica,sans-serif;font-size:14px;color:var(--txt);background:var(--bg)}
 [hidden]{display:none!important}
-/* ---------- login ---------- */
-#login{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px 16px}
-.card{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px rgba(20,39,72,.10);width:100%;max-width:380px;padding:26px 24px}
+#login,#loading{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+#loading{color:var(--mut);text-align:center}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px rgba(20,39,72,.10);width:100%;max-width:400px;padding:26px 24px}
 .brand{display:flex;align-items:center;gap:10px;margin-bottom:4px}
 .logo{width:34px;height:34px;border-radius:8px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:17px}
 h1{font-size:19px;margin:0;color:var(--navy)}
@@ -22,17 +22,14 @@ p.sub{color:var(--mut);margin:4px 0 18px;font-size:13px}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--mut);margin-bottom:12px}
 input[type=text],input[type=password]{font:inherit;font-size:15px;padding:9px 10px;border:1px solid var(--line);border-radius:6px;color:var(--txt);background:#fff}
 input:focus{outline:3px solid #9DB9E8;outline-offset:0;border-color:var(--navy2)}
-label.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--txt);margin:4px 0 16px}
-label.chk small{display:block;color:var(--mut);font-size:12px}
-button.b{font:inherit;font-weight:700;border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:6px;padding:10px 14px;cursor:pointer;width:100%}
+button.b{font:inherit;font-weight:700;border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:6px;padding:10px 14px;cursor:pointer;width:100%;margin-top:6px}
 button.b:hover{background:var(--navy2)}
 button.b:disabled{opacity:.6;cursor:wait}
 button.b.sec{background:#fff;color:var(--navy)}
 button.b.sec:hover{background:#EAF0FA}
-button.link{background:none;border:0;color:var(--err);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:0;margin-top:12px}
-.msg{min-height:18px;font-size:13px;color:var(--err);margin:0 0 10px}
+.msg{min-height:18px;font-size:13px;color:var(--err);margin:0 0 6px}
 .note{background:#FFF4D6;border:1px solid #E7CF86;border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:14px}
-/* ---------- app ---------- */
+p.small{color:var(--mut);font-size:12px;margin:12px 0 0}
 #app{height:100%;display:flex;flex-direction:column}
 header.bar{background:var(--deep);color:#fff;display:flex;align-items:center;gap:10px;padding:6px 14px;flex-wrap:wrap}
 header.bar .logo{width:26px;height:26px;font-size:13px;border-radius:6px;background:#fff;color:var(--deep)}
@@ -48,21 +45,26 @@ iframe{flex:1;width:100%;border:0;background:var(--bg)}
 </head>
 <body>
 
+<section id="loading">Cargando…</section>
+
 <section id="login" hidden>
-  <form class="card" id="loginForm" autocomplete="on">
+  <form class="card" id="loginForm">
     <div class="brand"><div class="logo">N</div><h1>APP Notas</h1></div>
     <p class="sub">Registro de evaluación LOMLOE Canarias</p>
-    <div id="recoverNote" class="note" hidden><b>La contraseña ha cambiado.</b> Para abrir los datos ya guardados en este navegador, escribe también el usuario y la contraseña <b>anteriores</b>.</div>
     <label class="f">Usuario<input type="text" id="user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
     <label class="f">Contraseña<input type="password" id="pass" name="password" autocomplete="current-password" required></label>
-    <div id="oldBox" hidden>
+
+    <div id="noData" hidden>
+      <div class="note"><b>No hay datos para esta contraseña.</b> Si es la primera vez, crea tu espacio. Si has cambiado la contraseña, escribe la <b>anterior</b> para recuperar tus datos.</div>
       <label class="f">Usuario anterior<input type="text" id="oldUser" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
       <label class="f">Contraseña anterior<input type="password" id="oldPass" autocomplete="off"></label>
+      <button class="b sec" id="btnRecover" type="button">Recuperar con la contraseña anterior</button>
+      <button class="b sec" id="btnCreate" type="button">Es la primera vez: crear mi espacio</button>
     </div>
-    <label class="chk"><input type="checkbox" id="remember"><span>Recordar en este equipo<small>No lo marques en ordenadores compartidos.</small></span></label>
+
     <p class="msg" id="msg" role="alert"></p>
     <button class="b" id="go" type="submit">Entrar</button>
-    <button class="link" id="reset" type="button" hidden>No recuerdo la contraseña anterior: empezar de cero en este navegador</button>
+    <p class="small">Por seguridad no se guarda nada en este navegador: al recargar o cerrar la página hay que volver a entrar.</p>
   </form>
 </section>
 
@@ -76,124 +78,163 @@ iframe{flex:1;width:100%;border:0;background:var(--bg)}
   <iframe id="frame" title="Registro de evaluación"></iframe>
 </section>
 
-<script>
-(function () {
-  'use strict';
-  var CURSOS = [
-    { id: 'mci', name: '1.º Bach · Matemáticas Aplicadas a las CC. SS. I (MCI)' },
-    { id: 'mma', name: '4.º ESO · Matemáticas A (MMA)' },
-    { id: 'uec', name: '1.º ESO · Tecnología y Digitalización (UEC)' }
-  ];
-  var K_SESSION = 'notas.dek', K_WRAP = 'notas.wrap', K_CURSO = 'notas.curso', ITER = 600000;
-  var $ = function (id) { return document.getElementById(id); };
-  var enc = new TextEncoder();
-  var b64 = function (buf) { var s = '', a = new Uint8Array(buf); for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); };
-  var unb64 = function (s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); };
-  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
-  function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return null; } }
+<script type="module">
+/* ============================================================
+   Acceso y datos
+   - La contraseña se comprueba con auth.json (generado en GitHub desde los Secrets).
+   - Con usuario+contraseña se deriva (PBKDF2) la clave y el identificador de tu "llavero"
+     en Firestore. El llavero guarda, cifrada, la clave de datos y el identificador de tu
+     "cofre". Todas las notas se cifran (AES-256-GCM) antes de enviarse a Firestore.
+   - Nada se guarda en el navegador: las claves solo viven en la memoria de esta página.
+   ============================================================ */
+const CURSOS = [
+  { id: 'mci', name: '1.º Bach · Matemáticas Aplicadas a las CC. SS. I (MCI)' },
+  { id: 'mma', name: '4.º ESO · Matemáticas A (MMA)' },
+  { id: 'uec', name: '1.º ESO · Tecnología y Digitalización (UEC)' }
+];
+const ITER = 600000, KR_SALT = 'app-notas/llavero/v1';
+const $ = id => document.getElementById(id);
+const show = id => ['loading', 'login', 'app'].forEach(s => $(s).hidden = s !== id);
+const enc = new TextEncoder(), dec = new TextDecoder();
+const b64 = buf => { let s = ''; const a = new Uint8Array(buf); for (let i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const hex = buf => [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('');
+const creds = (u, p) => u.trim().toLowerCase() + '\n' + p;
 
-  function creds(u, p) { return u.trim().toLowerCase() + '\n' + p; }
-  async function derive(c, saltB64, iter) {
-    var base = await crypto.subtle.importKey('raw', enc.encode(c), 'PBKDF2', false, ['deriveKey']);
-    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: unb64(saltB64), iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+/* Restos de versiones anteriores guardados en el navegador: se eliminan. */
+try { Object.keys(localStorage).filter(k => k.startsWith('notas.')).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+try { Object.keys(sessionStorage).filter(k => k.startsWith('notas.')).forEach(k => sessionStorage.removeItem(k)); } catch (e) {}
+try { ['app-notas', 'firebase-heartbeat-database', 'firestore/[DEFAULT]/app-notas-fer/main'].forEach(n => indexedDB.deleteDatabase(n)); } catch (e) {}
+
+/* Firestore por su API REST: sin SDK, sin caché y sin nada guardado en el navegador. */
+let auth, FS;
+function fsErr(status) { const e = new Error('firestore ' + status); e.code = status === 403 ? 'permission-denied' : 'unavailable'; return e; }
+const fsUrl = p => FS.base + p.split('/').map(encodeURIComponent).join('/') + '?key=' + encodeURIComponent(FS.key);
+async function fsGet(p) {
+  const r = await fetch(fsUrl(p), { cache: 'no-store' });
+  if (r.status === 404) return null;
+  if (!r.ok) throw fsErr(r.status);
+  const f = (await r.json()).fields || {};
+  return { iv: f.iv && f.iv.stringValue, ct: f.ct && f.ct.stringValue };
+}
+async function fsSet(p, o) {
+  const body = { fields: { iv: { stringValue: o.iv }, ct: { stringValue: o.ct }, t: { integerValue: String(Date.now()) } } };
+  const r = await fetch(fsUrl(p), { method: 'PATCH', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (!r.ok) throw fsErr(r.status);
+}
+async function fsDel(p) { const r = await fetch(fsUrl(p), { method: 'DELETE', cache: 'no-store' }); if (!r.ok && r.status !== 404) throw fsErr(r.status); }
+
+try {
+  const [a, c] = await Promise.all(['auth.json', 'firebase-config.json'].map(f => fetch(f, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(f); return r.json(); })));
+  auth = a; FS = { key: c.apiKey, base: 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(c.projectId) + '/databases/(default)/documents/' };
+} catch (e) {
+  $('loading').textContent = 'Falta la configuración de la web (' + e.message + '). Revisa los secretos APP_USER, APP_PASSWORD y FIREBASE_CONFIG en GitHub.';
+  throw e;
+}
+show('login'); $('user').focus();
+
+async function pbkdf2(c, salt, iter, bits) {
+  const base = await crypto.subtle.importKey('raw', enc.encode(c), 'PBKDF2', false, ['deriveBits']);
+  return crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base, bits);
+}
+const aesKey = (raw, usage) => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, usage || ['encrypt', 'decrypt']);
+async function seal(key, bytes) { const iv = crypto.getRandomValues(new Uint8Array(12)); return { iv: b64(iv), ct: b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, bytes)) }; }
+async function open(key, o) { return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(o.iv) }, key, unb64(o.ct))); }
+
+async function checkPassword(c) {
+  const k = await aesKey(await pbkdf2(c, unb64(auth.salt), auth.iter, 256), ['decrypt']);
+  try { return dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(auth.iv) }, k, unb64(auth.ct))) === 'ok'; } catch (e) { return false; }
+}
+/* Llavero: identificador (público solo para quien conoce la contraseña) y clave que lo abre. */
+async function keyring(c) {
+  const bits = new Uint8Array(await pbkdf2(c, enc.encode(KR_SALT), ITER, 512));
+  return { id: hex(await crypto.subtle.digest('SHA-256', bits.slice(32))), key: await aesKey(bits.slice(0, 32)) };
+}
+const krPath = id => 'llaveros/' + id;
+async function readKeyring(kr) {
+  const s = await fsGet(krPath(kr.id)); if (!s) return null;
+  return JSON.parse(dec.decode(await open(kr.key, s)));   // { vault, dek }
+}
+async function writeKeyring(kr, secret) { await fsSet(krPath(kr.id), await seal(kr.key, enc.encode(JSON.stringify(secret)))); }
+
+/* ---------- sesión en memoria ---------- */
+let session = null;   // { vault, key }
+const docId = (curso, path) => (curso + '__' + path).replace(/\//g, '__');
+const dataPath = (curso, path) => 'cofres/' + session.vault + '/docs/' + docId(curso, path);
+window.notasStore = {
+  ready: () => !!session,
+  async get(curso, path) {
+    if (!session) throw new Error('sin sesión');
+    const s = await fsGet(dataPath(curso, path));
+    if (!s) return { exists: false, data: () => undefined };
+    const d = JSON.parse(dec.decode(await open(session.key, s)));
+    return { exists: true, data: () => d };
+  },
+  async set(curso, path, data) {
+    if (!session) throw new Error('sin sesión');
+    await fsSet(dataPath(curso, path), await seal(session.key, enc.encode(JSON.stringify(data))));
   }
-  async function wrapDek(c, dek) {
-    var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-    var kek = await derive(c, b64(salt), ITER);
-    var ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, kek, dek);
-    ls(K_WRAP, JSON.stringify({ iter: ITER, salt: b64(salt), iv: b64(iv), ct: b64(ct) }));
-  }
-  async function unwrapDek(c, w) {
-    var kek = await derive(c, w.salt, w.iter);
-    return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(w.iv) }, kek, unb64(w.ct)));
-  }
+};
+async function startSession(secret) { session = { vault: secret.vault, key: await aesKey(unb64(secret.dek)) }; $('pass').value = ''; $('oldPass').value = ''; showApp(); }
 
-  var auth = null;
-  async function loadAuth() {
-    if (auth) return auth;
-    var r = await fetch('auth.json', { cache: 'no-store' });
-    if (!r.ok) throw new Error('auth');
-    auth = await r.json(); return auth;
-  }
+/* ---------- formulario ---------- */
+const msg = t => { $('msg').textContent = t || ''; };
+function busy(on, t) { ['go', 'btnRecover', 'btnCreate'].forEach(i => $(i).disabled = on); $('go').textContent = on ? (t || 'Comprobando…') : 'Entrar'; }
+let pending = null;   // { c, kr } cuando la contraseña es correcta pero no hay llavero
 
-  function msg(t) { $('msg').textContent = t || ''; }
-  function busy(on, label) { $('go').disabled = on; $('go').textContent = on ? (label || 'Comprobando…') : ($('oldBox').hidden ? 'Entrar' : 'Recuperar y entrar'); }
-  function needRecover() { $('recoverNote').hidden = false; $('oldBox').hidden = false; $('reset').hidden = false; busy(false); $('oldUser').focus(); }
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault(); msg(''); busy(true);
+  try {
+    const c = creds($('user').value, $('pass').value);
+    if (!await checkPassword(c)) { msg('Usuario o contraseña incorrectos.'); $('pass').select(); return; }
+    busy(true, 'Abriendo tus datos…');
+    const kr = await keyring(c), secret = await readKeyring(kr);
+    if (secret) { $('noData').hidden = true; await startSession(secret); return; }
+    pending = { c, kr }; $('noData').hidden = false; $('oldUser').focus();
+  } catch (err) { msg(err && err.code === 'permission-denied' ? 'La base de datos ha rechazado el acceso: revisa las reglas de Firestore.' : 'No se ha podido conectar con la base de datos. Comprueba la conexión e inténtalo de nuevo.'); console.error(err); }
+  finally { busy(false); }
+});
+$('btnRecover').addEventListener('click', async () => {
+  if (!pending) return; msg(''); busy(true, 'Recuperando…');
+  try {
+    const oldKr = await keyring(creds($('oldUser').value, $('oldPass').value));
+    const secret = await readKeyring(oldKr).catch(() => null);
+    if (!secret) { msg('No hay datos con ese usuario y contraseña anteriores.'); return; }
+    await writeKeyring(pending.kr, secret);
+    try { await fsDel(krPath(oldKr.id)); } catch (e) {}
+    $('noData').hidden = true; await startSession(secret);
+  } catch (err) { msg('No se ha podido recuperar. Inténtalo de nuevo.'); console.error(err); }
+  finally { busy(false); }
+});
+$('btnCreate').addEventListener('click', async () => {
+  if (!pending) return; msg('');
+  if (!confirm('Se creará un espacio nuevo y vacío para esta contraseña. Si ya tenías datos con otra contraseña, usa «Recuperar». ¿Continuar?')) return;
+  busy(true, 'Creando…');
+  try {
+    const secret = { vault: hex(crypto.getRandomValues(new Uint8Array(32))), dek: b64(crypto.getRandomValues(new Uint8Array(32))) };
+    await writeKeyring(pending.kr, secret);
+    $('noData').hidden = true; await startSession(secret);
+  } catch (err) { msg('No se ha podido crear tu espacio. Revisa las reglas de Firestore.'); console.error(err); }
+  finally { busy(false); }
+});
 
-  $('loginForm').addEventListener('submit', async function (e) {
-    e.preventDefault(); msg(''); busy(true);
-    try {
-      var a;
-      try { a = await loadAuth(); } catch (err) { msg('No se encuentra la configuración de acceso (auth.json). Revisa que la web se haya publicado desde GitHub Actions con los secretos APP_USER y APP_PASSWORD.'); busy(false); return; }
-      var c = creds($('user').value, $('pass').value);
-      try {
-        var kek = await derive(c, a.salt, a.iter);
-        var ok = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(a.iv) }, kek, unb64(a.ct)));
-        if (ok !== 'ok') throw 0;
-      } catch (err) { msg('Usuario o contraseña incorrectos.'); busy(false); $('pass').select(); return; }
+/* ---------- aplicación ---------- */
+function logout() { session = null; pending = null; $('frame').removeAttribute('src'); $('noData').hidden = true; msg(''); show('login'); $('user').focus(); }
+$('salir').addEventListener('click', logout);
+window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.type === 'notas:logout') logout(); });
 
-      var w = null; try { w = JSON.parse(ls(K_WRAP) || 'null'); } catch (err) { w = null; }
-      var dek;
-      if (!w) {
-        dek = crypto.getRandomValues(new Uint8Array(32));
-        await wrapDek(c, dek);
-      } else {
-        try { dek = await unwrapDek(c, w); }
-        catch (err) {
-          if ($('oldBox').hidden) { needRecover(); return; }
-          try { dek = await unwrapDek(creds($('oldUser').value, $('oldPass').value), w); }
-          catch (err2) { msg('El usuario o la contraseña anteriores no son correctos.'); busy(false); return; }
-          await wrapDek(c, dek);
-        }
-      }
-      var k = b64(dek);
-      ss(K_SESSION, k);
-      if ($('remember').checked) ls(K_SESSION, k); else ls(K_SESSION, null);
-      $('pass').value = ''; $('oldPass').value = '';
-      showApp();
-    } catch (err) { msg('Ha ocurrido un error inesperado. Recarga la página e inténtalo de nuevo.'); busy(false); }
-  });
-
-  $('reset').addEventListener('click', function () {
-    if (!confirm('Se borrarán TODOS los datos guardados en este navegador (los tres cursos). Solo podrás recuperarlos desde una copia de seguridad .json. ¿Continuar?')) return;
-    ls(K_WRAP, null);
-    try { indexedDB.deleteDatabase('app-notas'); } catch (e) {}
-    $('recoverNote').hidden = true; $('oldBox').hidden = true; $('reset').hidden = true;
-    msg(''); busy(false);
-    $('loginForm').requestSubmit();
-  });
-
-  function logout() { ss(K_SESSION, null); ls(K_SESSION, null); location.replace(location.pathname); }
-  $('salir').addEventListener('click', logout);
-  window.addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.type === 'notas:logout') logout(); });
-
-  function cursoActual() {
-    var h = location.hash.slice(1), saved = ls(K_CURSO);
-    if (CURSOS.some(function (c) { return c.id === h; })) return h;
-    if (CURSOS.some(function (c) { return c.id === saved; })) return saved;
-    return CURSOS[0].id;
-  }
-  function abrir(id) {
-    var c = CURSOS.filter(function (x) { return x.id === id; })[0] || CURSOS[0];
-    ls(K_CURSO, c.id);
-    if (location.hash.slice(1) !== c.id) history.replaceState(null, '', '#' + c.id);
-    $('curso').value = c.id;
-    document.title = 'APP Notas · ' + c.name;
-    var src = 'cursos/' + c.id + '.html';
-    if ($('frame').getAttribute('src') !== src) $('frame').setAttribute('src', src);
-  }
-  function showApp() {
-    $('login').hidden = true; $('app').hidden = false;
-    $('curso').innerHTML = CURSOS.map(function (c) { return '<option value="' + c.id + '">' + c.name + '</option>'; }).join('');
-    abrir(cursoActual());
-  }
-  $('curso').addEventListener('change', function () { abrir(this.value); });
-  window.addEventListener('hashchange', function () { if (!$('app').hidden) abrir(cursoActual()); });
-
-  var k = ss(K_SESSION) || ls(K_SESSION);
-  if (k) { ss(K_SESSION, k); showApp(); }
-  else { $('login').hidden = false; $('user').focus(); }
-})();
+function cursoActual() { const h = location.hash.slice(1); return CURSOS.some(c => c.id === h) ? h : CURSOS[0].id; }
+function abrir(id) {
+  const c = CURSOS.find(x => x.id === id) || CURSOS[0];
+  if (location.hash.slice(1) !== c.id) history.replaceState(null, '', '#' + c.id);
+  $('curso').value = c.id; document.title = 'APP Notas · ' + c.name;
+  const src = 'cursos/' + c.id + '.html';
+  if ($('frame').getAttribute('src') !== src) $('frame').setAttribute('src', src);
+}
+$('curso').innerHTML = CURSOS.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+$('curso').addEventListener('change', function () { abrir(this.value); });
+window.addEventListener('hashchange', () => { if (!$('app').hidden) abrir(cursoActual()); });
+function showApp() { show('app'); abrir(cursoActual()); }
 </script>
 </body>
 </html>

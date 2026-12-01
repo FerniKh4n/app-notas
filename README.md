@@ -8,36 +8,49 @@ Registro de evaluación LOMLOE Canarias para tres cursos en una sola web, con se
 | 4.º ESO · Matemáticas A (MMA) | `site/cursos/mma.html` | IN–SB con rúbricas oficiales |
 | 1.º ESO · Tecnología y Digitalización (UEC) | `site/cursos/uec.html` | IN–SB con rúbricas oficiales |
 
-Cada curso conserva sus criterios, rúbricas, escala y procedimientos de cálculo.
+## Datos y acceso
 
-## Acceso y privacidad
+- **Login propio** con usuario y contraseña. No están en el repositorio: son los Secrets `APP_USER` y `APP_PASSWORD`; al publicar se genera `auth.json`, que solo contiene un verificador (PBKDF2-SHA256, 600 000 iteraciones).
+- **Datos en Cloud Firestore, cifrados en el navegador (AES-256-GCM)** antes de enviarse. Firestore solo ve texto cifrado.
+  - `llaveros/{id}`: la clave de datos y el identificador del cofre, cifrados con una clave derivada de la contraseña. El `id` también se deriva de la contraseña.
+  - `cofres/{cofre}/docs/{curso}__{documento}`: el estado de cada curso, cifrado.
+  - Las reglas (`firestore.rules`) no permiten listar colecciones: solo se puede leer o escribir un documento si se conoce su ruta, que solo se obtiene con la contraseña.
+- **En el navegador no se guarda nada** (ni localStorage, ni IndexedDB, ni caché de Firestore en disco). Al recargar la página hay que volver a entrar.
+- No se usa Firebase Authentication. La configuración web de Firebase va en el Secret `FIREBASE_CONFIG`.
+- Usa una contraseña larga (12+ caracteres): `auth.json` es público y la seguridad depende de ella.
 
-- La web pide **usuario y contraseña**. No están en este repositorio: se guardan como *Secrets* de GitHub (`APP_USER`, `APP_PASSWORD`) y el workflow genera con ellos un `auth.json` que solo contiene una sal y un verificador cifrado (PBKDF2-SHA256, 600 000 iteraciones). Usa una contraseña larga (12+ caracteres).
-- Las notas **no salen del navegador**: se guardan en IndexedDB **cifradas (AES-256-GCM)** con una clave que solo se desbloquea con tu contraseña. No hay servidor ni sincronización entre equipos.
-- Este repositorio no contiene datos de alumnado.
+## Puesta en marcha
 
-## Copias de seguridad (importante)
+1. Firestore → **Reglas**: pegar el contenido de `firestore.rules` y publicar.
+2. Secret con la configuración web de Firebase (JSON en una línea):
 
-Como los datos viven en el navegador, descarga una copia cada semana: dentro de cada curso, **Ajustes → Descargar copia de seguridad (.json)**. La misma opción sirve para pasar los datos a otro ordenador (**Restaurar desde copia…**).
+```powershell
+gh secret set FIREBASE_CONFIG -R FerniKh4n/app-notas
+```
 
-### Pasar los datos desde las apps de Claude
-
-1. Abre cada app en claude.ai → Ajustes → *Descargar copia de seguridad (.json)*.
-2. En esta web, elige el curso → Ajustes → *Restaurar desde copia…* y selecciona el archivo de ese curso.
+3. La primera vez que entres, la web te ofrecerá **crear tu espacio**.
 
 ## Cambiar la contraseña
 
 ```powershell
-gh secret set APP_PASSWORD
-gh workflow run pages.yml
+gh secret set APP_PASSWORD -R FerniKh4n/app-notas
 ```
 
-La próxima vez que entres, la web te pedirá también la contraseña anterior una sola vez para volver a cifrar los datos guardados en ese navegador.
+```powershell
+gh workflow run pages.yml -R FerniKh4n/app-notas
+```
+
+Al entrar con la nueva, elige **Recuperar con la contraseña anterior** (una sola vez).
+Si se olvida la contraseña y no hay copia .json, los datos no se pueden recuperar.
+
+## Copias de seguridad
+
+Dentro de cada curso: **Ajustes → Descargar copia de seguridad (.json)** y **Restaurar desde copia…**.
 
 ## Probar en local
 
 ```powershell
-# .env.local (no se sube): APP_USER=... y APP_PASSWORD=...
+# .env.local (no se sube): APP_USER=..., APP_PASSWORD=..., FIREBASE_CONFIG={"apiKey":"...",...}
 node build/build.mjs
 node build/serve.mjs 8080
 ```

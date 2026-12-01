@@ -1,8 +1,7 @@
-// Genera dist/ a partir de site/ y crea dist/auth.json con el usuario y la contraseña
-// que llegan por variables de entorno (APP_USER, APP_PASSWORD). En GitHub vienen de los
-// Secrets del repositorio; en local, opcionalmente, de un archivo .env.local (no se sube).
-// auth.json no contiene la contraseña: solo una sal y un "verificador" cifrado con una
-// clave derivada (PBKDF2-SHA256) de usuario + contraseña.
+// Genera dist/ a partir de site/ con dos archivos que NO están en el repositorio:
+//  - auth.json: verificador de la contraseña (APP_USER + APP_PASSWORD), sin la contraseña.
+//  - firebase-config.json: configuración web de Firebase (FIREBASE_CONFIG, JSON).
+// En GitHub los valores vienen de los Secrets; en local, opcionalmente, de .env.local (no se sube).
 import { pbkdf2Sync, randomBytes, createCipheriv } from 'node:crypto';
 import { cpSync, rmSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -19,14 +18,17 @@ if (existsSync(envFile)) {
     if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2];
   }
 }
+const fail = m => { console.error(m); process.exit(1); };
 
 const user = (process.env.APP_USER || '').trim().toLowerCase();
 const pass = process.env.APP_PASSWORD || '';
-if (!user || !pass) {
-  console.error('Faltan APP_USER y/o APP_PASSWORD (Secrets del repositorio en GitHub, o .env.local en local).');
-  process.exit(1);
-}
+if (!user || !pass) fail('Faltan APP_USER y/o APP_PASSWORD.');
 if (pass.length < 10) console.warn('Aviso: la contraseña tiene menos de 10 caracteres. Usa una más larga.');
+
+let cfg; try { cfg = JSON.parse(process.env.FIREBASE_CONFIG || ''); } catch { cfg = null; }
+const need = ['apiKey', 'authDomain', 'projectId', 'appId'];
+if (!cfg || need.some(k => !cfg[k])) fail('Falta FIREBASE_CONFIG o no es válido (JSON con ' + need.join(', ') + ').');
+const fb = Object.fromEntries(['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'].filter(k => cfg[k]).map(k => [k, cfg[k]]));
 
 const salt = randomBytes(16), iv = randomBytes(12);
 const key = pbkdf2Sync(Buffer.from(user + '\n' + pass, 'utf8'), salt, ITER, 32, 'sha256');
@@ -36,5 +38,6 @@ const ct = Buffer.concat([cipher.update('ok', 'utf8'), cipher.final(), cipher.ge
 rmSync(DIST, { recursive: true, force: true });
 cpSync(SITE, DIST, { recursive: true });
 writeFileSync(join(DIST, 'auth.json'), JSON.stringify({ v: 1, iter: ITER, salt: salt.toString('base64'), iv: iv.toString('base64'), ct: ct.toString('base64') }));
+writeFileSync(join(DIST, 'firebase-config.json'), JSON.stringify(fb));
 writeFileSync(join(DIST, '.nojekyll'), '');
-console.log('dist/ generado con auth.json');
+console.log('dist/ generado (Firebase: ' + fb.projectId + ')');

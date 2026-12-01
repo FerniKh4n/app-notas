@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Sin Firebase Authentication: la protección es que
+    //  1) todo se guarda cifrado (AES-256-GCM) desde el navegador, y
+    //  2) los documentos están en rutas de 64 caracteres que solo se pueden calcular con
+    //     la contraseña, y aquí NO se permite listar colecciones (solo leer/escribir
+    //     un documento cuya ruta ya conoces).
+    function isCipher() {
+      return request.resource.data.keys().hasOnly(['iv', 'ct', 't'])
+        && request.resource.data.iv is string && request.resource.data.ct is string
+        && request.resource.data.t is int;
+    }
+    match /llaveros/{id} {
+      allow get, delete: if id.size() == 64;
+      allow create, update: if id.size() == 64 && isCipher();
+    }
+    match /cofres/{vault}/docs/{docId} {
+      allow get, delete: if vault.size() == 64 && docId.size() < 120;
+      allow create, update: if vault.size() == 64 && docId.size() < 120 && isCipher();
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

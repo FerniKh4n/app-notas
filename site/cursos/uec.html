@@ -510,7 +510,7 @@ function renderBanner(){
     const lb = state.lastBackup ? new Date(state.lastBackup) : null;
     const days = lb ? Math.floor((Date.now() - lb.getTime()) / 86400000) : null;
     if (hasData && (days === null || days >= 7))
-      h += `<div class="bn"><span>${days === null ? 'Todavía no has hecho ninguna copia de seguridad.' : `Tu última copia de seguridad es de hace ${days} días.`} Los datos viven en este navegador.</span><button class="b sm" data-act="export">Descargar copia ahora</button></div>`;
+      h += `<div class="bn"><span>${days === null ? 'Todavía no has hecho ninguna copia de seguridad.' : `Tu última copia de seguridad es de hace ${days} días.`} Conviene tener también una copia propia.</span><button class="b sm" data-act="export">Descargar copia ahora</button></div>`;
   }
   $('banner').innerHTML = h;
 }
@@ -973,7 +973,7 @@ function viewAlumnado(g){
 function viewDatos(g){
   const lb = state.lastBackup ? new Date(state.lastBackup).toLocaleString('es-ES') : 'nunca';
   const where = PLATFORM === 'online'
-    ? `Lo que escribes se guarda solo, <b>cifrado con tu contraseña, en este navegador y en este ordenador</b>. No se envía a ningún servidor ni se sincroniza con otros equipos: si borras los datos del navegador o cambias de ordenador, los perderías. Por eso conviene descargar una copia (.json) cada semana; también sirve para pasar tus datos a otro equipo.`
+    ? `Lo que escribes se guarda solo en <b>tu base de datos de Firebase (Firestore)</b>, protegida con tu usuario: lo tienes igual desde cualquier ordenador y en este navegador no se guarda nada. Aun así conviene descargar una copia (.json) de vez en cuando por si acaso.`
     : `Todo lo que escribes se guarda <b>en este navegador, en este ordenador</b>. No se envía a ningún servidor. Si borras los datos del navegador, cambias de equipo o de navegador, los perderías: por eso conviene descargar una copia de vez en cuando.`;
   return `<h2>Ajustes y copias de seguridad</h2>
   ${colorCard()}
@@ -981,7 +981,7 @@ function viewDatos(g){
   <p class="muted">Última copia de seguridad: ${lb}</p>
   <div class="row"><button class="b" data-act="export">Descargar copia de seguridad (.json)</button>
   <label class="b sec" style="cursor:pointer">Restaurar desde copia…<input type="file" accept=".json,application/json" data-chg="import" style="display:none"></label></div></div>
-  <div class="card"><h3 style="margin-top:0">Borrar todo</h3><p class="muted">Elimina todos los grupos, alumnado, instrumentos y niveles ${PLATFORM === 'online' ? 'guardados en este navegador' : 'de este navegador'} y deja el programa como nuevo (grupo vacío).</p><button class="b dan" data-act="wipe">Borrar todos los datos</button></div>
+  <div class="card"><h3 style="margin-top:0">Borrar todo</h3><p class="muted">Elimina todos los grupos, alumnado, instrumentos y niveles ${PLATFORM === 'online' ? 'guardados en tu base de datos' : 'de este navegador'} y deja el programa como nuevo (grupo vacío).</p><button class="b dan" data-act="wipe">Borrar todos los datos</button></div>
   <div class="card"><h3 style="margin-top:0">Cómo calcula este programa</h3>
   <ul><li><b>Nivel de cada criterio:</b> se obtiene con el procedimiento que elijas en el Resumen (mediana, más repetido, último alcanzado o mayor nivel), a partir de todas las evidencias de ese criterio. Debe coincidir con tu programación didáctica.</li>
   <li><b>Apartados:</b> si un instrumento usa 3 ó 5 apartados por criterio, el nivel del criterio en ese instrumento es el más repetido entre los apartados (empate: el mayor). Si hay tres o más niveles distintos y ninguno se repite, lo decides tú con la rúbrica.</li>
@@ -1179,7 +1179,7 @@ document.addEventListener('click', async e => {
       }
       break;
     case 'wipe': {
-      const msg = PLATFORM === 'online' ? 'Se borrarán TODOS los datos guardados en este navegador para este programa. ¿Seguro?' : 'Se borrarán TODOS los datos de este navegador. ¿Seguro?';
+      const msg = PLATFORM === 'online' ? 'Se borrarán TODOS los datos guardados en tu base de datos para este programa. ¿Seguro?' : 'Se borrarán TODOS los datos de este navegador. ¿Seguro?';
       if (await ask(msg) && (await ask('Última confirmación: no se puede deshacer salvo que tengas una copia de seguridad.', 'Borrar todo'))) {
         Store.allowEmpty(); Store.wipe(); state = seedState(); normalizeState(); save(); render();
       }
