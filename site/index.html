@@ -206,9 +206,17 @@ $('btnRecover').addEventListener('click', async () => {
   } catch (err) { msg('No se ha podido recuperar. Inténtalo de nuevo.'); console.error(err); }
   finally { busy(false); }
 });
+let createArmed = false;
 $('btnCreate').addEventListener('click', async () => {
-  if (!pending) return; msg('');
-  if (!confirm('Se creará un espacio nuevo y vacío para esta contraseña. Si ya tenías datos con otra contraseña, usa «Recuperar». ¿Continuar?')) return;
+  if (!pending) { msg('Vuelve a pulsar «Entrar» primero.'); return; }
+  msg('');
+  if (!createArmed) {   // confirmación dentro de la página (sin cuadros del navegador, que a veces están bloqueados)
+    createArmed = true;
+    $('btnCreate').textContent = 'Pulsa otra vez para confirmar: crear un espacio nuevo y vacío';
+    msg('Si ya tenías datos con otra contraseña, usa «Recuperar con la contraseña anterior».');
+    return;
+  }
+  createArmed = false; $('btnCreate').textContent = 'Es la primera vez: crear mi espacio';
   busy(true, 'Creando…');
   try {
     const secret = { vault: hex(crypto.getRandomValues(new Uint8Array(32))), dek: b64(crypto.getRandomValues(new Uint8Array(32))) };
