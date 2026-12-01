@@ -1,0 +1,7 @@
+# Web generada (contiene auth.json): se crea en GitHub Actions, no se sube
+dist/
+# Credenciales locales de prueba: nunca se suben
+.env
+.env.*
+node_modules/
+.claude/

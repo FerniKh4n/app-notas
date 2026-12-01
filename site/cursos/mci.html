@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APP Notas 1º Bach MCI</title>
+<style>
+:root{
+  --navy:#1F3864; --navy2:#2F4B82; --bg:#F4F6FA; --line:#C9D1E0; --txt:#1B2433; --mut:#5B6678;
+  --IN:#F4B183; --SU:#FFE699; --BI:#C6E0B4; --NT:#9DC3E6; --SB:#B4A7D6;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:Arial,Helvetica,sans-serif;font-size:14px;color:var(--txt);background:var(--bg)}
+header.top{background:var(--navy);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header.top h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.2px}
+header.top .sp{flex:1}
+header.top select,header.top button{font:inherit}
+nav#tabs{background:#fff;border-bottom:1px solid var(--line);padding:0 12px;display:flex;gap:2px;flex-wrap:wrap}
+nav#tabs button{background:none;border:0;padding:11px 16px;font:inherit;font-weight:700;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent}
+nav#tabs button.on{color:var(--navy);border-bottom-color:var(--navy)}
+nav#tabs button:hover{color:var(--navy)}
+main#view{padding:16px 18px 40px;max-width:1500px;margin:0 auto}
+h2{font-size:18px;margin:6px 0 4px;color:var(--navy)}
+h3{font-size:15px;margin:18px 0 6px;color:var(--navy)}
+p.hint{color:var(--mut);margin:2px 0 12px;font-size:13px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut);font-weight:700}
+input[type=text],input[type=date],select,textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--txt)}
+textarea{width:100%;min-height:110px}
+a.b,label.b,button.b{font:inherit;font-weight:700;border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:5px;padding:7px 13px;cursor:pointer}
+button.b:disabled{opacity:.4;cursor:default}
+label.b:hover,button.b:hover{background:var(--navy2)}
+label.b.sec,button.b.sec{background:#fff;color:var(--navy)}
+label.b.sec:hover,button.b.sec:hover{background:#EAF0FA}
+button.b.dan{background:#fff;color:#B3261E;border-color:#B3261E}
+button.b.dan:hover{background:#FDECEA}
+button.b.sm{padding:3px 8px;font-size:12px}
+table{border-collapse:collapse;background:#fff}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:center;font-size:13px}
+th{background:var(--navy);color:#fff;font-weight:700;position:sticky;top:0;z-index:2}
+td.l,th.l{text-align:left}
+tr:nth-child(even) td.l{background:#FAFBFE}
+.scroll{overflow:auto;max-height:calc(100vh - 250px);border:1px solid var(--line);border-radius:6px;background:#fff}
+.scroll table{border:0}
+td.stick,th.stick{position:sticky;left:0;z-index:3;background:#fff}
+th.stick{background:var(--navy);z-index:4}
+td.lvcell{font-weight:700;min-width:46px}
+.lv-NP{background:#DDE1E8;color:#3B4556;box-shadow:inset 0 0 0 1px #9AA3B2} .lv-IN{background:var(--IN);color:var(--IN-t,#1B2433)} .lv-SU{background:var(--SU);color:var(--SU-t,#1B2433)} .lv-BI{background:var(--BI);color:var(--BI-t,#1B2433)} .lv-NT{background:var(--NT);color:var(--NT-t,#1B2433)} .lv-SB{background:var(--SB);color:var(--SB-t,#1B2433)}
+td.lvcell[data-act]{cursor:pointer}
+td.lvcell[data-act]:hover{outline:2px solid var(--navy);outline-offset:-2px}
+input.lv{width:100%;min-width:52px;height:30px;border:1px solid var(--line);border-radius:4px;background:#fff;font:inherit;font-weight:700;text-align:center;color:var(--txt);padding:0}
+input.lv.pt{min-width:38px;width:38px;font-size:12px}
+input.lv.lv-NP{background:#DDE1E8;color:#3B4556} input.lv.lv-IN{background:var(--IN);color:var(--IN-t,#1B2433)} input.lv.lv-SU{background:var(--SU);color:var(--SU-t,#1B2433)} input.lv.lv-BI{background:var(--BI);color:var(--BI-t,#1B2433)} input.lv.lv-NT{background:var(--NT);color:var(--NT-t,#1B2433)} input.lv.lv-SB{background:var(--SB);color:var(--SB-t,#1B2433)}
+input.lv:focus{outline:3px solid var(--navy);outline-offset:1px}
+input.lv.bad{border:2px solid #B3261E}
+button.sw{width:24px;height:24px;border:1px solid rgba(0,0,0,.25);border-radius:5px;cursor:pointer;padding:0}
+button.sw:hover{transform:scale(1.15)}
+button.sw.on{outline:3px solid var(--navy);outline-offset:1px}
+.swrow{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.leg{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 10px;font-size:12px}
+.chip{display:inline-block;padding:2px 8px;border-radius:10px;font-weight:700;font-size:12px;border:1px solid rgba(0,0,0,.12)}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;background:#E8ECF5;color:var(--navy);margin:1px 2px;font-weight:700}
+.tag.warn{background:#FFE9C7;color:#8A5300}
+.tag.div{background:#EADFF7;color:#4B2A7A}
+#banner .bn{background:#FFF4D6;border-bottom:1px solid #E7CF86;padding:8px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#banner .bn.err{background:#FDECEA;border-color:#E6A9A4}
+.modalbg{position:fixed;inset:0;background:rgba(15,25,45,.45);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:50;overflow:auto}
+.modal{background:#fff;border-radius:10px;max-width:760px;width:100%;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.modal h2{margin-top:0}
+.chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 14px;margin:6px 0}
+.chk label{display:flex;gap:6px;align-items:flex-start;font-size:13px;padding:2px 0}
+.muted{color:var(--mut)}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+.printhead{display:none}
+.foot{color:var(--mut);font-size:12px;margin-top:20px}
+.lvcell.nocount{opacity:.5;outline:1px dashed #7B879C;outline-offset:-3px}
+.ent-ok{background:#DDF2DD;color:#1E6B2E} .ent-np{background:#DDE1E8;color:#3B4556;box-shadow:inset 0 0 0 1px #9AA3B2} .ent-falta{background:#FDE2E2;color:#9B1C1C} .ent-curso{background:#FFF3C4;color:#7A5B00} .ent-off{background:#F3F5F9;color:#9AA3B2}
+td.ent{font-weight:700;font-size:12px;min-width:70px}
+.rubbox{border-radius:6px;padding:8px 10px;margin:8px 0;font-size:13px;border:1px solid rgba(0,0,0,.12)}
+.offbox{background:#F3F5F9;border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:8px 0;font-size:13px}
+tr.rubhl td,tr.rubhl th{background:#FFF3C4!important;color:#1B2433!important}
+section.rep{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin-bottom:14px}
+section.rep textarea{min-height:48px}
+@media print{
+  header.top,nav#tabs,#banner,.noprint,.foot{display:none!important}
+  body{background:#fff}
+  main#view{padding:0;max-width:none}
+  .scroll{max-height:none;overflow:visible;border:0}
+  th{position:static}
+  td.stick,th.stick{position:static}
+  .printhead{display:block;margin-bottom:8px}
+  .printhead h2{margin:0}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  @page{size:A4 landscape;margin:10mm}
+  section.rep{border:0;padding:0;margin:0;page-break-after:always}
+  section.rep textarea{border:0;resize:none;overflow:visible;padding:0}
+}
+</style>
+<script src="../claude-shim.js"></script>
+</head>
+<body>
+<header class="top noprint">
+  <h1>Registro de evaluación · LOMLOE Canarias · Matemáticas Aplicadas a las Ciencias Sociales I · 1.º Bachillerato</h1>
+  <div class="sp"></div>
+  <button class="b sec sm" id="undoB" data-act="undo" title="Deshacer (Ctrl+Z)" disabled>↶</button><button class="b sec sm" id="redoB" data-act="redo" title="Rehacer (Ctrl+Y)" disabled>↷</button>
+  <span id="saveState" style="font-size:12px;opacity:.85"></span>
+  <span>Grupo:</span>
+  <select id="groupSel"></select>
+  <button class="b sec sm" data-act="grpNew">+ Grupo</button>
+  <button class="b sec sm" data-act="grpRename">Renombrar</button>
+  <button class="b dan sm" data-act="grpDel">Eliminar</button>
+</header>
+<nav id="tabs" class="noprint"></nav>
+<div id="banner" class="noprint"></div>
+<main id="view"></main>
+<div id="modal"></div>
+<div id="dlg"></div>
+
+<script>
+/* ============================================================
+   DATOS Y LÓGICA. Bachillerato: calificación numérica de 0 a 10, sin decimales.
+   ============================================================ */
+const LV = ['IN','SU','BI','NT','SB'];            // bandas de color (equivalencia orientativa con la escala cualitativa)
+const LVNAME = {IN:'Insuficiente (0–4)', SU:'Suficiente (5)', BI:'Bien (6)', NT:'Notable (7–8)', SB:'Sobresaliente (9–10)', NP:'No presentado (cuenta como 0)'};
+const BANDTXT = {IN:'0–4', SU:'5', BI:'6', NT:'7–8', SB:'9–10'};
+const has = v => v !== undefined && v !== null && v !== '';
+const band = n => n < 5 ? 'IN' : n < 6 ? 'SU' : n < 7 ? 'BI' : n < 9 ? 'NT' : 'SB';
+const bc = v => !has(v) ? '' : (v === 'NP' ? 'NP' : band(Number(v)));     // clase de color de un valor
+const eff = v => v === 'NP' ? 0 : Number(v);                                // NP computa como 0 en todos los cálculos
+const fmtN = v => v === 'NP' ? 'NP' : String(v).replace('.', ',');           // 6.5 se muestra como 6,5
+const GRADES = [0,1,2,3,4,5,6,7,8,9,10];
+const CATS = ['Pruebas escritas','Actividades en clase','Cuaderno del profesor','Cuaderno del estudiante','Trabajos de investigación','Classroom'];
+const KEY = 'registroEvaluacionLOMLOE.mcs1bach.v1';
+const PROCS = {media:'Media (con redondeo)', repetido:'Más repetido (empate: el mayor)', mediana:'Mediana (con dos centrales: su media redondeada)', ultimo:'Último alcanzado', mayor:'Mayor nivel'};
+const EVALPROCS = {media:'Media de los criterios (con redondeo)', repetido:'Nota más repetida entre los criterios (empate: la mayor)', mediana:'Mediana de los criterios'};
+const ROUNDS = {near:'Al entero más próximo (x,5 sube)', up:'Siempre hacia arriba (favorece al alumnado)'};
+const DIVS = ['NEAE','NEE','DEA','TDAH','ACI','ACIS','Altas capacidades','Incorporación tardía','Otra'];
+const RUBI = n => n < 5 ? 0 : n < 7 ? 1 : n < 9 ? 2 : 3;
+const RUBLAB = ['Insuficiente (0–4)','Suficiente / Bien (5–6)','Notable (7–8)','Sobresaliente (9–10)'];
+
+/* Criterios de evaluación de 1.º Bachillerato (Decreto 30/2023): código, resumen propio y texto oficial. */
+const CRIT_PRESET = [
+["1.1","Emplear estrategias y herramientas (digitales) y modelizar problemas, reflexionando sobre el proceso","Emplear diferentes estrategias y herramientas, incluidas las digitales, valorando su eficiencia en cada caso, buscando un cambio de estrategia cuando sea necesario y reflexionando sobre el proceso realizado para describir, analizar y ampliar la comprensión de situaciones y modelizar problemas de la vida cotidiana y de las ciencias sociales."],
+["1.2","Obtener todas las soluciones de problemas con autonomía y actitud cooperativa","Obtener todas las posibles soluciones matemáticas de problemas con autonomía y actitud cooperativa, describiendo el procedimiento realizado, utilizando, si fuera necesario, tecnologías digitales, con el fin de resolver problemas de la vida cotidiana y de las ciencias sociales."],
+["2.1","Comprobar la validez matemática de las soluciones","Comprobar la validez matemática de las posibles soluciones de un problema utilizando el razonamiento y la argumentación, con el apoyo de tecnologías digitales, para obtener conclusiones lógicas de forma autónoma y valorar la fiabilidad del proceso seguido."],
+["2.2","Seleccionar la solución más adecuada según el contexto","Seleccionar la solución más adecuada de un problema en función del contexto usando el razonamiento y la argumentación con actitud respetuosa y con la ayuda de tecnologías digitales para contrastar su idoneidad y desarrollar el espíritu crítico y emprendedor."],
+["3.1","Formular e investigar conjeturas y problemas (guiado) con herramientas tecnológicas","Formular e investigar conjeturas y problemas de forma guiada, integrando el uso de herramientas tecnológicas, utilizando varias fuentes de información, planteándose preguntas, comprobando hipótesis mediante la observación, la experimentación y la indagación y confirmando su validez, con el objetivo de mejorar la destreza para resolver problemas en distintos contextos y establecer puentes entre situaciones concretas y las abstracciones matemáticas."],
+["4.1","Modificar y crear algoritmos (pensamiento computacional)","Modificar y crear algoritmos utilizando la abstracción para identificar los aspectos más relevantes, descomponiendo el problema en tareas más simples que se puedan codificar en un lenguaje apropiado y seleccionando las tecnologías más adecuadas para interpretar, modelizar y resolver situaciones problematizadas de la vida cotidiana y de las ciencias sociales."],
+["5.1","Conectar ideas matemáticas e investigar los vínculos entre ellas","Conectar las diferentes ideas matemáticas buscando, identificando e investigando los vínculos existentes a través de proyectos, problemas y tecnologías digitales para desarrollar una mayor comprensión de los conceptos, procedimientos y argumentos y ampliar recursos matemáticos."],
+["5.2","Resolver problemas aplicando conexiones entre ideas matemáticas","Resolver problemas de la vida cotidiana y de las ciencias sociales estableciendo y aplicando conexiones entre las diferentes ideas matemáticas, utilizando tecnologías digitales si fuera preciso, para generar una visión integrada de las matemáticas."],
+["6.1","Conectar las matemáticas con otras áreas (ciencias sociales) y la vida real","Establecer y aplicar conexiones entre ideas, conceptos y procedimientos matemáticos con otras áreas de conocimiento referentes a las ciencias sociales y con la vida real, reflexionando sobre dichos vínculos, buscando, seleccionando y contrastando información procedente de diferentes fuentes, mediante el uso de tecnologías digitales para modelizar y resolver problemas en situaciones diversas."],
+["6.2","Aportación de las matemáticas al progreso; matemáticos y matemáticas en la historia","Analizar la aportación de las matemáticas al progreso de la humanidad y estudiar el papel de matemáticas y matemáticos a lo largo de la historia, apreciando aspectos esenciales del patrimonio cultural y artístico para valorar su contribución al resolver situaciones complejas y diferentes retos que se plantean en las ciencias sociales."],
+["7.1","Representar conceptos, procedimientos e información matemática","Representar conceptos, procedimientos e información matemática activando y organizando conocimientos, de manera manual o digital, utilizando la tecnología más adecuada, para visualizar ideas y estructurar razonamientos matemáticos."],
+["7.2","Seleccionar y combinar formas de representación y tecnologías","Seleccionar, utilizar o combinar diversas formas de representación matemática y tecnologías, valorando su utilidad para crear y compartir información sobre proyectos, investigaciones o procesos matemáticos."],
+["8.1","Comunicar ideas matemáticas con organización, terminología y rigor","Mostrar organización y comprensión al comunicar hechos, ideas, conceptos y procedimientos de forma verbal, analítica y gráficamente, de manera individual y colectiva, con la terminología y el rigor apropiados, empleando o creando contenidos digitales en diversos medios y soportes para dotar de significado y consolidar los aprendizajes."],
+["8.2","Reconocer e interpretar el lenguaje matemático en distintos contextos","Reconocer el lenguaje matemático presente en diferentes contextos comprendiendo e interpretando textos orales, escritos y multimodales y emplearlo para comunicar la información."],
+["9.1","Perseverar ante la incertidumbre y gestionar las emociones","Perseverar en la consecución de objetivos ante situaciones de incertidumbre, identificando y gestionando emociones, reflexionando sobre las fortalezas y debilidades propias, con el fin de crear resiliencia, proteger la salud mental y mantener una actitud proactiva ante nuevos retos matemáticos."],
+["9.2","Aceptar y aprender de la crítica razonada; el error como aprendizaje","Aceptar y aprender de la crítica razonada respetando distintos puntos de vista con actitud dialogante, positiva y cooperativa al hacer frente a las diferentes situaciones de aprendizaje de las matemáticas, para integrar el error como parte del proceso de aprendizaje, construir una identidad positiva como estudiante de matemáticas y fomentar el bienestar personal y social."],
+["9.3","Participar activamente en equipos heterogéneos, con igualdad y respeto","Participar en tareas matemáticas de forma activa en equipos heterogéneos, respetando las emociones, experiencias y diversidad de los demás y escuchando su razonamiento, aplicando las habilidades sociales más propicias, rechazando todo tipo de discriminación y violencia, promoviendo activamente la igualdad y corresponsabilidad efectiva entre mujeres y hombres, y fomentando el bienestar grupal y las relaciones saludables, para responsabilizarse del rol asignado y de su contribución al grupo y normalizar situaciones de convivencia en igualdad."]
+];
+
+const DEFAULT_COLORS = { IN:'#F4B183', SU:'#FFE699', BI:'#C6E0B4', NT:'#9DC3E6', SB:'#B4A7D6' };
+const THEMES = [
+  ['Original',          { IN:'#F4B183', SU:'#FFE699', BI:'#C6E0B4', NT:'#9DC3E6', SB:'#B4A7D6' }],
+  ['Semáforo',          { IN:'#E57373', SU:'#FFD54F', BI:'#DCE775', NT:'#81C784', SB:'#4DB6AC' }],
+  ['Pastel suave',      { IN:'#FFD6D6', SU:'#FFF1C1', BI:'#D8F0D0', NT:'#CFE4FA', SB:'#E4D9F7' }],
+  ['Apto daltonismo',   { IN:'#D55E00', SU:'#F0E442', BI:'#009E73', NT:'#56B4E9', SB:'#CC79A7' }],
+  ['Escala de azules',  { IN:'#DCE9F7', SU:'#B7D1EE', BI:'#8DB6E3', NT:'#5F94D2', SB:'#2F6CB8' }],
+  ['Escala de grises',  { IN:'#F2F2F2', SU:'#D9D9D9', BI:'#BFBFBF', NT:'#8C8C8C', SB:'#595959' }]
+];
+const SWATCHES = ['#E57373','#F4B183','#FFB74D','#FFD54F','#FFE699','#F0E442','#DCE775','#C6E0B4','#81C784','#4DB6AC','#80CBC4','#9DC3E6',
+                  '#56B4E9','#64B5F6','#5F94D2','#2F6CB8','#B4A7D6','#9575CD','#CC79A7','#F48FB1','#D55E00','#009E73','#BFBFBF','#595959'];
+function textFor(hex){
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return '#1B2433';
+  const n = parseInt(m[1], 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  return (0.299*r + 0.587*g + 0.114*b) / 255 > 0.6 ? '#1B2433' : '#FFFFFF';
+}
+function applyColors(){
+  const root = document.documentElement.style;
+  LV.forEach(l => { root.setProperty('--' + l, state.colors[l]); root.setProperty('--' + l + '-t', textFor(state.colors[l])); });
+}
+
+function uid(){ return Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-3); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function critNum(code){ const p = String(code).split('.').map(Number); return (p[0]||0)*1000 + (p[1]||0); }
+function presetCriteria(){ return CRIT_PRESET.map(([code,desc,full]) => ({code,desc,full})); }
+function rubFor(c){ return c && c.rub && c.rub.some(Boolean) ? c.rub : null; }
+function rubText(c, v){ const R = rubFor(c); return R && has(v) && v !== 'NP' ? (R[RUBI(Number(v))] || '') : ''; }
+
+/* ---------- cálculo numérico (0–10, sin decimales) ---------- */
+function rnd(x, mode){ const r = mode === 'up' ? Math.ceil(x - 1e-9) : Math.floor(x + 0.5 + 1e-9); return Math.max(0, Math.min(10, r)); }
+const r2 = x => Math.round(x * 100 + 1e-9) / 100;                       // 2 decimales (solo con decimales activados)
+function media(arr, mode){ return rnd(arr.reduce((a, b) => a + b, 0) / arr.length, mode); }
+function moda(arr){                                            // en caso de empate gana la mayor
+  const c = {}; arr.forEach(v => c[v] = (c[v] || 0) + 1);
+  let best = '', bcnt = 0;
+  Object.keys(c).map(Number).sort((a, b) => a - b).forEach(v => { if (c[v] >= bcnt) { best = v; bcnt = c[v]; } });
+  return best;
+}
+function mediana(arr, mode, dec){ const v = [...arr].sort((a, b) => a - b), n = v.length; return n % 2 ? v[(n - 1) / 2] : (dec ? r2((v[n/2 - 1] + v[n/2]) / 2) : rnd((v[n/2 - 1] + v[n/2]) / 2, mode)); }
+/* Nivel de un criterio a partir de sus apartados (nap): hace falta tener todos; es la media redondeada. */
+function partsLevel(arr, n, mode, dec){
+  const f0 = (arr || []).filter(has);
+  if (!n || f0.length < n) return { level: '', status: 'inc' };
+  if (f0.every(v => v === 'NP')) return { level: 'NP', status: 'ok' };
+  return { level: dec ? r2(f0.map(eff).reduce((a, b) => a + b, 0) / f0.length) : media(f0.map(eff), mode), status: 'ok' };
+}
+function sortEv(evs){ return [...evs].sort((a,b) => a.date === b.date ? a.order - b.order : (a.date < b.date ? -1 : 1)); }
+/* Evidencias de un alumno en un criterio, hasta (acumulativo) o solo en la evaluación indicada. */
+function getEvidences(g, sid, ce, period, cum){
+  const out = [];
+  g.instruments.forEach((ins, idx) => {
+    if (ins.counts === false) return;
+    if (!ins.ces.includes(ce)) return;
+    if (cum ? ins.period > period : ins.period !== period) return;
+    const lv = (ins.levels[sid] || {})[ce];
+    if (!has(lv)) return;
+    out.push({ ins, lv: eff(lv), raw: lv, date: ins.date || '', order: idx });
+  });
+  // Observaciones del cuaderno del profesor con criterio y nota: cuentan como una evidencia más
+  (g.notes || []).forEach((n, idx) => {
+    if (!n.ce || !has(n.lv) || n.ce !== ce || n.sid !== sid) return;
+    const per = n.period || 1;
+    if (cum ? per > period : per !== period) return;
+    out.push({ ins: { id: 'note:' + n.id, name: 'Observación (cuaderno)', cat: 'Cuaderno del profesor', date: n.date || '', period: per, ces: [ce], levels: {}, parts: {}, counts: true, note: n.text }, lv: eff(n.lv), raw: n.lv, date: n.date || '', order: 100000 + idx });
+  });
+  return out;
+}
+function levelByProc(evs, proc, mode, dec){
+  if (!evs.length) return '';
+  const v = evs.map(e => e.lv);
+  if (proc === 'mayor') return Math.max(...v);
+  if (proc === 'ultimo') { const s = sortEv(evs); return s[s.length-1].lv; }
+  if (proc === 'mediana') return mediana(v, mode, dec);
+  if (proc === 'repetido') return moda(v);
+  return dec ? r2(v.reduce((a, b) => a + b, 0) / v.length) : media(v, mode);
+}
+/* Calificación de la evaluación a partir de las notas de los criterios que cuentan. */
+function evalLevel(lvls, ep, mode){
+  if (!lvls.length) return '';
+  if (ep === 'mediana') return rnd(mediana(lvls, mode, true), mode);      // la calificación de la evaluación siempre es un entero
+  if (ep === 'repetido') return rnd(moda(lvls), mode);
+  return media(lvls, mode);
+}
+function evalText(g){
+  const base = g.evalProc === 'mediana' ? 'mediana de las notas de los criterios' : g.evalProc === 'repetido' ? 'nota que más se repite entre los criterios (empate: la mayor)' : 'media de las notas de los criterios';
+  return base + (g.evalProc !== 'repetido' ? ', redondeo ' + (g.round === 'up' ? 'siempre hacia arriba' : 'al entero más próximo') : '') + (g.minEv ? ', contando solo los criterios con al menos ' + g.minEv + ' evidencias' : '');
+}
+function summary(g, period, cum, proc){
+  const minEv = g.minEv || 0;
+  return g.students.map(st => {
+    const per = {}, lvls = [];
+    g.criteria.forEach(c => {
+      const evs = getEvidences(g, st.id, c.code, period, cum);
+      const l = levelByProc(evs, proc, g.round, g.dec);
+      const counted = !minEv || evs.length >= minEv;
+      per[c.code] = { level: l, evs, counted, np: evs.length > 0 && evs.every(e => e.raw === 'NP') };
+      if (has(l) && counted) lvls.push(l);
+    });
+    return { st, per, n: lvls.length, pass: lvls.filter(x => x >= 5).length, fail: lvls.filter(x => x < 5).length, final: evalLevel(lvls, g.evalProc, g.round) };
+  });
+}
+function usedCriteria(g, period, cum){
+  const set = new Set();
+  g.instruments.forEach(ins => {
+    if (ins.counts === false) return;
+    if (cum ? ins.period > period : ins.period !== period) return;
+    Object.values(ins.levels).forEach(m => Object.keys(m).forEach(ce => { if (has(m[ce]) && ins.ces.includes(ce)) set.add(ce); }));
+  });
+  (g.notes || []).forEach(n => { if (n.ce && has(n.lv) && n.sid && (cum ? (n.period || 1) <= period : (n.period || 1) === period)) set.add(n.ce); });
+  return set;
+}
+/* Lee lo escrito en una casilla: '' (vacía), 'NP', un entero de 0 a 10, o null si no es válido. */
+function parseNota(s, dec){
+  s = String(s == null ? '' : s).trim().replace(',', '.');
+  if (s === '') return '';
+  if (/^(np|n)$/i.test(s)) return 'NP';
+  if (!(dec ? /^\d{1,2}(\.\d{1,2})?$/ : /^\d{1,2}$/).test(s)) return null;
+  const n = Number(s); return n >= 0 && n <= 10 ? n : null;
+}
+
+/* ------------------------ datos iniciales ------------------------ */
+function mkIns(name, cat, date, ces, o){ return Object.assign({ id: uid(), name, cat, date, period: 1, ces, counts: true, nap: 0, levels: {}, notes: {}, parts: {}, over: {} }, o || {}); }
+function baseGroup(){
+  return { id: uid(), name: '1.º Bachillerato ___', subject: 'Matemáticas Aplicadas a las Ciencias Sociales I', proc: 'media', evalProc: 'media', round: 'near', minEv: 0,
+    students: [], criteria: presetCriteria(), comments: {}, notes: [], instruments: [] };
+}
+function seedState(){ const g = baseGroup(); return { version: 2, groups: [g], lastBackup: null, ui: { groupId: g.id, tab: 'alumnado', period: 1, cum: true, showAll: false } }; }
+
+/* ------------------------ estado y guardado ------------------------ */
+let state, storageOK = true, noDb = false, loadFail = false, blocked = false, allowEmpty = false, hadData = false, dbRef = null, dbBak = null, saveTimer = null, chain = Promise.resolve();
+const dataIn = s => !!(s && s.groups && s.groups.some(g => (g.students || []).length || (g.instruments || []).length));
+function setSaveState(t){ const e = $('saveState'); if (e) e.textContent = t; }
+async function initStore(){
+  try {
+    if (typeof claude === 'undefined') return false;
+    const db = await claude.use('db'); if (!db) return false;
+    dbRef = db.doc('registro/main'); dbBak = db.doc('registro/respaldo'); return true;
+  } catch (e) { return false; }
+}
+function save(){
+  histTrack();
+  if (noDb || loadFail || !dbRef) return;
+  clearTimeout(saveTimer); setSaveState('Guardando…');
+  saveTimer = setTimeout(() => {
+    if (hadData && !dataIn(state) && !allowEmpty) { blocked = true; setSaveState('Sin guardar'); renderBanner(); return; }
+    blocked = false; allowEmpty = false; hadData = dataIn(state);
+    const json = JSON.stringify(state);
+    chain = chain.then(() => dbRef.set({ json, t: Date.now() })).then(() => { storageOK = true; setSaveState('Guardado ✓'); renderBanner(); }).catch(() => { storageOK = false; setSaveState('Error al guardar'); renderBanner(); });
+  }, 700);
+}
+function G(){
+  let g = state.groups.find(x => x.id === state.ui.groupId);
+  if (!g) { g = state.groups[0]; state.ui.groupId = g.id; }
+  return g;
+}
+function normalizeState(){
+  if (state.ui && !TABS.some(x => x[0] === state.ui.tab)) state.ui.tab = 'resumen';
+  state.groups.forEach(g => {
+    if (!PROCS[g.proc]) g.proc = 'media';
+    if (!EVALPROCS[g.evalProc]) g.evalProc = 'media';
+    if (!ROUNDS[g.round]) g.round = 'near';
+    g.dec = g.dec === true; g.minEv = g.minEv || 0; g.comments = g.comments || {}; g.notes = g.notes || [];
+    g.criteria.forEach(c => { const p = CRIT_PRESET.find(x => x[0] === c.code); if (p && !c.full && c.desc === p[1]) c.full = p[2]; });
+    g.students.forEach(s => { if (s.team == null) s.team = ''; if (s.div == null) s.div = ''; if (s.dnote == null) s.dnote = ''; });
+    g.instruments.forEach(i => { i.levels = i.levels || {}; i.notes = i.notes || {}; i.period = i.period || 1; i.ces = i.ces || []; i.parts = i.parts || {}; i.over = i.over || {}; i.nap = i.nap || 0; });
+  });
+  state.colors = Object.assign({}, DEFAULT_COLORS, state.colors || {});
+  state.ui = Object.assign({ groupId: state.groups[0].id, tab: 'resumen', instId: '', period: 1, cum: true, showAll: false, repSid: 'all', repRub: false, copy: { crit: false, fmt: 'num' } }, state.ui || {});
+  state.version = 2;
+}
+/* Si se cambia el redondeo, se recalculan los niveles que salen de apartados (salvo los decididos a mano). */
+function recomputeAll(g){
+  g.instruments.forEach(ins => { if (!ins.nap) return;
+    Object.keys(ins.parts || {}).forEach(sid => Object.keys(ins.parts[sid] || {}).forEach(ce => { if (!(ins.over && ins.over[sid] && ins.over[sid][ce])) recompute(ins, sid, ce); }));
+  });
+}
+
+/* ============================================================
+   INTERFAZ
+   ============================================================ */
+const TABS = [['resumen','Resumen'],['registro','Registro'],['entregas','Entregas'],['cobertura','Cobertura'],['informes','Informes'],['cuaderno','Cuaderno del profesor'],['instrumentos','Instrumentos'],['criterios','Criterios'],['alumnado','Alumnado'],['datos','Ajustes']];
+const $ = id => document.getElementById(id);
+function fmtDate(d){ if (!d) return '—'; const [y,m,dd] = d.split('-'); return `${dd}/${m}/${y.slice(2)}`; }
+function chip(v){ return has(v) ? `<span class="chip lv-${bc(v)}" title="${LVNAME[bc(v)]}">${fmtN(v)}</span>` : '<span class="muted">—</span>'; }
+const perName = p => ['1.ª','2.ª','3.ª'][p-1];
+
+/* ---------- deshacer / rehacer (historial de la sesión; no se guarda en la nube) ---------- */
+const HIST_MAX = 50;
+let hUndo = [], hRedo = [], hCur = null, hLast = 0, hApplying = false;
+const snapOf = () => { const o = Object.assign({}, state); delete o.ui; delete o.lastBackup; return JSON.stringify(o); };
+function histBtns(){
+  const u = $('undoB'), r = $('redoB'); if (!u || !r) return;
+  const nm = k => (TABS.find(x => x[0] === k) || [0, ''])[1];
+  const lu = hUndo[hUndo.length - 1], lr = hRedo[hRedo.length - 1];
+  u.disabled = !lu; r.disabled = !lr;
+  u.title = lu ? `Deshacer el último cambio (${nm(lu.tab)}) · Ctrl+Z` : 'No hay nada que deshacer';
+  r.title = lr ? `Rehacer el cambio (${nm(lr.tab)}) · Ctrl+Y` : 'No hay nada que rehacer';
+}
+function histReset(){ hUndo = []; hRedo = []; hCur = snapOf(); hLast = 0; histBtns(); }
+function histTrack(){
+  if (hApplying || hCur == null) return;
+  const n = snapOf(); if (n === hCur) return;
+  const now = Date.now(), top = hUndo[hUndo.length - 1];
+  if (!(top && now - hLast < 900 && top.tab === state.ui.tab && top.gid === state.ui.groupId)) {   // ediciones seguidas de lo mismo = un solo paso
+    hUndo.push({ s: hCur, tab: state.ui.tab, gid: state.ui.groupId }); if (hUndo.length > HIST_MAX) hUndo.shift();
+  }
+  hLast = now; hCur = n; hRedo = []; histBtns();
+}
+function histStep(dir){
+  const from = dir < 0 ? hUndo : hRedo, to = dir < 0 ? hRedo : hUndo;
+  const e = from.pop(); if (!e) return;
+  to.push({ s: hCur, tab: e.tab, gid: e.gid });
+  const keep = { ui: state.ui, lastBackup: state.lastBackup };
+  hApplying = true;
+  try {
+    state = Object.assign(JSON.parse(e.s), keep);
+    if (e.gid && state.groups.some(g => g.id === e.gid)) state.ui.groupId = e.gid;
+    state.ui.tab = e.tab; allowEmpty = true; modalClose();
+    render(); hCur = snapOf(); hLast = 0; save();
+  } finally { hApplying = false; }
+  histBtns();
+}
+document.addEventListener('keydown', e => {
+  if (dlgRes || !(e.ctrlKey || e.metaKey) || e.altKey) return;
+  const k = String(e.key).toLowerCase(), un = k === 'z' && !e.shiftKey, re = k === 'y' || (k === 'z' && e.shiftKey);
+  if (!un && !re) return;
+  const t = e.target;   // dentro de un cuadro de texto, Ctrl+Z deshace lo que se está escribiendo
+  if (t && t.matches && t.matches('textarea, select, input:not(.lv):not([type=checkbox]):not([type=radio])')) return;
+  e.preventDefault(); histStep(un ? -1 : 1);
+});
+
+/* ---------- diálogos propios (sustituyen a alert/confirm/prompt) ---------- */
+let dlgRes = null;
+function dlgShow(html){ $('dlg').innerHTML = `<div class="modalbg" style="z-index:90"><div class="modal" style="max-width:480px">${html}</div></div>`; }
+function dlgClose(v){ $('dlg').innerHTML = ''; const r = dlgRes; dlgRes = null; if (r) r(v); }
+function ask(msg, okText){ return new Promise(res => { dlgRes = res; dlgShow(`<p style="margin-top:0">${esc(msg)}</p><div class="row" style="justify-content:flex-end"><button class="b sec" data-dl="0">Cancelar</button><button class="b" data-dl="1" id="dlgOk">${esc(okText || 'Aceptar')}</button></div>`); setTimeout(() => { const b = $('dlgOk'); if (b) b.focus(); }, 30); }); }
+function tell(msg){ return new Promise(res => { dlgRes = () => res(); dlgShow(`<p style="margin-top:0">${esc(msg)}</p><div class="row" style="justify-content:flex-end"><button class="b" data-dl="1" id="dlgOk">Entendido</button></div>`); setTimeout(() => { const b = $('dlgOk'); if (b) b.focus(); }, 30); }); }
+function askText(msg, def){ return new Promise(res => { dlgRes = res; dlgShow(`<p style="margin-top:0">${esc(msg)}</p><input type="text" id="dlgIn" style="width:100%" value="${esc(def || '')}"><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="b sec" data-dl="0">Cancelar</button><button class="b" data-dl="T">Aceptar</button></div>`); setTimeout(() => { const i = $('dlgIn'); if (i) { i.focus(); i.select(); } }, 30); }); }
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-dl]'); if (!t) return;
+  const v = t.dataset.dl;
+  if (v === 'T') dlgClose($('dlgIn').value); else if (v === '1') dlgClose(true); else dlgClose(null);
+});
+document.addEventListener('keydown', e => {
+  if (!dlgRes) return;
+  if (e.key === 'Escape') { e.preventDefault(); dlgClose(null); }
+  else if (e.key === 'Enter' && e.target.id === 'dlgIn') { e.preventDefault(); dlgClose($('dlgIn').value); }
+}, true);
+
+function modalOpen(html){ $('modal').innerHTML = `<div class="modalbg" data-act="mclose"><div class="modal">${html}<div class="row" style="margin-top:14px;justify-content:flex-end"><button class="b sec" data-act="mclose">Cerrar</button></div></div></div>`; }
+function modalClose(){ $('modal').innerHTML = ''; }
+
+/* ---------- cabecera y avisos ---------- */
+function renderHeader(){
+  $('groupSel').innerHTML = state.groups.map(g => `<option value="${g.id}" ${g.id===state.ui.groupId?'selected':''}>${esc(g.name)}${g.subject?' · '+esc(g.subject):''}</option>`).join('');
+  $('tabs').innerHTML = TABS.map(([k,t]) => `<button class="${state.ui.tab===k?'on':''}" data-act="tab" data-v="${k}">${t}</button>`).join('');
+}
+function renderBanner(){
+  let h = '';
+  if (noDb) h += `<div class="bn err"><b>Aquí no se puede guardar:</b> vuelve a la página principal e inicia sesión. Lo que escribas ahora no se conserva.</div>`;
+  if (loadFail) h += `<div class="bn err"><span><b>No se han podido cargar tus datos guardados.</b> Para no sobrescribirlos, no se guardará nada hasta que carguen. No cambies nada y pulsa Reintentar.</span><button class="b sm" data-act="retryLoad">Reintentar</button></div>`;
+  if (blocked) h += `<div class="bn err"><b>Guardado detenido:</b> el registro ha quedado vacío y no se guarda para proteger tus datos. Recarga la página; si lo has vaciado a propósito, usa Ajustes → Borrar todos los datos.</div>`;
+  if (!storageOK && !noDb) h += `<div class="bn err"><b>Atención:</b> no se ha podido guardar el último cambio. Descarga una copia desde Ajustes y vuelve a intentarlo.</div>`;
+  if (state && !noDb && !loadFail && dataIn(state)) {
+    const lb = state.lastBackup ? new Date(state.lastBackup) : null, days = lb ? Math.floor((Date.now() - lb.getTime()) / 86400000) : null;
+    if (days === null || days >= 7) h += `<div class="bn"><span>${days === null ? 'Todavía no has hecho ninguna copia de seguridad.' : `Tu última copia de seguridad es de hace ${days} días.`} Los datos viven en este navegador.</span><button class="b sm" data-act="export">Descargar copia ahora</button></div>`;
+  }
+  $('banner').innerHTML = h;
+}
+function render(){
+  normalizeState(); applyColors();
+  renderHeader(); renderBanner();
+  const g = G(), v = $('view');
+  const views = { resumen: viewResumen, registro: viewRegistro, entregas: viewEntregas, cobertura: viewCobertura, informes: viewInformes, cuaderno: viewCuaderno, instrumentos: viewInstrumentos, criterios: viewCriterios, alumnado: viewAlumnado, datos: viewDatos };
+  v.innerHTML = (views[state.ui.tab] || viewResumen)(g);
+  v.insertAdjacentHTML('beforeend', `<div class="foot noprint">La calificación de la evaluación es un entero de 0 a 10 (Bachillerato). Todos los criterios pesan igual y los instrumentos no se ponderan (Instrucciones de evaluación y calificación 2026/27, Segunda). La tarea, la actitud, la asistencia y la puntualidad no se califican.</div>`);
+}
+function evalBar(extra){
+  const u = state.ui;
+  return `<div class="card noprint"><div class="row">
+   <label class="f">Evaluación<select data-chg="period">${[1,2,3].map(p => `<option value="${p}" ${p===u.period?'selected':''}>${p}.ª evaluación</option>`).join('')}</select></label>
+   <label class="f" style="flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--txt)"><input type="checkbox" data-chg="cum" ${u.cum?'checked':''}> Acumulativa (incluye evaluaciones anteriores)</label>${extra || ''}</div></div>`;
+}
+function legend(){ return `<div class="leg">${LV.map(l => `<span class="chip lv-${l}">${BANDTXT[l]} · ${LVNAME[l].replace(/ \(.*\)/, '')}</span>`).join('')}<span class="chip lv-NP" title="No presentado: se registra como NP y cuenta como 0">NP · No presentado (= 0)</span></div>`; }
+
+/* ------------------------ RESUMEN ------------------------ */
+function viewResumen(g){
+  const u = state.ui;
+  const rows = summary(g, u.period, u.cum, g.proc);
+  const used = usedCriteria(g, u.period, u.cum);
+  const crits = g.criteria.filter(c => u.showAll || used.has(c.code)).sort((a,b) => critNum(a.code) - critNum(b.code));
+  let h = `<div class="printhead"><h2>${esc(g.name)} · ${esc(g.subject||'')} · ${perName(u.period)} evaluación</h2><div class="muted">Nota de cada criterio: ${PROCS[g.proc]}. Calificación de la evaluación: ${evalText(g)}.</div></div>`;
+  h += `<div class="noprint"><h2>Resumen de la evaluación</h2><p class="hint">Se calcula solo a partir de las notas que registras en cada instrumento. Pulsa una nota para ver sus evidencias, o un nombre para ver todo el alumno/a.</p>
+  <div class="card"><div class="row">
+   <label class="f">Evaluación<select data-chg="period">${[1,2,3].map(p => `<option value="${p}" ${p===u.period?'selected':''}>${p}.ª evaluación</option>`).join('')}</select></label>
+   <label class="f">Nota de cada criterio<select data-chg="proc">${Object.entries(PROCS).map(([k,t]) => `<option value="${k}" ${k===g.proc?'selected':''}>${t}</option>`).join('')}</select></label>
+   <label class="f">Calificación de la evaluación<select data-chg="evalProc">${Object.entries(EVALPROCS).map(([k,t]) => `<option value="${k}" ${k===g.evalProc?'selected':''}>${t}</option>`).join('')}</select></label>
+   <label class="f">Redondeo<select data-chg="round">${Object.entries(ROUNDS).map(([k,t]) => `<option value="${k}" ${k===g.round?'selected':''}>${t}</option>`).join('')}</select></label>
+   <label class="f" style="flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--txt)"><input type="checkbox" data-chg="cum" ${u.cum?'checked':''}> Acumulativa (incluye evaluaciones anteriores)</label>
+   <label class="f" style="flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--txt)"><input type="checkbox" data-chg="showAll" ${u.showAll?'checked':''}> Mostrar todos los criterios</label>
+   <label class="f" style="flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--txt)" title="Con esto activado, las notas de los instrumentos y de cada criterio pueden tener hasta 2 decimales (como en tu Excel) y solo se redondea la calificación de la evaluación, que siempre es un entero."><input type="checkbox" data-chg="dec" ${g.dec?'checked':''}> Decimales en instrumentos y criterios (la calificación es entera)</label>
+   <label class="f" style="flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--txt)" title="Si lo marcas, un criterio con una sola evidencia se ve atenuado (×) y no entra en la calificación de la evaluación."><input type="checkbox" data-chg="minEv" ${g.minEv?'checked':''}> Solo cuentan para la nota los criterios con al menos 2 evidencias</label>
+   <div class="sp" style="flex:1"></div>
+   <button class="b sec" data-act="copyOpen">Copiar tabla</button>
+   <button class="b sec" data-act="csv">Exportar a Excel (CSV)</button>
+  </div></div></div>`;
+  if (!g.students.length) return h + `<div class="card empty">Este grupo no tiene alumnado. Añádelo en la pestaña Alumnado.</div>`;
+  if (!crits.length) return h + `<div class="card empty">Aún no hay notas registradas en esta evaluación. Ve a la pestaña Registro para empezar.</div>`;
+  h += `<div class="scroll"><table><thead><tr><th class="l stick">Alumno/a</th>${crits.map(c => `<th title="${esc(c.desc)}">CE ${esc(c.code)}</th>`).join('')}<th>${g.minEv ? 'Criterios que cuentan' : 'Criterios con nota'}</th><th title="Criterios con nota inferior a 5">Susp.</th><th title="Criterios con nota de 5 o más">Aprob.</th><th>Calificación</th></tr></thead><tbody>`;
+  rows.forEach(r => {
+    h += `<tr><td class="l stick"><a href="#" data-act="detS" data-s="${r.st.id}" style="color:inherit;text-decoration:none;font-weight:700">${esc(r.st.name)}</a></td>`;
+    crits.forEach(c => { const pc = r.per[c.code], l = pc.level, hl = has(l), nc = hl && !pc.counted;
+      h += `<td class="lvcell ${hl?'lv-'+bc(l):''}${nc?' nocount':''}" ${nc?`title="Solo ${pc.evs.length} evidencia: no cuenta para la nota (hacen falta ${g.minEv})" `:pc.np?'title="No presentado: cuenta como 0" ':''}${hl?`data-act="det" data-s="${r.st.id}" data-c="${esc(c.code)}"`:''}>${hl?fmtN(l):''}${pc.np?'<sup style="font-size:9px;font-weight:600"> NP</sup>':''}${nc?'<sup style="font-size:9px;font-weight:600"> ×</sup>':''}</td>`; });
+    h += `<td>${r.n}</td><td>${r.fail || ''}</td><td>${r.pass || ''}</td><td class="lvcell ${has(r.final)?'lv-'+bc(r.final):''}" style="min-width:90px;font-size:15px">${has(r.final) ? r.final : '—'}</td></tr>`;
+  });
+  return h + `</tbody></table></div>`;
+}
+function evTable(evs, sid, ce){
+  if (!evs.length) return '<p class="muted">Sin evidencias.</p>';
+  const s = sortEv(evs);
+  return `<table style="width:100%"><thead><tr><th class="l">Instrumento</th><th>Categoría</th><th>Fecha</th><th>Apartados</th><th>Nota</th></tr></thead><tbody>${s.map(e => {
+    const p = e.ins.parts && e.ins.parts[sid] && e.ins.parts[sid][ce];
+    return `<tr><td class="l">${esc(e.ins.name)}${e.ins.note ? `<div class="muted" style="font-size:11px;white-space:pre-wrap;font-weight:400">${esc(e.ins.note)}</div>` : ''}</td><td>${esc(e.ins.cat)}</td><td>${fmtDate(e.date)}</td><td>${p ? p.map(x => chip(x)).join(' ') : '<span class="muted">—</span>'}</td><td class="lvcell lv-${bc(e.raw)}">${fmtN(e.raw)}</td></tr>`; }).join('')}</tbody></table>`;
+}
+function detailCell(sid, ce){
+  const g = G(), u = state.ui, st = g.students.find(s => s.id === sid), c = g.criteria.find(x => x.code === ce);
+  const evs = getEvidences(g, sid, ce, u.period, u.cum), l = levelByProc(evs, g.proc, g.round, g.dec);
+  const rt = rubText(c, l);
+  modalOpen(`<h2>${esc(st.name)} · CE ${esc(ce)}</h2><p class="hint">${esc(c ? c.desc : '')}</p>${evTable(evs, sid, ce)}<p><b>Nota del criterio:</b> ${chip(l)} <span class="muted">(${PROCS[g.proc]})</span></p>
+  ${rt ? `<div class="rubbox lv-${bc(l)}"><b>Descriptor de tu rúbrica (${LVNAME[bc(l)]}):</b><br>${esc(rt)}</div>` : ''}<p><button class="b sec sm" data-act="rub" data-c="${esc(ce)}" data-l="${has(l)?l:''}">Ver rúbrica / texto oficial del criterio</button></p>`);
+}
+function detailStudent(sid){
+  const g = G(), u = state.ui, st = g.students.find(s => s.id === sid);
+  const rows = summary(g, u.period, u.cum, g.proc).find(r => r.st.id === sid);
+  const crits = [...g.criteria].sort((a,b) => critNum(a.code) - critNum(b.code)).filter(c => rows.per[c.code].evs.length);
+  let h = `<h2>${esc(st.name)}</h2><p><b>Calificación de la evaluación:</b> ${has(rows.final) ? `${chip(rows.final)}` : '—'} <span class="muted">· ${rows.n} criterios ${g.minEv ? 'que cuentan (con al menos ' + g.minEv + ' evidencias)' : 'con nota'}</span></p>`;
+  if (!crits.length) h += '<p class="muted">Sin evidencias en esta evaluación.</p>';
+  else h += `<table style="width:100%"><thead><tr><th>CE</th><th class="l">Evidencias (por fecha)</th><th>Nota</th></tr></thead><tbody>${crits.map(c => {
+    const per = rows.per[c.code], s = sortEv(per.evs);
+    return `<tr><td><b>${esc(c.code)}</b></td><td class="l">${s.map(e => `<span title="${esc(e.ins.name)} · ${fmtDate(e.date)}">${chip(e.raw)}</span>`).join(' ')}</td><td class="lvcell lv-${bc(per.level)}">${fmtN(per.level)}</td></tr>`; }).join('')}</tbody></table>`;
+  modalOpen(h);
+}
+
+/* ------------------------ RÚBRICAS ------------------------ */
+function rubricModal(code, hl, edit){
+  const g = G(), c = g.criteria.find(x => x.code === code); if (!c) return;
+  const R = rubFor(c) || ['','','',''], hi = has(hl) && hl !== 'NP' ? RUBI(Number(hl)) : -1;
+  let h = `<h2>CE ${esc(code)} · Rúbrica</h2><p class="hint">${esc(c.desc)}</p>`;
+  if (c.full) h += `<div class="offbox"><b>Texto del criterio (currículo oficial):</b><br>${esc(c.full)}</div>`;
+  if (edit) {
+    h += `<p class="muted">En Bachillerato no hay rúbricas oficiales de la Consejería: la herramienta de referencia son las rúbricas, listas de cotejo o escalas que elabora el profesorado de la materia. Escribe aquí el descriptor de cada tramo de nota.</p>` + RUBLAB.map((lab, i) => `<label class="f" style="margin-bottom:8px">${lab}<textarea id="rub${i}" style="min-height:90px">${esc(R[i])}</textarea></label>`).join('') +
+      `<div class="row"><button class="b" data-act="rubSave" data-c="${esc(code)}">Guardar descriptores</button>${c.rub ? `<button class="b sec" data-act="rubReset" data-c="${esc(code)}">Borrar descriptores</button>` : ''}</div>`;
+  } else {
+    if (!rubFor(c)) h += `<p class="muted">Este criterio no tiene todavía descriptores propios. Puedes escribirlos a mano.</p>`;
+    else h += `<table style="width:100%"><tbody>${RUBLAB.map((lab, i) => `<tr class="${i === hi ? 'rubhl' : ''}"><th class="l" style="width:130px;vertical-align:top">${lab}</th><td class="l" style="font-size:13px">${esc(R[i])}</td></tr>`).join('')}</tbody></table>`;
+    h += `<p><button class="b sec sm" data-act="rubEdit" data-c="${esc(code)}" data-l="${has(hl) ? hl : ''}">${rubFor(c) ? 'Editar descriptores' : 'Escribir descriptores'}</button></p>`;
+  }
+  modalOpen(h);
+}
+
+/* ------------------------ REGISTRO ------------------------ */
+function viewRegistro(g){
+  let h = `<h2>Registro de notas</h2><p class="hint">Elige un instrumento y escribe la nota (${g.dec ? 'de 0 a 10, con hasta 2 decimales: coma o punto' : 'entero de 0 a 10'}) de cada alumno/a en cada criterio. <b>NP</b> = no presentado (cuenta como 0). Teclado: <b>Intro</b> o <b>↓</b> baja, <b>↑</b> sube, <b>←</b>/<b>→</b> se mueve de casilla; deja la casilla vacía para borrar.</p>`;
+  if (!g.instruments.length) return h + `<div class="card empty">No hay instrumentos. Crea el primero en la pestaña Instrumentos.</div>`;
+  let ins = g.instruments.find(i => i.id === state.ui.instId);
+  if (!ins) { ins = g.instruments[0]; state.ui.instId = ins.id; }
+  const byCat = {};
+  g.instruments.forEach(i => (byCat[i.cat || 'Sin categoría'] = byCat[i.cat || 'Sin categoría'] || []).push(i));
+  h += `<div class="card"><div class="row">
+    <label class="f">Instrumento<select data-chg="inst" style="min-width:340px">${Object.entries(byCat).map(([c, list]) => `<optgroup label="${esc(c)}">${list.map(i => `<option value="${i.id}" ${i.id===ins.id?'selected':''}>${esc(i.name)}${i.date?' · '+fmtDate(i.date):''}</option>`).join('')}</optgroup>`).join('')}</select></label>
+    <div><div class="muted" style="font-size:12px">Evaluación ${ins.period}.ª · ${fmtDate(ins.date)}${ins.nap ? ` · ${ins.nap} apartados por criterio` : ''}${ins.counts===false?' · <b>no cuenta</b>':''}</div><div>${ins.ces.length ? [...ins.ces].sort((a,b)=>critNum(a)-critNum(b)).map(c => `<span class="tag">CE ${esc(c)}</span>`).join('') : '<span class="tag warn">Sin criterios: edítalo en Instrumentos</span>'}</div></div>
+    <div style="flex:1"></div><button class="b sec" data-act="instEdit" data-i="${ins.id}">Editar instrumento</button></div>
+    ${legend()}
+    ${ins.nap ? `<p class="muted" style="margin:0;font-size:12px">Apartados: escribe la nota de cada apartado y la nota del criterio sale sola (media redondeada según el ajuste del grupo) cuando están todos. Si escribes tú la nota del criterio, esa decisión manda hasta que cambies un apartado.</p>` : ''}</div>`;
+  if (!g.students.length) return h + `<div class="card empty">Este grupo no tiene alumnado.</div>`;
+  if (!ins.ces.length) return h;
+  const ces = [...ins.ces].sort((a,b) => critNum(a) - critNum(b)), nap = ins.nap || 0;
+  h += `<div class="scroll"><table id="grid"><thead><tr><th rowspan="${nap?2:1}">Nº</th><th class="l stick" rowspan="${nap?2:1}">Alumno/a</th>`;
+  ces.forEach(c => {
+    const rb = `<button class="b sec sm" data-act="rub" data-c="${esc(c)}" style="margin-left:4px;padding:1px 6px" title="Ver rúbrica y texto oficial">Rúbrica</button>`;
+    if (nap) h += `<th colspan="${nap+1}">CE ${esc(c)} ${rb}</th>`;
+    else h += `<th>CE ${esc(c)} ${rb}<br><select data-chg="bulk" data-c="${esc(c)}" style="font-size:11px;margin-top:3px"><option value="">Rellenar…</option><option value="NP">Vacías → NP</option><option value="__clear">Vaciar columna</option></select></th>`;
+  });
+  h += `<th class="l" style="min-width:240px" rowspan="${nap?2:1}">Observaciones</th></tr>`;
+  if (nap) h += `<tr>${ces.map(() => Array.from({ length: nap }, (_, i) => `<th style="top:34px;font-size:11px">a${i+1}</th>`).join('') + `<th style="top:34px;font-size:11px">Nota</th>`).join('')}</tr>`;
+  h += `</thead><tbody>`;
+  g.students.forEach((s, r) => {
+    h += `<tr><td>${r+1}</td><td class="l stick"><b>${esc(s.name)}</b>${s.team ? ` <span class="tag">${esc(s.team)}</span>` : ''}${s.div ? ` <span class="tag div" title="${esc(s.dnote || s.div)}">${esc(s.div)}</span>` : ''}</td>`;
+    let k = 0;
+    ces.forEach(c => {
+      if (nap) {
+        const arr = (ins.parts[s.id] || {})[c] || [];
+        for (let i = 0; i < nap; i++) { const l = has(arr[i]) ? arr[i] : ''; h += `<td style="padding:3px"><input class="lv pt ${l!==''?'lv-'+bc(l):''}" inputmode="numeric" autocomplete="off" data-chg="partsel" data-s="${s.id}" data-c="${esc(c)}" data-p="${i}" data-r="${r}" data-k="${k++}" value="${l===''?'':fmtN(l)}"></td>`; }
+      }
+      const l = has((ins.levels[s.id] || {})[c]) ? ins.levels[s.id][c] : '';
+      h += `<td style="padding:3px${nap ? ';border-right:2px solid var(--navy)' : ''}"><input class="lv ${l!==''?'lv-'+bc(l):''}" inputmode="numeric" autocomplete="off" data-chg="cellsel" data-s="${s.id}" data-c="${esc(c)}" data-r="${r}" data-k="${k++}" value="${l===''?'':fmtN(l)}"></td>`;
+    });
+    h += `<td class="l" style="padding:3px"><input type="text" style="width:100%" data-chg="note" data-s="${s.id}" value="${esc(ins.notes[s.id] || '')}" placeholder="Devolución…"></td></tr>`;
+  });
+  return h + `</tbody></table></div>`;
+}
+function setLevel(insId, sid, ce, lv, el, manual){
+  const ins = G().instruments.find(i => i.id === insId);
+  ins.levels[sid] = ins.levels[sid] || {};
+  if (has(lv)) ins.levels[sid][ce] = lv; else delete ins.levels[sid][ce];
+  if (!Object.keys(ins.levels[sid]).length) delete ins.levels[sid];
+  if (manual && ins.nap) {
+    ins.over = ins.over || {};
+    if (has(lv)) { ins.over[sid] = ins.over[sid] || {}; ins.over[sid][ce] = true; }
+    else { if (ins.over[sid]) { delete ins.over[sid][ce]; if (!Object.keys(ins.over[sid]).length) delete ins.over[sid]; } recompute(ins, sid, ce); }
+  }
+  save(); refreshLevelEl(ins, sid, ce, el); renderBanner();
+}
+function recompute(ins, sid, ce){
+  const arr = (ins.parts && ins.parts[sid] && ins.parts[sid][ce]) || [];
+  const r = partsLevel(arr, ins.nap, G().round, G().dec);
+  if (r.status === 'ok') { ins.levels[sid] = ins.levels[sid] || {}; ins.levels[sid][ce] = r.level; }
+  else if (ins.levels[sid]) { delete ins.levels[sid][ce]; if (!Object.keys(ins.levels[sid]).length) delete ins.levels[sid]; }
+}
+function paint(el, v, extra){ el.className = 'lv ' + (extra || '') + (has(v) ? ' lv-' + bc(v) : ''); el.value = has(v) ? fmtN(v) : ''; }
+function refreshLevelEl(ins, sid, ce, el){
+  const b = el && el.dataset.chg === 'cellsel' ? el : document.querySelector(`input[data-chg="cellsel"][data-s="${sid}"][data-c="${CSS.escape(ce)}"]`);
+  if (!b) return;
+  paint(b, (ins.levels[sid] || {})[ce]);
+}
+function setPart(insId, sid, ce, k, lv, el){
+  const ins = G().instruments.find(i => i.id === insId);
+  ins.parts = ins.parts || {}; ins.parts[sid] = ins.parts[sid] || {};
+  const arr = (ins.parts[sid][ce] || []).slice(0, ins.nap); while (arr.length < ins.nap) arr.push('');
+  arr[k] = lv; ins.parts[sid][ce] = arr;
+  if (!arr.some(has)) { delete ins.parts[sid][ce]; if (!Object.keys(ins.parts[sid]).length) delete ins.parts[sid]; }
+  if (ins.over && ins.over[sid]) { delete ins.over[sid][ce]; if (!Object.keys(ins.over[sid]).length) delete ins.over[sid]; }
+  recompute(ins, sid, ce);
+  save();
+  if (el) paint(el, lv, 'pt');
+  refreshLevelEl(ins, sid, ce); renderBanner();
+}
+
+/* ------------------------ COBERTURA ------------------------ */
+function viewCobertura(g){
+  const u = state.ui;
+  let h = `<h2>Cobertura de criterios</h2><p class="hint">Comprueba qué criterios tienes bien evidenciados en la evaluación y quién tiene criterios sin nota. Un criterio con una sola evidencia es frágil: conviene cubrirlo con al menos dos instrumentos.</p>` + evalBar();
+  const inPer = i => i.counts !== false && (u.cum ? i.period <= u.period : i.period === u.period);
+  const crits = [...g.criteria].sort((a,b) => critNum(a.code) - critNum(b.code));
+  const rows = summary(g, u.period, u.cum, g.proc);
+  const N = g.students.length;
+  const info = crits.map(c => {
+    const ins = g.instruments.filter(i => inPer(i) && i.ces.includes(c.code));
+    const obs = (g.notes || []).filter(n => n.ce === c.code && has(n.lv) && n.sid && (u.cum ? (n.period || 1) <= u.period : (n.period || 1) === u.period)).length;
+    const withLv = rows.filter(r => has(r.per[c.code].level)).length;
+    const tot = ins.length + (obs ? 1 : 0);
+    const status = !tot ? 'none' : !withLv ? 'empty' : tot === 1 ? 'one' : 'ok';
+    return { c, ins, obs, withLv, status };
+  });
+  const tag = { none: '<span class="tag warn">Sin ningún instrumento</span>', empty: '<span class="tag warn">Sin notas registradas</span>', one: '<span class="tag warn">Una sola evidencia</span>', ok: '<span class="tag" style="background:#DDF2DD;color:#1E6B2E">Bien cubierto</span>' };
+  const nWarn = info.filter(x => x.status !== 'ok').length;
+  h += `<h3>Por criterio</h3><div class="scroll" style="max-height:none"><table style="width:100%"><thead><tr><th>CE</th><th class="l">Criterio</th><th>Instrumentos</th><th class="l">Cuáles</th><th>Alumnado con nota</th><th class="l">Estado</th></tr></thead><tbody>${info.map(x => `<tr><td><b>${esc(x.c.code)}</b></td><td class="l">${esc(x.c.desc)}</td><td>${x.ins.length}${x.obs ? ' + obs.' : ''}</td><td class="l" style="font-size:12px">${[...x.ins.map(i => esc(i.name)), ...(x.obs ? ['Observaciones del cuaderno (' + x.obs + ')'] : [])].join('; ') || '—'}</td><td>${x.withLv}/${N}</td><td class="l">${tag[x.status]}</td></tr>`).join('')}</tbody></table></div>`;
+  h += `<p class="muted">${nWarn ? `${nWarn} de ${crits.length} criterios necesitan atención.` : 'Todos los criterios están bien cubiertos.'} Los criterios sin instrumento en esta evaluación pueden ser normales si se trabajan en otra.</p>`;
+  const expected = info.filter(x => x.ins.length).map(x => x.c.code);
+  h += `<h3>Por alumno/a</h3><p class="hint">Criterios que se evidencian en la evaluación pero en los que el alumno/a aún no tiene nota (${expected.length} criterios con instrumento).</p>`;
+  if (!N) return h + '<div class="card empty">Sin alumnado.</div>';
+  h += `<div class="scroll" style="max-height:none"><table style="width:100%"><thead><tr><th class="l">Alumno/a</th><th>Con nota</th><th class="l">Criterios sin nota</th></tr></thead><tbody>${rows.map(r => {
+    const miss = expected.filter(ce => !has(r.per[ce].level));
+    return `<tr><td class="l">${esc(r.st.name)}</td><td>${expected.length - miss.length}/${expected.length}</td><td class="l">${miss.length ? miss.map(m => `<span class="tag warn">${esc(m)}</span>`).join('') : '<span class="muted">—</span>'}</td></tr>`; }).join('')}</tbody></table></div>`;
+  const noCe = g.instruments.filter(i => !i.ces.length);
+  if (noCe.length) h += `<p class="muted">Instrumentos sin criterios asignados: ${noCe.map(i => esc(i.name)).join('; ')}.</p>`;
+  return h;
+}
+
+/* ------------------------ ENTREGAS ------------------------ */
+function entState(ins, sid){
+  const lv = ins.levels[sid] || {}, vals = ins.ces.map(ce => lv[ce]).filter(has);
+  if (vals.length) return vals.every(v => v === 'NP') ? 'np' : 'ok';
+  const pr = ins.parts && ins.parts[sid];
+  if (pr && ins.ces.some(ce => (pr[ce] || []).some(has))) return 'curso';
+  return 'falta';
+}
+function viewEntregas(g){
+  const u = state.ui;
+  let h = `<h2>Entregas</h2><p class="hint">Qué instrumentos ha entregado cada alumno/a y cuáles le faltan. Se considera <b>entregado</b> cuando tiene alguna nota registrada en el instrumento (distinta de NP). Los instrumentos en los que todavía no has registrado a nadie aparecen en gris y no cuentan como faltas.</p>` +
+    evalBar(`<label class="f" style="flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--txt)"><input type="checkbox" data-chg="entMiss" ${u.entMiss?'checked':''}> Solo alumnado con algo pendiente</label>`);
+  const insList = g.instruments.map((ins, idx) => ({ ins, idx })).filter(x => u.cum ? x.ins.period <= u.period : x.ins.period === u.period)
+    .sort((a, b) => (a.ins.date || '') === (b.ins.date || '') ? a.idx - b.idx : ((a.ins.date || '') < (b.ins.date || '') ? -1 : 1)).map(x => x.ins);
+  if (!g.students.length) return h + '<div class="card empty">Sin alumnado.</div>';
+  if (!insList.length) return h + '<div class="card empty">No hay instrumentos en esta evaluación. Créalos en la pestaña Instrumentos.</div>';
+  const active = insList.filter(i => g.students.some(s => entState(i, s.id) !== 'falta'));
+  const lab = { ok: '✔ Entregado', np: 'NP', falta: 'Falta', curso: 'En curso' };
+  let rows = g.students.map(st => {
+    const est = {}; insList.forEach(i => est[i.id] = entState(i, st.id));
+    const done = active.filter(i => est[i.id] === 'ok').length;
+    const miss = active.filter(i => est[i.id] !== 'ok');
+    return { st, est, done, miss };
+  });
+  const nMiss = rows.filter(r => r.miss.length).length;
+  if (u.entMiss) rows = rows.filter(r => r.miss.length);
+  h += `<div class="card"><b>${active.length}</b> de ${insList.length} instrumentos con registro · <b>${nMiss}</b> de ${g.students.length} alumnos/as con algo pendiente (falta, NP o en curso).</div>`;
+  h += `<div class="scroll" style="max-height:none"><table><thead><tr><th class="l stick">Alumno/a</th>${insList.map(i => `<th title="${esc(i.name)} · ${fmtDate(i.date)}${i.counts === false ? ' · no computa' : ''}" style="min-width:84px">${esc(i.name)}<div style="font-weight:600;font-size:10px;color:#BFD9F2;margin-top:3px;line-height:1.35">${[...i.ces].sort((a,b) => critNum(a) - critNum(b)).map(c => 'CE ' + esc(c)).join(' ') || '<span style="font-weight:400">sin criterios</span>'}</div><span style="font-weight:400;font-size:10px">${fmtDate(i.date)}</span></th>`).join('')}<th>Entregados</th><th class="l">Les falta</th></tr></thead><tbody>`;
+  h += rows.map(r => `<tr><td class="l stick"><b>${esc(r.st.name)}</b></td>${insList.map(i => active.includes(i) ? `<td class="ent ent-${r.est[i.id]}">${lab[r.est[i.id]]}</td>` : `<td class="ent ent-off">—</td>`).join('')}<td><b>${r.done}/${active.length}</b></td><td class="l" style="font-size:12px">${r.miss.length ? r.miss.map(i => `<span class="tag warn" title="${lab[r.est[i.id]]}">${esc(i.name)}${r.est[i.id] === 'np' ? ' (NP)' : ''}</span>`).join(' ') : '<span class="muted">Nada pendiente</span>'}</td></tr>`).join('');
+  h += `<tr><td class="l stick"><b>Entregados</b></td>${insList.map(i => active.includes(i) ? `<td class="ent"><b>${g.students.filter(s => entState(i, s.id) === 'ok').length}/${g.students.length}</b></td>` : `<td class="ent ent-off">sin registrar</td>`).join('')}<td></td><td></td></tr></tbody></table></div>`;
+  if (u.entMiss && !rows.length) h += '<div class="card empty">Nadie tiene nada pendiente.</div>';
+  h += `<p class="muted" style="font-size:12px">«Falta»: sin nota en un instrumento que ya has registrado a otros. «NP»: marcado como no presentado (cuenta como 0 en el Resumen). «En curso»: tiene apartados registrados pero la nota del criterio aún no está completa. Para cambiar el estado, ve al Registro del instrumento.</p>`;
+  return h;
+}
+
+/* ------------------------ CUADERNO DEL PROFESOR ------------------------ */
+const NOTE_KINDS = ['Observación', 'Seguimiento', 'Incidencia', 'Familia', 'Atención a la diversidad', 'Recordatorio', 'Otra'];
+function todayISO(){ return new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+function viewCuaderno(g){
+  const u = state.ui, ed = u.noteEdit ? g.notes.find(n => n.id === u.noteEdit) : null;
+  const stName = sid => sid ? ((g.students.find(s => s.id === sid) || {}).name || '(alumno/a eliminado/a)') : 'Toda la clase';
+  let h = `<h2>Cuaderno del profesor</h2><p class="hint">Anotaciones libres sobre el alumnado o la clase: observaciones, seguimiento, incidencias, contactos con familias, recordatorios… <b>No se califican ni influyen en la nota</b> (la actitud, la tarea, la asistencia y la puntualidad no se califican).</p>`;
+  h += `<div class="card noprint"><b>${ed ? 'Editar anotación' : 'Nueva anotación'}</b><div class="row" style="margin-top:8px;align-items:flex-end">
+    <label class="f">Fecha<input type="date" id="nt_date" value="${esc(ed ? ed.date : todayISO())}"></label>
+    <label class="f">Alumno/a<select id="nt_sid"><option value="">Toda la clase</option>${g.students.map(s => `<option value="${s.id}" ${ed && ed.sid === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
+    <label class="f">Tipo<select id="nt_kind">${NOTE_KINDS.map(k => `<option ${ed && ed.kind === k ? 'selected' : ''}>${k}</option>`).join('')}</select></label></div>
+    <label class="f" style="margin-top:8px">Anotación<textarea id="nt_text" rows="3" style="width:100%" placeholder="Escribe aquí…">${esc(ed ? ed.text : '')}</textarea></label>
+    <div style="margin-top:10px;padding:10px;border:1px dashed #9AA3B2;border-radius:8px"><b>Valorar un criterio (opcional)</b>
+      <p class="muted" style="margin:4px 0 8px;font-size:12px">Si eliges criterio y nota, esta observación cuenta como una evidencia más de ese criterio (como un instrumento). La anotación debe describir un <b>desempeño observado del criterio</b>. No valores aquí la actitud, la tarea, el trabajo diario, la asistencia ni la puntualidad: no pueden calificarse. Requiere elegir un alumno/a.</p>
+      <div class="row" style="align-items:flex-end">
+        <label class="f">Criterio<select id="nt_ce"><option value="">— Sin valoración —</option>${[...g.criteria].sort((a, b) => critNum(a.code) - critNum(b.code)).map(c => `<option value="${esc(c.code)}" ${ed && ed.ce === c.code ? 'selected' : ''}>CE ${esc(c.code)} · ${esc(c.desc.length > 60 ? c.desc.slice(0, 59) + '…' : c.desc)}</option>`).join('')}</select></label>
+        <label class="f">Nota<select id="nt_lv"><option value="">—</option>${[...GRADES, 'NP'].map(l => `<option value="${l}" ${ed && has(ed.lv) && String(ed.lv) === String(l) ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        <label class="f">Evaluación<select id="nt_per">${[1, 2, 3].map(i => `<option value="${i}" ${(ed && ed.period ? ed.period : u.period) === i ? 'selected' : ''}>${perName(i)}</option>`).join('')}</select></label>
+      </div><div id="nt_msg" style="color:#B00020;font-size:13px;margin-top:6px"></div></div>
+    <div class="row" style="margin-top:8px"><button class="b" data-act="noteSave">${ed ? 'Guardar cambios' : 'Añadir anotación'}</button>${ed ? '<button class="b sec" data-act="noteCancel">Cancelar</button>' : ''}</div></div>`;
+  const fs = u.ntS || 'all', fk = u.ntK || 'all', q = (u.ntQ || '').trim().toLowerCase();
+  let list = g.notes.filter(n => (fs === 'all' || (fs === 'class' ? !n.sid : n.sid === fs)) && (fk === 'all' || n.kind === fk) && (!q || (n.text + ' ' + stName(n.sid)).toLowerCase().includes(q)))
+    .sort((a, b) => a.date === b.date ? (b.t || 0) - (a.t || 0) : (a.date < b.date ? 1 : -1));
+  h += `<div class="card noprint"><div class="row" style="align-items:flex-end">
+    <label class="f">Ver<select data-chg="ntS"><option value="all">Todo</option><option value="class" ${fs === 'class' ? 'selected' : ''}>Toda la clase</option>${g.students.map(s => `<option value="${s.id}" ${fs === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
+    <label class="f">Tipo<select data-chg="ntK"><option value="all">Todos</option>${NOTE_KINDS.map(k => `<option ${fk === k ? 'selected' : ''}>${k}</option>`).join('')}</select></label>
+    <label class="f">Buscar<input type="text" data-chg="ntQ" value="${esc(u.ntQ || '')}" placeholder="texto…"></label>
+    <span class="muted">${list.length} de ${g.notes.length} anotaciones</span></div></div>`;
+  if (!list.length) return h + `<div class="card empty">${g.notes.length ? 'Ninguna anotación coincide con el filtro.' : 'Todavía no hay anotaciones.'}</div>`;
+  h += list.map(n => `<div class="card" style="margin:8px 0"><div class="row" style="justify-content:space-between;align-items:center"><div style="font-size:12px"><b>${fmtDate(n.date)}</b> · <span class="tag">${esc(n.kind)}</span> · ${esc(stName(n.sid))}${n.ce && has(n.lv) ? ` · <b>CE ${esc(n.ce)}</b> ${chip(n.lv)} <span class="muted">(${perName(n.period || 1)}; cuenta como evidencia)</span>` : ''}</div>
+    <div class="noprint"><button class="b sec sm" data-act="noteEdit" data-n="${n.id}">Editar</button> <button class="b sec sm" data-act="noteDel" data-n="${n.id}">Borrar</button></div></div>
+    <div style="white-space:pre-wrap;margin-top:6px">${esc(n.text)}</div></div>`).join('');
+  return h;
+}
+
+/* ------------------------ INFORMES ------------------------ */
+function critRows(g, r){ return [...g.criteria].sort((a,b) => critNum(a.code) - critNum(b.code)).filter(c => has(r.per[c.code].level)); }
+function commentOf(g, sid, p){ return ((g.comments || {})[sid] || {})[p] || ''; }
+function reportBlock(g, r, opt, file){
+  const u = state.ui, cs = critRows(g, r), com = commentOf(g, r.st.id, u.period);
+  let h = `<section class="rep"><h2>${esc(r.st.name)}</h2><div class="muted">${esc(g.name)} · ${esc(g.subject || '')} · ${perName(u.period)} evaluación${u.cum && u.period > 1 ? ' (acumulativa)' : ''}</div>
+  <p style="margin:10px 0"><b>Calificación de la evaluación:</b> ${has(r.final) ? `<span class="chip lv-${bc(r.final)}" style="font-size:15px">${r.final}</span> <span class="muted">(sobre 10)</span>` : '<span class="muted">sin calificar todavía</span>'}</p>`;
+  if (!cs.length) h += '<p class="muted">Todavía no hay criterios con nota en esta evaluación.</p>';
+  else h += `<table style="width:100%"><thead><tr><th>CE</th><th class="l">Criterio de evaluación</th><th>Nota</th>${opt ? '<th class="l">Qué significa este tramo</th>' : ''}</tr></thead><tbody>${cs.map(c => {
+    const l = r.per[c.code].level;
+    return `<tr><td><b>${esc(c.code)}</b></td><td class="l">${esc(c.desc)}</td><td class="lvcell lv-${bc(l)}">${fmtN(l)}</td>${opt ? `<td class="l" style="font-size:11px">${esc(rubText(c, l))}</td>` : ''}</tr>`; }).join('')}</tbody></table>`;
+  if (file) h += com ? `<h3>Observaciones</h3><div style="white-space:pre-wrap">${esc(com)}</div>` : '';
+  else h += `<h3>Observaciones</h3><textarea data-chg="repComment" data-s="${r.st.id}" placeholder="Comentario general para esta evaluación (aparece en el informe)…" rows="${Math.max(2, Math.ceil(com.length / 100) + 1)}">${esc(com)}</textarea>`;
+  return h + `</section>`;
+}
+function viewInformes(g){
+  const u = state.ui;
+  const rows = summary(g, u.period, u.cum, g.proc);
+  const sel = u.repSid !== 'all' && rows.some(r => r.st.id === u.repSid) ? u.repSid : 'all';
+  const list = sel === 'all' ? rows : rows.filter(r => r.st.id === sel);
+  let h = `<div class="noprint"><h2>Informes para familias</h2><p class="hint">Un informe por alumno/a con la calificación, la nota de cada criterio y un comentario. <b>No incluye</b> las notas privadas ni las marcas de atención a la diversidad.</p></div>`;
+  h += evalBar(`<label class="f">Alumno/a<select data-chg="repSid"><option value="all">Todo el grupo (${rows.length})</option>${rows.map(r => `<option value="${r.st.id}" ${r.st.id===sel?'selected':''}>${esc(r.st.name)}</option>`).join('')}</select></label>
+   <label class="f" style="flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--txt)"><input type="checkbox" data-chg="repRub" ${u.repRub?'checked':''}> Incluir el descriptor de la rúbrica (si lo has escrito)</label>
+   <div style="flex:1"></div><button class="b" data-act="repFile">Descargar informes (.html, listos para imprimir)</button>`);
+  if (!list.length) return h + '<div class="card empty">Sin alumnado.</div>';
+  return h + list.map(r => reportBlock(g, r, u.repRub, false)).join('');
+}
+const REP_CSS = () => `body{font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#1B2433;margin:20px}h2{color:#1F3864;margin:0 0 2px}h3{color:#1F3864;margin:14px 0 4px;font-size:14px}.muted{color:#5B6678}section.rep{page-break-after:always;margin-bottom:30px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #C9D1E0;padding:5px 8px;text-align:center}th{background:#1F3864;color:#fff}td.l,th.l{text-align:left}.chip{display:inline-block;padding:2px 8px;border-radius:10px;font-weight:700;border:1px solid rgba(0,0,0,.12)}${LV.map(l => `.lv-${l}{background:${state.colors[l]};color:${textFor(state.colors[l])}}`).join('')}.lv-NP{background:#DDE1E8;color:#3B4556}.lvcell{font-weight:700}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:14mm}`;
+function reportsFile(){
+  const g = G(), u = state.ui, rows = summary(g, u.period, u.cum, g.proc);
+  const sel = u.repSid !== 'all' && rows.some(r => r.st.id === u.repSid) ? u.repSid : 'all';
+  const list = sel === 'all' ? rows : rows.filter(r => r.st.id === sel);
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Informes ${esc(g.name)} · ${perName(u.period)} evaluación</title><style>${REP_CSS()}</style></head><body>${list.map(r => reportBlock(g, r, u.repRub, true)).join('')}</body></html>`;
+}
+
+/* ------------------------ INSTRUMENTOS ------------------------ */
+function viewInstrumentos(g){
+  let h = `<div class="row"><div><h2>Instrumentos de evaluación</h2><p class="hint">Cada instrumento tiene su categoría, su fecha, la evaluación a la que pertenece y los criterios (CE) que evidencia. Los instrumentos no llevan porcentajes ni ponderaciones.</p></div><div style="flex:1"></div><button class="b" data-act="instNew">+ Nuevo instrumento</button></div>`;
+  if (!g.instruments.length) return h + `<div class="card empty">Todavía no hay instrumentos.</div>`;
+  const cats = [...new Set([...CATS, ...g.instruments.map(i => i.cat || 'Sin categoría')])].filter(c => g.instruments.some(i => (i.cat || 'Sin categoría') === c));
+  cats.forEach(cat => {
+    h += `<h3>${esc(cat)}</h3><div class="scroll" style="max-height:none"><table style="width:100%"><thead><tr><th class="l">Instrumento</th><th>Fecha</th><th>Eval.</th><th class="l">Criterios</th><th>Notas</th><th></th></tr></thead><tbody>`;
+    g.instruments.filter(i => (i.cat || 'Sin categoría') === cat).forEach(i => {
+      const filled = Object.values(i.levels).reduce((n, m) => n + Object.keys(m).length, 0), total = g.students.length * i.ces.length;
+      h += `<tr><td class="l"><b>${esc(i.name)}</b>${i.counts===false?' <span class="tag warn">no cuenta</span>':''}${i.nap ? ` <span class="tag">${i.nap} apartados</span>` : ''}</td><td>${fmtDate(i.date)}</td><td>${i.period}.ª</td><td class="l">${[...i.ces].sort((a,b)=>critNum(a)-critNum(b)).map(c => `<span class="tag">${esc(c)}</span>`).join('') || '<span class="tag warn">sin CE</span>'}</td><td>${filled}/${total}</td>
+      <td style="white-space:nowrap"><button class="b sm" data-act="instGo" data-i="${i.id}">Registrar</button> <button class="b sec sm" data-act="instEdit" data-i="${i.id}">Editar</button> <button class="b sec sm" data-act="instDup" data-i="${i.id}">Duplicar</button> <button class="b dan sm" data-act="instDel" data-i="${i.id}">Borrar</button></td></tr>`;
+    });
+    h += `</tbody></table></div>`;
+  });
+  return h;
+}
+function instForm(id){
+  const g = G(); const ins = id ? g.instruments.find(i => i.id === id) : { name:'', cat: CATS[0], date: '', period: state.ui.period, ces: [], counts: true, nap: 0 };
+  const crits = [...g.criteria].sort((a,b) => critNum(a.code) - critNum(b.code));
+  modalOpen(`<h2>${id ? 'Editar instrumento' : 'Nuevo instrumento'}</h2>
+  <div class="row"><label class="f" style="flex:1;min-width:260px">Nombre<input type="text" id="f_name" value="${esc(ins.name)}" placeholder="Ej.: Prueba escrita 2. Funciones"></label>
+  <label class="f">Categoría<input type="text" id="f_cat" list="catlist" value="${esc(ins.cat)}"></label><datalist id="catlist">${CATS.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+  <label class="f">Fecha<input type="date" id="f_date" value="${esc(ins.date)}"></label>
+  <label class="f">Evaluación<select id="f_period">${[1,2,3].map(p => `<option value="${p}" ${p===ins.period?'selected':''}>${p}.ª</option>`).join('')}</select></label>
+  <label class="f">Apartados por criterio<select id="f_nap">${[[0,'Nota directa'],[2,'2 apartados'],[3,'3 apartados'],[4,'4 apartados'],[5,'5 apartados']].map(([v,t]) => `<option value="${v}" ${v===(ins.nap||0)?'selected':''}>${t}</option>`).join('')}</select></label></div>
+  <label style="display:flex;gap:6px;margin:10px 0"><input type="checkbox" id="f_counts" ${ins.counts!==false?'checked':''}> Cuenta para la calificación (desmárcalo si es solo orientativo, como una pizarra no evaluable)</label>
+  <h3 style="margin-top:6px">Criterios que evalúa</h3>
+  <div class="chk">${crits.map(c => `<label><input type="checkbox" name="f_ce" value="${esc(c.code)}" ${ins.ces.includes(c.code)?'checked':''}><span><b>CE ${esc(c.code)}</b> · ${esc(c.desc)}</span></label>`).join('')}</div>
+  <div class="row" style="margin-top:10px"><button class="b" data-act="instSave" data-i="${id || ''}">Guardar</button></div>`);
+}
+async function instSave(id){
+  const g = G(); const name = $('f_name').value.trim();
+  if (!name) { await tell('Escribe un nombre para el instrumento.'); return; }
+  const ces = [...document.querySelectorAll('input[name=f_ce]:checked')].map(x => x.value);
+  const data = { name, cat: $('f_cat').value.trim() || 'Sin categoría', date: $('f_date').value, period: Number($('f_period').value), ces, counts: $('f_counts').checked, nap: Number($('f_nap').value) };
+  if (id) {
+    const ins = g.instruments.find(i => i.id === id);
+    if (ins.nap !== data.nap && Object.keys(ins.parts || {}).length) {
+      if (!await ask('Al cambiar el número de apartados se borran los apartados ya registrados de este instrumento (las notas de cada criterio se conservan). ¿Continuar?')) return;
+      ins.parts = {}; ins.over = {};
+    }
+    Object.assign(ins, data);
+  } else { const n = mkIns(data.name, data.cat, data.date, data.ces, data); g.instruments.push(n); state.ui.instId = n.id; }
+  save(); modalClose(); render();
+}
+
+/* ------------------------ CRITERIOS ------------------------ */
+function viewCriterios(g){
+  const crits = [...g.criteria].sort((a,b) => critNum(a.code) - critNum(b.code));
+  let h = `<div class="row"><div><h2>Criterios de evaluación</h2><p class="hint">Vienen cargados los 17 criterios de Matemáticas Aplicadas a las Ciencias Sociales I de 1.º de Bachillerato (Canarias, resumen propio; el texto oficial se ve en «Rúbrica»). En Bachillerato no hay rúbricas oficiales de la Consejería: puedes escribir tus descriptores para cada tramo de nota. Puedes editar los textos, añadir otros criterios o quitar los que no uses.</p></div><div style="flex:1"></div><button class="b" data-act="critNew">+ Añadir criterio</button> <button class="b sec" data-act="critReset">Restaurar los de 1.º Bachillerato</button></div>
+  <div class="scroll" style="max-height:none"><table style="width:100%"><thead><tr><th>Código</th><th class="l">Descripción</th><th>Usado en</th><th>Rúbrica</th><th></th></tr></thead><tbody>`;
+  crits.forEach(c => {
+    const n = g.instruments.filter(i => i.ces.includes(c.code)).length;
+    h += `<tr><td><input type="text" style="width:70px;text-align:center" data-chg="critCode" data-o="${esc(c.code)}" value="${esc(c.code)}"></td><td class="l"><input type="text" style="width:100%" data-chg="critDesc" data-o="${esc(c.code)}" value="${esc(c.desc)}"></td><td>${n} instr.</td><td><button class="b sec sm" data-act="rub" data-c="${esc(c.code)}">${rubFor(c) ? 'Ver' : 'Ver texto / escribir'}</button></td><td><button class="b dan sm" data-act="critDel" data-c="${esc(c.code)}">Quitar</button></td></tr>`;
+  });
+  return h + `</tbody></table></div>`;
+}
+
+/* ------------------------ ALUMNADO ------------------------ */
+function viewAlumnado(g){
+  let h = `<div class="row"><div><h2>Alumnado de ${esc(g.name)}</h2><p class="hint">Añade varios a la vez: un alumno/a por línea, con el formato «Apellidos, Nombre» (puedes pegar la lista desde Excel). El equipo (A, B, C…) es opcional. La marca de atención a la diversidad y la nota son <b>privadas</b>: se ven en el Registro, pero nunca salen en informes ni exportaciones.</p></div></div>
+  <div class="card"><textarea id="pasteStudents" placeholder="Pérez Gómez, Ana&#10;Rodríguez Díaz, Luis"></textarea><div class="row" style="margin-top:8px"><button class="b" data-act="stAdd">Añadir a la lista</button></div></div>`;
+  if (!g.students.length) return h + `<div class="card empty">Aún no hay alumnado.</div>`;
+  h += `<div class="row noprint" style="margin-bottom:6px"><button class="b sec sm" data-act="stSort">Ordenar alfabéticamente</button></div><div class="scroll" style="max-height:none"><table style="width:100%"><thead><tr><th>Nº</th><th class="l">Nombre</th><th>Equipo</th><th>Atención a la diversidad</th><th class="l">Nota privada</th><th></th></tr></thead><tbody>`;
+  g.students.forEach((s, i) => { h += `<tr><td>${i+1}</td><td class="l"><input type="text" style="width:100%" data-chg="stName" data-s="${s.id}" value="${esc(s.name)}"></td><td><input type="text" style="width:60px;text-align:center" data-chg="stTeam" data-s="${s.id}" value="${esc(s.team)}"></td>
+    <td><select data-chg="stDiv" data-s="${s.id}"><option value="">—</option>${DIVS.map(d => `<option ${d===s.div?'selected':''}>${d}</option>`).join('')}</select></td>
+    <td class="l"><input type="text" style="width:100%;min-width:200px" data-chg="stNote" data-s="${s.id}" value="${esc(s.dnote)}" placeholder="Medidas, observaciones…"></td>
+    <td><button class="b dan sm" data-act="stDel" data-s="${s.id}">Quitar</button></td></tr>`; });
+  return h + `</tbody></table></div>`;
+}
+
+/* ------------------------ AJUSTES ------------------------ */
+function viewDatos(g){
+  const lb = state.lastBackup ? new Date(state.lastBackup).toLocaleString('es-ES') : 'nunca';
+  return `<h2>Ajustes y copias de seguridad</h2>
+  ${colorCard()}
+  <div class="card"><h3 style="margin-top:0">Copia de seguridad</h3><p>Lo que escribes se guarda solo, <b>cifrado con tu contraseña, en este navegador y en este ordenador</b>. No se envía a ningún servidor ni se sincroniza con otros equipos: si borras los datos del navegador o cambias de ordenador, los perderías. Por eso conviene descargar una copia (.json) cada semana; también sirve para pasar tus datos a otro equipo.</p>
+  <p class="muted">Última copia de seguridad: ${lb}</p>
+  <div class="row"><button class="b" data-act="export">Descargar copia de seguridad (.json)</button>
+  <label class="b sec" style="cursor:pointer">Restaurar desde copia…<input type="file" accept=".json,application/json" data-chg="import" style="display:none"></label></div></div>
+  <div class="card"><h3 style="margin-top:0">Borrar todo</h3><p class="muted">Elimina todos los grupos, alumnado, instrumentos y notas guardados en este navegador y deja el programa como nuevo (grupo vacío). Haz antes una copia si no estás seguro.</p><button class="b dan" data-act="wipe">Borrar todos los datos</button></div>
+  <div class="card"><h3 style="margin-top:0">Cómo calcula este programa</h3>
+  <ul><li><b>Calificación numérica:</b> en Bachillerato la calificación es de 0 a 10 <b>sin decimales</b>. La calificación de la evaluación siempre es un entero, redondeado como elijas en el Resumen (al entero más próximo, o siempre hacia arriba para favorecer al alumnado). Si activas «Decimales en instrumentos y criterios», las notas de los instrumentos y de cada criterio guardan hasta 2 decimales (como en una hoja de cálculo) y solo se redondea la calificación; si lo desactivas, todo son enteros, como pide la instrucción.</li>
+  <li><b>Nota de cada criterio:</b> se obtiene con el procedimiento que elijas en el Resumen (media, más repetido, mediana, último alcanzado o mayor), a partir de todas las evidencias de ese criterio. Debe coincidir con los criterios de calificación de tu programación didáctica.</li>
+  <li><b>Apartados:</b> si un instrumento usa 2 a 5 apartados por criterio, la nota del criterio en ese instrumento es la media redondeada de sus apartados (cuando están todos). Puedes escribir tú la nota del criterio y esa decisión manda.</li>
+  <li><b>Calificación de la evaluación:</b> sale de las notas de los criterios que tienen nota (media, más repetida o mediana, según elijas). Todos los criterios pesan igual: no hay ponderaciones.</li>
+  <li><b>Acumulativa:</b> la 2.ª evaluación incluye las evidencias de la 1.ª, y la 3.ª las de todo el curso, porque cada calificación refleja el nivel de logro hasta ese momento. Así la 3.ª no sale de promediar las dos primeras. Puedes desactivarlo.</li>
+  <li><b>Último alcanzado:</b> cuenta la evidencia de fecha más reciente. Las evidencias sin fecha se consideran las más antiguas.</li>
+  <li><b>No presentado (NP):</b> se registra como NP y cuenta como 0.</li>
+  <li><b>Instrumentos sin ponderar:</b> los instrumentos no llevan porcentajes ni pesos.</li>
+  <li><b>Lo que no se califica:</b> la tarea, la actitud, la asistencia y la puntualidad no se registran como instrumento ni cuentan para la calificación. Las observaciones de cada instrumento son solo una devolución para el alumnado.</li></ul></div>`;
+}
+function colorCard(){
+  const c = state.colors;
+  return `<div class="card"><h3 style="margin-top:0">Colores de las notas</h3>
+  <p class="muted" style="margin-top:0">Las notas se colorean por tramos: 0–4, 5, 6, 7–8 y 9–10. Elige un tema, o personaliza cada tramo con la paleta o con el selector de color. Se ve en el Registro, el Resumen y los informes.</p>
+  <div class="row" style="margin-bottom:12px">${THEMES.map(([n, t], i) => `<button class="b sec sm" data-act="theme" data-i="${i}"><span style="display:inline-flex;gap:2px;vertical-align:middle;margin-right:6px">${LV.map(l => `<i style="width:13px;height:13px;background:${t[l]};display:inline-block;border:1px solid rgba(0,0,0,.2)"></i>`).join('')}</span>${n}</button>`).join('')}</div>
+  <table style="width:100%"><tbody>${LV.map(l => `<tr><td style="width:190px;text-align:left"><span class="chip lv-${l}">${BANDTXT[l]}</span> ${LVNAME[l].replace(/ \(.*\)/, '')}</td>
+    <td style="text-align:left"><div class="swrow">${SWATCHES.map(v => `<button class="sw ${v.toLowerCase() === c[l].toLowerCase() ? 'on' : ''}" data-act="color" data-l="${l}" data-v="${v}" style="background:${v}" title="${v}"></button>`).join('')}
+      <label style="display:flex;align-items:center;gap:5px;margin-left:8px;font-size:12px;color:var(--mut)">Otro color <input type="color" data-chg="colorCustom" data-l="${l}" value="${c[l].toLowerCase()}" style="width:34px;height:26px;padding:0;border:1px solid var(--line)"></label></div></td></tr>`).join('')}</tbody></table>
+  <div class="row" style="margin-top:10px"><button class="b sec sm" data-act="theme" data-i="0">Restablecer colores originales</button></div></div>`;
+}
+
+/* ------------------------ COPIAR TABLA ------------------------ */
+function copyText(){
+  const g = G(), u = state.ui, cp = u.copy;
+  const rows = summary(g, u.period, u.cum, g.proc), used = usedCriteria(g, u.period, u.cum);
+  const crits = g.criteria.filter(c => u.showAll || used.has(c.code)).sort((a,b) => critNum(a.code) - critNum(b.code));
+  const cal = v => has(v) ? fmtN(v) : '';
+  const head = ['Alumno/a', ...(cp.crit ? crits.map(c => 'CE ' + c.code) : []), 'Calificación'];
+  return [head, ...rows.map(r => [r.st.name, ...(cp.crit ? crits.map(c => cal(r.per[c.code].level)) : []), cal(r.final)])].map(a => a.join('\t')).join('\n');
+}
+function copyOpen(){
+  const cp = state.ui.copy;
+  modalOpen(`<h2>Copiar tabla</h2><p class="hint">Selecciona y pega en la hoja de cálculo o en la plataforma. Las columnas van separadas por tabuladores.</p>
+  <div class="row" style="margin-bottom:8px"><label style="display:flex;gap:6px"><input type="checkbox" data-chg="copyCrit" ${cp.crit?'checked':''}> Incluir la nota de cada criterio</label></div>
+  <textarea id="copyArea" readonly style="min-height:240px;font-family:monospace;font-size:12px;white-space:pre">${esc(copyText())}</textarea>
+  <div class="row" style="margin-top:8px"><button class="b" data-act="copyDo" id="copyBtn">Copiar al portapapeles</button><span class="muted" id="copyMsg"></span></div>`);
+}
+async function copyDo(){
+  const ta = $('copyArea'), msg = $('copyMsg'); let ok = false;
+  try { await navigator.clipboard.writeText(ta.value); ok = true; } catch (e) { try { ta.focus(); ta.select(); ok = document.execCommand('copy'); } catch (e2) {} }
+  msg.textContent = ok ? 'Copiado.' : 'No se pudo copiar solo: el texto está seleccionado, usa Ctrl+C.';
+  if (!ok) { ta.focus(); ta.select(); }
+}
+
+/* ------------------------ EXPORTAR ------------------------ */
+async function download(name, text, type){
+  try {
+    const d = typeof claude !== 'undefined' ? await claude.use('downloads') : null;
+    if (!d) { await tell('Aquí no se pueden descargar archivos.'); return false; }
+    await d.save({ filename: name, data: text }); return true;
+  } catch (e) { if (!e || e.code !== 'declined') await tell('No se pudo guardar el archivo' + (e && e.code ? ' (' + e.code + ')' : '') + '.'); return false; }
+}
+async function exportJSON(){
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  const ok = await download(`copia_registro_evaluacion_mcs1bach_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`, JSON.stringify(state, null, 1), 'application/json');
+  if (ok) { state.lastBackup = new Date().toISOString(); save(); }
+  render();
+}
+function exportCSV(){
+  const g = G(), u = state.ui;
+  const rows = summary(g, u.period, u.cum, g.proc), used = usedCriteria(g, u.period, u.cum);
+  const crits = g.criteria.filter(c => u.showAll || used.has(c.code)).sort((a,b) => critNum(a.code) - critNum(b.code));
+  const q = s => '"' + String(s).replace(/"/g, '""') + '"';
+  const lines = [['Alumno/a', ...crits.map(c => 'CE ' + c.code), g.minEv ? 'Criterios que cuentan' : 'Criterios con nota', 'Suspensos', 'Aprobados', 'Calificación'].map(q).join(';')];
+  rows.forEach(r => lines.push([r.st.name, ...crits.map(c => has(r.per[c.code].level) ? fmtN(r.per[c.code].level) : ''), r.n, r.fail, r.pass, has(r.final) ? r.final : ''].map(q).join(';')));
+  return download(`resumen_${g.name.replace(/[^\w]+/g,'_')}_${u.period}evaluacion.csv`, '﻿' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+}
+
+/* ------------------------ eventos ------------------------ */
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  const a = t.dataset.act, g = G();
+  if (a === 'detS' || a === 'det') e.preventDefault();
+  switch (a) {
+    case 'theme': state.colors = Object.assign({}, THEMES[Number(t.dataset.i)][1]); save(); render(); break;
+    case 'color': state.colors[t.dataset.l] = t.dataset.v; save(); render(); break;
+    case 'noteSave': {
+      const text = ($('nt_text').value || '').trim(); if (!text) { $('nt_text').focus(); break; }
+      const ce = $('nt_ce').value, lvRaw = $('nt_lv').value, sid = $('nt_sid').value, msg = $('nt_msg');
+      const lv = lvRaw === '' ? '' : (lvRaw === 'NP' ? 'NP' : Number(lvRaw));
+      if ((ce && !has(lv)) || (!ce && has(lv))) { msg.textContent = 'Para valorar, elige el criterio y la nota (o deja los dos vacíos).'; break; }
+      if (ce && !sid) { msg.textContent = 'Para valorar un criterio, elige el alumno/a al que corresponde (no vale «Toda la clase»).'; break; }
+      const rec = { date: $('nt_date').value || todayISO(), sid, kind: $('nt_kind').value, text, ce, lv, period: ce ? Number($('nt_per').value) || 1 : 0 };
+      const ed = state.ui.noteEdit && g.notes.find(n => n.id === state.ui.noteEdit);
+      if (ed) Object.assign(ed, rec); else g.notes.push(Object.assign({ id: uid(), t: Date.now() }, rec));
+      state.ui.noteEdit = ''; save(); render(); break;
+    }
+    case 'noteEdit': state.ui.noteEdit = t.dataset.n; render(); { const x = $('nt_text'); if (x) { x.scrollIntoView({ block: 'center' }); x.focus(); } } break;
+    case 'noteCancel': state.ui.noteEdit = ''; render(); break;
+    case 'noteDel': { const n = g.notes.find(x => x.id === t.dataset.n); if (n && await ask('¿Borrar esta anotación? No se puede deshacer.', 'Borrar')) { g.notes = g.notes.filter(x => x.id !== n.id); if (state.ui.noteEdit === n.id) state.ui.noteEdit = ''; save(); render(); } break; }
+    case 'retryLoad': await loadAll(); break;
+    case 'undo': histStep(-1); break;
+    case 'redo': histStep(1); break;
+    case 'tab': state.ui.tab = t.dataset.v; save(); render(); break;
+    case 'mclose': if (t.classList.contains('modalbg') && e.target !== t) break; modalClose(); break;
+    case 'det': detailCell(t.dataset.s, t.dataset.c); break;
+    case 'detS': detailStudent(t.dataset.s); break;
+    case 'print': window.print(); break;
+    case 'csv': await exportCSV(); break;
+    case 'export': await exportJSON(); break;
+    case 'repFile': await download(`informes_${g.name.replace(/[^\w]+/g,'_')}_${state.ui.period}evaluacion.html`, reportsFile(), 'text/html;charset=utf-8'); break;
+    case 'copyOpen': copyOpen(); break;
+    case 'copyDo': await copyDo(); break;
+    case 'rub': rubricModal(t.dataset.c, t.dataset.l || '', false); break;
+    case 'rubEdit': rubricModal(t.dataset.c, t.dataset.l || '', true); break;
+    case 'rubSave': {
+      const c = g.criteria.find(x => x.code === t.dataset.c), v = [0,1,2,3].map(i => $('rub' + i).value.trim());
+      if (v.some(Boolean)) c.rub = v; else delete c.rub; save(); rubricModal(c.code, '', false); render(); break;
+    }
+    case 'rubReset': { const c = g.criteria.find(x => x.code === t.dataset.c); delete c.rub; save(); rubricModal(c.code, '', false); render(); break; }
+    case 'instNew': instForm(''); break;
+    case 'instEdit': instForm(t.dataset.i); break;
+    case 'instSave': await instSave(t.dataset.i); break;
+    case 'instGo': state.ui.instId = t.dataset.i; state.ui.tab = 'registro'; save(); render(); break;
+    case 'instDup': {
+      const i = g.instruments.find(x => x.id === t.dataset.i);
+      const n = mkIns(i.name + ' (copia)', i.cat, '', [...i.ces], { period: i.period, counts: i.counts, nap: i.nap });
+      g.instruments.push(n); save(); instForm(n.id); render(); break;
+    }
+    case 'instDel': {
+      const i = g.instruments.find(x => x.id === t.dataset.i);
+      const filled = Object.values(i.levels).reduce((n, m) => n + Object.keys(m).length, 0);
+      if (await ask(`¿Borrar «${i.name}»${filled ? ` y sus ${filled} notas registradas` : ''}? No se puede deshacer.`, 'Borrar')) { g.instruments = g.instruments.filter(x => x.id !== i.id); save(); render(); }
+      break;
+    }
+    case 'critNew': {
+      const code = await askText('Código del nuevo criterio (por ejemplo 3.2):'); if (!code || !code.trim()) break;
+      if (g.criteria.some(c => c.code === code.trim())) { await tell('Ya existe un criterio con ese código.'); break; }
+      const desc = await askText('Descripción breve:') || '';
+      g.criteria.push({ code: code.trim(), desc }); save(); render(); break;
+    }
+    case 'critDel': {
+      const c = t.dataset.c, n = g.instruments.filter(i => i.ces.includes(c)).length;
+      if (await ask(`¿Quitar el criterio CE ${c}?${n ? ` Está en ${n} instrumento(s); se quitará también de ellos.` : ''}`, 'Quitar')) {
+        g.criteria = g.criteria.filter(x => x.code !== c); g.instruments.forEach(i => i.ces = i.ces.filter(x => x !== c)); save(); render();
+      }
+      break;
+    }
+    case 'critReset':
+      if (await ask('Se sustituirá la lista de criterios por la de Matemáticas Aplicadas a las Ciencias Sociales I de 1.º Bachillerato. Las notas ya registradas se conservan, pero los criterios que no estén en esa lista dejarán de verse. ¿Continuar?')) { g.criteria = presetCriteria(); save(); render(); }
+      break;
+    case 'stAdd': {
+      const lines = $('pasteStudents').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (!lines.length) break;
+      lines.forEach(n => g.students.push({ id: uid(), name: n.replace(/\t+/g, ', '), team: '', div: '', dnote: '' })); save(); render(); break;
+    }
+    case 'stDel': {
+      const s = g.students.find(x => x.id === t.dataset.s);
+      if (await ask(`¿Quitar a ${s.name}? Se borrarán también todas sus notas registradas.`, 'Quitar')) {
+        g.students = g.students.filter(x => x.id !== s.id);
+        g.instruments.forEach(i => { delete i.levels[s.id]; delete i.notes[s.id]; delete i.parts[s.id]; delete i.over[s.id]; }); delete g.comments[s.id]; g.notes = g.notes.filter(n => n.sid !== s.id); save(); render();
+      }
+      break;
+    }
+    case 'stSort': g.students.sort((a, b) => a.name.localeCompare(b.name, 'es')); save(); render(); break;
+    case 'grpNew': {
+      const name = await askText('Nombre del nuevo grupo (por ejemplo 1.º Bachillerato B):'); if (!name || !name.trim()) break;
+      const subject = await askText('Materia:', 'Matemáticas Aplicadas a las Ciencias Sociales I') || '';
+      const ng = { id: uid(), name: name.trim(), subject, proc: 'media', evalProc: 'media', round: 'near', minEv: 0, students: [], criteria: JSON.parse(JSON.stringify(g.criteria)), comments: {}, notes: [], instruments: [] };
+      state.groups.push(ng); state.ui.groupId = ng.id; state.ui.tab = 'alumnado'; save(); render(); break;
+    }
+    case 'grpRename': {
+      const name = await askText('Nuevo nombre del grupo:', g.name); if (!name || !name.trim()) break;
+      const subject = await askText('Materia:', g.subject || '');
+      g.name = name.trim(); if (subject != null) g.subject = subject; save(); render(); break;
+    }
+    case 'grpDel':
+      if (state.groups.length < 2) { await tell('Tiene que quedar al menos un grupo.'); break; }
+      if (await ask(`¿Eliminar el grupo «${g.name}» con todo su alumnado, instrumentos y notas? No se puede deshacer.`, 'Eliminar')) {
+        state.groups = state.groups.filter(x => x.id !== g.id); state.ui.groupId = state.groups[0].id; save(); render();
+      }
+      break;
+    case 'wipe': {
+      if (await ask('Se borrarán TODOS los datos guardados en este navegador para este programa. ¿Seguro?') && (await ask('Última confirmación: no se puede deshacer salvo que tengas una copia de seguridad.', 'Borrar todo'))) {
+        allowEmpty = true; state = seedState(); normalizeState(); save(); render();
+      }
+      break;
+    }
+  }
+});
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.id === 'groupSel') { state.ui.groupId = t.value; save(); render(); return; }
+  const k = t.dataset.chg; if (!k) return;
+  const g = G();
+  switch (k) {
+    case 'cellsel': case 'partsel': {
+      const ins = g.instruments.find(i => i.id === state.ui.instId), v = parseNota(t.value, g.dec);
+      const old = k === 'cellsel' ? (ins.levels[t.dataset.s] || {})[t.dataset.c] : (((ins.parts[t.dataset.s] || {})[t.dataset.c]) || [])[Number(t.dataset.p)];
+      if (v === null) { paint(t, old, k === 'partsel' ? 'pt bad' : 'bad'); setTimeout(() => { if (t.isConnected) paint(t, old, k === 'partsel' ? 'pt' : ''); }, 900); break; }
+      if (k === 'cellsel') setLevel(ins.id, t.dataset.s, t.dataset.c, v, t, true); else setPart(ins.id, t.dataset.s, t.dataset.c, Number(t.dataset.p), v, t);
+      break;
+    }
+    case 'colorCustom': state.colors[t.dataset.l] = t.value; save(); render(); break;
+    case 'period': state.ui.period = Number(t.value); save(); render(); break;
+    case 'proc': g.proc = PROCS[t.value] ? t.value : 'media'; save(); render(); break;
+    case 'evalProc': g.evalProc = EVALPROCS[t.value] ? t.value : 'media'; save(); render(); break;
+    case 'dec': g.dec = t.checked; recomputeAll(g); save(); render(); break;
+    case 'round': g.round = ROUNDS[t.value] ? t.value : 'near'; recomputeAll(g); save(); render(); break;
+    case 'minEv': g.minEv = t.checked ? 2 : 0; save(); render(); break;
+    case 'cum': state.ui.cum = t.checked; save(); render(); break;
+    case 'entMiss': state.ui.entMiss = t.checked; save(); render(); break;
+    case 'showAll': state.ui.showAll = t.checked; save(); render(); break;
+    case 'ntS': state.ui.ntS = t.value; save(); render(); break;
+    case 'ntK': state.ui.ntK = t.value; save(); render(); break;
+    case 'ntQ': state.ui.ntQ = t.value; save(); render(); break;
+    case 'repSid': state.ui.repSid = t.value; save(); render(); break;
+    case 'repRub': state.ui.repRub = t.checked; save(); render(); break;
+    case 'copyCrit': state.ui.copy.crit = t.checked; save(); copyOpen(); break;
+    case 'repComment': {
+      g.comments[t.dataset.s] = g.comments[t.dataset.s] || {};
+      if (t.value.trim()) g.comments[t.dataset.s][state.ui.period] = t.value; else delete g.comments[t.dataset.s][state.ui.period];
+      if (!Object.keys(g.comments[t.dataset.s]).length) delete g.comments[t.dataset.s]; save(); break;
+    }
+    case 'inst': state.ui.instId = t.value; save(); render(); break;
+    case 'note': {
+      const ins = g.instruments.find(i => i.id === state.ui.instId);
+      if (t.value.trim()) ins.notes[t.dataset.s] = t.value; else delete ins.notes[t.dataset.s]; save(); break;
+    }
+    case 'bulk': {
+      const ins = g.instruments.find(i => i.id === state.ui.instId), ce = t.dataset.c, v = t.value; if (!v) break;
+      if (v === '__clear') { if (!await ask(`¿Vaciar la columna CE ${ce}?`, 'Vaciar')) { render(); break; } g.students.forEach(s => { if (ins.levels[s.id]) { delete ins.levels[s.id][ce]; if (!Object.keys(ins.levels[s.id]).length) delete ins.levels[s.id]; } }); }
+      else g.students.forEach(s => { if (!has((ins.levels[s.id] || {})[ce])) { ins.levels[s.id] = ins.levels[s.id] || {}; ins.levels[s.id][ce] = v; } });
+      save(); render(); break;
+    }
+    case 'stName': { const s = g.students.find(x => x.id === t.dataset.s); if (t.value.trim()) s.name = t.value.trim(); save(); render(); break; }
+    case 'stTeam': { const s = g.students.find(x => x.id === t.dataset.s); s.team = t.value.trim(); save(); break; }
+    case 'stDiv': { const s = g.students.find(x => x.id === t.dataset.s); s.div = t.value; save(); break; }
+    case 'stNote': { const s = g.students.find(x => x.id === t.dataset.s); s.dnote = t.value; save(); break; }
+    case 'critDesc': { const c = g.criteria.find(x => x.code === t.dataset.o); c.desc = t.value; save(); break; }
+    case 'critCode': {
+      const o = t.dataset.o, nv = t.value.trim();
+      if (!nv || nv === o) { render(); break; }
+      if (g.criteria.some(c => c.code === nv)) { await tell('Ya existe un criterio con ese código.'); render(); break; }
+      g.criteria.find(c => c.code === o).code = nv;
+      g.instruments.forEach(i => {
+        i.ces = i.ces.map(x => x === o ? nv : x);
+        [i.levels, i.parts, i.over].forEach(obj => Object.values(obj).forEach(m => { if (o in m) { m[nv] = m[o]; delete m[o]; } }));
+      });
+      g.notes.forEach(n => { if (n.ce === o) n.ce = nv; });
+      save(); render(); break;
+    }
+    case 'import': {
+      const f = t.files[0]; if (!f) break;
+      const rd = new FileReader();
+      rd.onload = async () => {
+        try {
+          const s = JSON.parse(rd.result);
+          if (!s || !Array.isArray(s.groups) || !s.groups.length) throw new Error('formato');
+          const eso = s.groups.some(gr => (gr.instruments || []).some(i => Object.values(i.levels || {}).some(m => Object.values(m).some(v => typeof v === 'string' && ['IN','SU','BI','NT','SB'].includes(v)))));
+          if (eso) { await tell('Esa copia es de un registro con calificadores cualitativos (ESO) y no se puede cargar en el de Bachillerato, que usa notas numéricas de 0 a 10.'); return; }
+          if (!await ask('Se sustituirán TODOS los datos actuales por los de la copia. ¿Continuar?')) return;
+          state = s; normalizeState(); save(); render();
+        } catch (err) { await tell('Ese archivo no parece una copia de seguridad válida de este programa.'); }
+      };
+      rd.readAsText(f); break;
+    }
+  }
+});
+/* teclado en la cuadrícula de registro: se selecciona el contenido al entrar, y las flechas / Intro mueven de casilla */
+document.addEventListener('focusin', e => { const b = e.target; if (b && b.matches && b.matches('input.lv')) b.select(); });
+document.addEventListener('keydown', e => {
+  if (dlgRes) return;
+  const b = e.target.closest && e.target.closest('input.lv'); if (!b) return;
+  const mv = { ArrowUp: [-1,0], ArrowDown: [1,0], Enter: [1,0], ArrowLeft: [0,-1], ArrowRight: [0,1] }[e.key];
+  if (mv) {
+    e.preventDefault();
+    const r = Number(b.dataset.r) + mv[0], k = Number(b.dataset.k) + mv[1];
+    const n = document.querySelector(`input.lv[data-r="${r}"][data-k="${k}"]`); if (n) n.focus();
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !dlgRes) modalClose(); });
+
+async function loadAll(){
+  noDb = false; loadFail = false;
+  $('view').innerHTML = '<div class="empty">Cargando tus datos…</div>';
+  const ok = await initStore();
+  if (!ok) { noDb = true; state = seedState(); normalizeState(); render(); histReset(); return; }
+  let st = null, status = 'fail';
+  for (let attempt = 0; attempt < 2 && status === 'fail'; attempt++) {
+    try {
+      const snap = await Promise.race([dbRef.get(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000))]);
+      const exists = typeof snap.exists === 'function' ? snap.exists() : snap.exists;
+      if (!exists) { status = 'new'; break; }
+      const d = snap.data(), s = d && d.json ? JSON.parse(d.json) : null;
+      if (!s || !Array.isArray(s.groups) || !s.groups.length) throw new Error('formato');
+      st = s; status = 'ok';
+      if (dataIn(s)) { hadData = true; try { Promise.resolve(dbBak.set({ json: d.json, t: Date.now() })).catch(() => {}); } catch (e) {} }   // respaldo del estado con el que empieza la sesión
+    } catch (e) { if (attempt === 0) await new Promise(r => setTimeout(r, 1500)); }
+  }
+  if (status === 'fail') { loadFail = true; state = seedState(); normalizeState(); render(); return; }   // no se escribe nada para no pisar los datos guardados
+  state = st || seedState();
+  normalizeState(); render(); histReset();
+  if (status === 'new') save();
+  else setSaveState('Guardado ✓');
+}
+loadAll();
+</script>
+</body>
+</html>

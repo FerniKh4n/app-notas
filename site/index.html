@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>APP Notas</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231F3864'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='16' font-weight='700' fill='white' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E">
+<style>
+:root{--navy:#1F3864;--navy2:#2F4B82;--deep:#142748;--bg:#F4F6FA;--line:#C9D1E0;--txt:#1B2433;--mut:#5B6678;--err:#B3261E}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Arial,Helvetica,sans-serif;font-size:14px;color:var(--txt);background:var(--bg)}
+[hidden]{display:none!important}
+/* ---------- login ---------- */
+#login{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px rgba(20,39,72,.10);width:100%;max-width:380px;padding:26px 24px}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.logo{width:34px;height:34px;border-radius:8px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:17px}
+h1{font-size:19px;margin:0;color:var(--navy)}
+p.sub{color:var(--mut);margin:4px 0 18px;font-size:13px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--mut);margin-bottom:12px}
+input[type=text],input[type=password]{font:inherit;font-size:15px;padding:9px 10px;border:1px solid var(--line);border-radius:6px;color:var(--txt);background:#fff}
+input:focus{outline:3px solid #9DB9E8;outline-offset:0;border-color:var(--navy2)}
+label.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--txt);margin:4px 0 16px}
+label.chk small{display:block;color:var(--mut);font-size:12px}
+button.b{font:inherit;font-weight:700;border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:6px;padding:10px 14px;cursor:pointer;width:100%}
+button.b:hover{background:var(--navy2)}
+button.b:disabled{opacity:.6;cursor:wait}
+button.b.sec{background:#fff;color:var(--navy)}
+button.b.sec:hover{background:#EAF0FA}
+button.link{background:none;border:0;color:var(--err);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:0;margin-top:12px}
+.msg{min-height:18px;font-size:13px;color:var(--err);margin:0 0 10px}
+.note{background:#FFF4D6;border:1px solid #E7CF86;border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:14px}
+/* ---------- app ---------- */
+#app{height:100%;display:flex;flex-direction:column}
+header.bar{background:var(--deep);color:#fff;display:flex;align-items:center;gap:10px;padding:6px 14px;flex-wrap:wrap}
+header.bar .logo{width:26px;height:26px;font-size:13px;border-radius:6px;background:#fff;color:var(--deep)}
+header.bar b{font-size:15px}
+header.bar label{display:flex;align-items:center;gap:8px;font-size:13px;opacity:.95}
+header.bar select{font:inherit;font-weight:700;padding:5px 8px;border-radius:6px;border:1px solid rgba(255,255,255,.35);background:#fff;color:var(--navy);max-width:100%}
+header.bar .sp{flex:1}
+header.bar button{font:inherit;font-size:13px;font-weight:700;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:5px 12px;cursor:pointer}
+header.bar button:hover{background:rgba(255,255,255,.26)}
+iframe{flex:1;width:100%;border:0;background:var(--bg)}
+@media (max-width:560px){ header.bar{flex-wrap:nowrap;padding:6px 10px} header.bar .t,header.bar .sp,header.bar label span{display:none} header.bar label{flex:1;min-width:0} header.bar select{flex:1;min-width:0;width:100%} }
+</style>
+</head>
+<body>
+
+<section id="login" hidden>
+  <form class="card" id="loginForm" autocomplete="on">
+    <div class="brand"><div class="logo">N</div><h1>APP Notas</h1></div>
+    <p class="sub">Registro de evaluación LOMLOE Canarias</p>
+    <div id="recoverNote" class="note" hidden><b>La contraseña ha cambiado.</b> Para abrir los datos ya guardados en este navegador, escribe también el usuario y la contraseña <b>anteriores</b>.</div>
+    <label class="f">Usuario<input type="text" id="user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label class="f">Contraseña<input type="password" id="pass" name="password" autocomplete="current-password" required></label>
+    <div id="oldBox" hidden>
+      <label class="f">Usuario anterior<input type="text" id="oldUser" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+      <label class="f">Contraseña anterior<input type="password" id="oldPass" autocomplete="off"></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="remember"><span>Recordar en este equipo<small>No lo marques en ordenadores compartidos.</small></span></label>
+    <p class="msg" id="msg" role="alert"></p>
+    <button class="b" id="go" type="submit">Entrar</button>
+    <button class="link" id="reset" type="button" hidden>No recuerdo la contraseña anterior: empezar de cero en este navegador</button>
+  </form>
+</section>
+
+<section id="app" hidden>
+  <header class="bar">
+    <div class="logo">N</div><b class="t">APP Notas</b>
+    <label><span>Curso:</span><select id="curso" aria-label="Curso"></select></label>
+    <div class="sp"></div>
+    <button id="salir" type="button">Salir</button>
+  </header>
+  <iframe id="frame" title="Registro de evaluación"></iframe>
+</section>
+
+<script>
+(function () {
+  'use strict';
+  var CURSOS = [
+    { id: 'mci', name: '1.º Bach · Matemáticas Aplicadas a las CC. SS. I (MCI)' },
+    { id: 'mma', name: '4.º ESO · Matemáticas A (MMA)' },
+    { id: 'uec', name: '1.º ESO · Tecnología y Digitalización (UEC)' }
+  ];
+  var K_SESSION = 'notas.dek', K_WRAP = 'notas.wrap', K_CURSO = 'notas.curso', ITER = 600000;
+  var $ = function (id) { return document.getElementById(id); };
+  var enc = new TextEncoder();
+  var b64 = function (buf) { var s = '', a = new Uint8Array(buf); for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); };
+  var unb64 = function (s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); };
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+  function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return null; } }
+
+  function creds(u, p) { return u.trim().toLowerCase() + '\n' + p; }
+  async function derive(c, saltB64, iter) {
+    var base = await crypto.subtle.importKey('raw', enc.encode(c), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: unb64(saltB64), iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  async function wrapDek(c, dek) {
+    var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    var kek = await derive(c, b64(salt), ITER);
+    var ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, kek, dek);
+    ls(K_WRAP, JSON.stringify({ iter: ITER, salt: b64(salt), iv: b64(iv), ct: b64(ct) }));
+  }
+  async function unwrapDek(c, w) {
+    var kek = await derive(c, w.salt, w.iter);
+    return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(w.iv) }, kek, unb64(w.ct)));
+  }
+
+  var auth = null;
+  async function loadAuth() {
+    if (auth) return auth;
+    var r = await fetch('auth.json', { cache: 'no-store' });
+    if (!r.ok) throw new Error('auth');
+    auth = await r.json(); return auth;
+  }
+
+  function msg(t) { $('msg').textContent = t || ''; }
+  function busy(on, label) { $('go').disabled = on; $('go').textContent = on ? (label || 'Comprobando…') : ($('oldBox').hidden ? 'Entrar' : 'Recuperar y entrar'); }
+  function needRecover() { $('recoverNote').hidden = false; $('oldBox').hidden = false; $('reset').hidden = false; busy(false); $('oldUser').focus(); }
+
+  $('loginForm').addEventListener('submit', async function (e) {
+    e.preventDefault(); msg(''); busy(true);
+    try {
+      var a;
+      try { a = await loadAuth(); } catch (err) { msg('No se encuentra la configuración de acceso (auth.json). Revisa que la web se haya publicado desde GitHub Actions con los secretos APP_USER y APP_PASSWORD.'); busy(false); return; }
+      var c = creds($('user').value, $('pass').value);
+      try {
+        var kek = await derive(c, a.salt, a.iter);
+        var ok = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(a.iv) }, kek, unb64(a.ct)));
+        if (ok !== 'ok') throw 0;
+      } catch (err) { msg('Usuario o contraseña incorrectos.'); busy(false); $('pass').select(); return; }
+
+      var w = null; try { w = JSON.parse(ls(K_WRAP) || 'null'); } catch (err) { w = null; }
+      var dek;
+      if (!w) {
+        dek = crypto.getRandomValues(new Uint8Array(32));
+        await wrapDek(c, dek);
+      } else {
+        try { dek = await unwrapDek(c, w); }
+        catch (err) {
+          if ($('oldBox').hidden) { needRecover(); return; }
+          try { dek = await unwrapDek(creds($('oldUser').value, $('oldPass').value), w); }
+          catch (err2) { msg('El usuario o la contraseña anteriores no son correctos.'); busy(false); return; }
+          await wrapDek(c, dek);
+        }
+      }
+      var k = b64(dek);
+      ss(K_SESSION, k);
+      if ($('remember').checked) ls(K_SESSION, k); else ls(K_SESSION, null);
+      $('pass').value = ''; $('oldPass').value = '';
+      showApp();
+    } catch (err) { msg('Ha ocurrido un error inesperado. Recarga la página e inténtalo de nuevo.'); busy(false); }
+  });
+
+  $('reset').addEventListener('click', function () {
+    if (!confirm('Se borrarán TODOS los datos guardados en este navegador (los tres cursos). Solo podrás recuperarlos desde una copia de seguridad .json. ¿Continuar?')) return;
+    ls(K_WRAP, null);
+    try { indexedDB.deleteDatabase('app-notas'); } catch (e) {}
+    $('recoverNote').hidden = true; $('oldBox').hidden = true; $('reset').hidden = true;
+    msg(''); busy(false);
+    $('loginForm').requestSubmit();
+  });
+
+  function logout() { ss(K_SESSION, null); ls(K_SESSION, null); location.replace(location.pathname); }
+  $('salir').addEventListener('click', logout);
+  window.addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.type === 'notas:logout') logout(); });
+
+  function cursoActual() {
+    var h = location.hash.slice(1), saved = ls(K_CURSO);
+    if (CURSOS.some(function (c) { return c.id === h; })) return h;
+    if (CURSOS.some(function (c) { return c.id === saved; })) return saved;
+    return CURSOS[0].id;
+  }
+  function abrir(id) {
+    var c = CURSOS.filter(function (x) { return x.id === id; })[0] || CURSOS[0];
+    ls(K_CURSO, c.id);
+    if (location.hash.slice(1) !== c.id) history.replaceState(null, '', '#' + c.id);
+    $('curso').value = c.id;
+    document.title = 'APP Notas · ' + c.name;
+    var src = 'cursos/' + c.id + '.html';
+    if ($('frame').getAttribute('src') !== src) $('frame').setAttribute('src', src);
+  }
+  function showApp() {
+    $('login').hidden = true; $('app').hidden = false;
+    $('curso').innerHTML = CURSOS.map(function (c) { return '<option value="' + c.id + '">' + c.name + '</option>'; }).join('');
+    abrir(cursoActual());
+  }
+  $('curso').addEventListener('change', function () { abrir(this.value); });
+  window.addEventListener('hashchange', function () { if (!$('app').hidden) abrir(cursoActual()); });
+
+  var k = ss(K_SESSION) || ls(K_SESSION);
+  if (k) { ss(K_SESSION, k); showApp(); }
+  else { $('login').hidden = false; $('user').focus(); }
+})();
+</script>
+</body>
+</html>

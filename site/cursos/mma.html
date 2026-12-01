@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registro de evaluación · LOMLOE Canarias</title>
+<style>
+:root{
+  --navy:#1F3864; --navy2:#2F4B82; --bg:#F4F6FA; --line:#C9D1E0; --txt:#1B2433; --mut:#5B6678;
+  --IN:#F4B183; --SU:#FFE699; --BI:#C6E0B4; --NT:#9DC3E6; --SB:#B4A7D6;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:Arial,Helvetica,sans-serif;font-size:14px;color:var(--txt);background:var(--bg)}
+header.top{background:var(--navy);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header.top h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.2px}
+header.top .sp{flex:1}
+header.top select,header.top button{font:inherit}
+nav#tabs{background:#fff;border-bottom:1px solid var(--line);padding:0 12px;display:flex;gap:2px;flex-wrap:wrap}
+nav#tabs button{background:none;border:0;padding:11px 16px;font:inherit;font-weight:700;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent}
+nav#tabs button.on{color:var(--navy);border-bottom-color:var(--navy)}
+nav#tabs button:hover{color:var(--navy)}
+main#view{padding:16px 18px 40px;max-width:1500px;margin:0 auto}
+h2{font-size:18px;margin:6px 0 4px;color:var(--navy)}
+h3{font-size:15px;margin:18px 0 6px;color:var(--navy)}
+p.hint{color:var(--mut);margin:2px 0 12px;font-size:13px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut);font-weight:700}
+input[type=text],input[type=date],select,textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--txt)}
+textarea{width:100%;min-height:110px}
+a.b,label.b,button.b{font:inherit;font-weight:700;border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:5px;padding:7px 13px;cursor:pointer}
+label.b:hover,button.b:hover{background:var(--navy2)}
+label.b.sec,button.b.sec{background:#fff;color:var(--navy)}
+label.b.sec:hover,button.b.sec:hover{background:#EAF0FA}
+button.b.dan{background:#fff;color:#B3261E;border-color:#B3261E}
+button.b.dan:hover{background:#FDECEA}
+button.b.sm{padding:3px 8px;font-size:12px}
+table{border-collapse:collapse;background:#fff}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:center;font-size:13px}
+th{background:var(--navy);color:#fff;font-weight:700;position:sticky;top:0;z-index:2}
+td.l,th.l{text-align:left}
+tr:nth-child(even) td.l{background:#FAFBFE}
+.scroll{overflow:auto;max-height:calc(100vh - 250px);border:1px solid var(--line);border-radius:6px;background:#fff}
+.scroll table{border:0}
+td.stick,th.stick{position:sticky;left:0;z-index:3;background:#fff}
+th.stick{background:var(--navy);z-index:4}
+td.lvcell{font-weight:700;min-width:46px}
+.lv-IN{background:var(--IN);color:var(--IN-t,#1B2433)} .lv-SU{background:var(--SU);color:var(--SU-t,#1B2433)} .lv-BI{background:var(--BI);color:var(--BI-t,#1B2433)} .lv-NT{background:var(--NT);color:var(--NT-t,#1B2433)} .lv-SB{background:var(--SB);color:var(--SB-t,#1B2433)}
+td.lvcell[data-act]{cursor:pointer}
+td.lvcell[data-act]:hover{outline:2px solid var(--navy);outline-offset:-2px}
+button.lv{width:100%;min-width:52px;height:30px;border:1px solid var(--line);border-radius:4px;background:#fff;font:inherit;font-weight:700;cursor:pointer;color:var(--txt)}
+button.lv.lv-IN{background:var(--IN);color:var(--IN-t,#1B2433)} button.lv.lv-SU{background:var(--SU);color:var(--SU-t,#1B2433)} button.lv.lv-BI{background:var(--BI);color:var(--BI-t,#1B2433)} button.lv.lv-NT{background:var(--NT);color:var(--NT-t,#1B2433)} button.lv.lv-SB{background:var(--SB);color:var(--SB-t,#1B2433)}
+button.sw{width:24px;height:24px;border:1px solid rgba(0,0,0,.25);border-radius:5px;cursor:pointer;padding:0}
+button.sw:hover{transform:scale(1.15)}
+button.sw.on{outline:3px solid var(--navy);outline-offset:1px}
+.swrow{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+button.lv:focus{outline:3px solid var(--navy);outline-offset:1px}
+.leg{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 10px;font-size:12px}
+.chip{display:inline-block;padding:2px 8px;border-radius:10px;font-weight:700;font-size:12px;border:1px solid rgba(0,0,0,.12)}
+.final{font-size:13px}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;background:#E8ECF5;color:var(--navy);margin:1px 2px;font-weight:700}
+.tag.warn{background:#FFE9C7;color:#8A5300}
+#banner .bn{background:#FFF4D6;border-bottom:1px solid #E7CF86;padding:8px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#banner .bn.err{background:#FDECEA;border-color:#E6A9A4}
+.modalbg{position:fixed;inset:0;background:rgba(15,25,45,.45);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:50;overflow:auto}
+.modal{background:#fff;border-radius:10px;max-width:760px;width:100%;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.modal h2{margin-top:0}
+.chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 14px;margin:6px 0}
+.chk label{display:flex;gap:6px;align-items:flex-start;font-size:13px;padding:2px 0}
+.muted{color:var(--mut)}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+.printhead{display:none}
+.foot{color:var(--mut);font-size:12px;margin-top:20px}
+@media print{
+  header.top,nav#tabs,#banner,.noprint,.foot{display:none!important}
+  body{background:#fff}
+  main#view{padding:0;max-width:none}
+  .scroll{max-height:none;overflow:visible;border:0}
+  th{position:static}
+  td.stick,th.stick{position:static}
+  .printhead{display:block;margin-bottom:8px}
+  .printhead h2{margin:0}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  @page{size:A4 landscape;margin:10mm}
+}
+
+.bn.demo{background:#E8F1FF;border-color:#9DB9E8}
+button.lv.amb{border:2px solid #E08A00;color:#B26A00;background:#FFF6E5}
+button.lv.pt{min-width:34px;width:34px;padding:0;font-size:12px}
+.tag.div{background:#EADFF7;color:#4B2A7A}
+.rubbox{border-radius:6px;padding:8px 10px;margin:8px 0;font-size:13px;border:1px solid rgba(0,0,0,.12)}
+tr.rubhl td,tr.rubhl th{background:#FFF3C4!important;color:#1B2433!important}
+section.rep{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin-bottom:14px}
+section.rep textarea{min-height:48px}
+svg{font-family:Arial,Helvetica,sans-serif;font-size:12px}
+.lvmenu{position:fixed;z-index:70;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.28);padding:6px;display:flex;flex-direction:column;gap:4px;min-width:190px}
+.lvmenu button.lv{height:38px;text-align:left;padding:0 10px;font-size:14px}
+.lvmenu button.lv span{font-weight:400;font-size:12px;margin-left:4px}
+.rgrid5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+@media(max-width:1000px){.rgrid5{grid-template-columns:repeat(2,1fr)}}
+.rgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:900px){.rgrid{grid-template-columns:repeat(2,1fr)}}
+.rcard{border:2px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.35;background:#fff;text-align:left}
+.rcard[data-act]{cursor:pointer}.rcard[data-act]:hover{border-color:var(--navy)}
+.rcard.sel.lv-IN{background:var(--IN);color:var(--IN-t)}.rcard.sel.lv-SU{background:var(--SU);color:var(--SU-t)}.rcard.sel.lv-BI{background:var(--BI);color:var(--BI-t)}.rcard.sel.lv-NT{background:var(--NT);color:var(--NT-t)}.rcard.sel.lv-SB{background:var(--SB);color:var(--SB-t)}
+.lv-NP{background:#DDE1E8;color:#3B4556;box-shadow:inset 0 0 0 1px #9AA3B2}button.lv.lv-NP{background:#DDE1E8;color:#3B4556}
+.ent-ok{background:#DDF2DD;color:#1E6B2E}.ent-np{background:#DDE1E8;color:#3B4556;box-shadow:inset 0 0 0 1px #9AA3B2}.ent-falta{background:#FDE2E2;color:#9B1C1C}.ent-curso{background:#FFF3C4;color:#7A5B00}.ent-off{background:#F3F5F9;color:#9AA3B2}td.ent{font-weight:700;font-size:12px;min-width:70px}
+.hbtn{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:6px;padding:3px 11px;font-size:17px;line-height:1.2;cursor:pointer}.hbtn:hover:not(:disabled){background:rgba(255,255,255,.32)}.hbtn:disabled{opacity:.35;cursor:default}
+.ind{font-size:13px;opacity:.95}.ind.err{background:#B3261E;padding:2px 9px;border-radius:10px;font-weight:700}
+.lvcell.lowev{opacity:.45}.lvcell .evn{display:block;font-size:10px;font-weight:400;line-height:1}
+.rcard.sel{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy) inset}
+.rhead{font-size:13px;margin-bottom:5px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.rbtns{display:inline-flex;gap:4px}.rbtns button.lv{width:40px;min-width:40px;height:26px}
+button.lv.rsel{outline:3px solid var(--navy);outline-offset:1px}
+.rtxt{max-height:260px;overflow:auto}
+@media print{
+  .lvmenu{display:none}
+  section.rep{border:0;padding:0;margin:0;page-break-after:always}
+  section.rep textarea{border:0;resize:none;overflow:visible;padding:0}
+  @page{size:A4 portrait}
+}
+</style>
+<script src="../claude-shim.js"></script>
+</head>
+<body>
+<header class="top noprint">
+  <h1>Registro de evaluación · LOMLOE Canarias</h1>
+  <div class="sp"></div>
+  <button class="hbtn" id="undoBtn" data-act="undo" title="Deshacer (Ctrl+Z)" aria-label="Deshacer" disabled>↶</button>
+  <button class="hbtn" id="redoBtn" data-act="redo" title="Rehacer (Ctrl+Y)" aria-label="Rehacer" disabled>↷</button>
+  <span id="saveInd" class="ind"></span>
+  <span>Grupo:</span>
+  <select id="groupSel"></select>
+  <button class="b sec sm" data-act="grpNew">+ Grupo</button>
+  <button class="b sec sm" data-act="grpRename">Renombrar</button>
+  <button class="b dan sm" data-act="grpDel">Eliminar</button>
+</header>
+<nav id="tabs" class="noprint"></nav>
+<div id="banner" class="noprint"></div>
+<main id="view"></main>
+<div id="modal"></div>
+<div id="dlg"></div>
+<div id="lvm"></div>
+
+<script>
+/* ============================================================
+   DATOS Y LÓGICA (sin interfaz). ESO: calificadores cualitativos.
+   ============================================================ */
+const PLATFORM = 'online';
+const DEMO = PLATFORM === 'online' && '0' === '1';          // 'local' | 'online'
+const LV = ['IN','SU','BI','NT','SB'];
+const LVNAME = {IN:'Insuficiente', SU:'Suficiente', BI:'Bien', NT:'Notable', SB:'Sobresaliente', NP:'No presentado (cuenta como IN)'};
+const REGV = [...LV, 'NP'];                       // valores que se pueden registrar (NP = no presentado)
+const eff = l => l === 'NP' ? 'IN' : l;           // NP computa como IN en todos los cálculos
+const CATS = ['Pruebas escritas','Actividades en clase','Cuaderno del profesor','Cuaderno del estudiante','Trabajos de investigación','Classroom'];
+const KEY = 'registroEvaluacionLOMLOE.v2';
+const KEY_OLD = 'registroEvaluacionLOMLOE.v1';
+const CALPROCS = {repetido:'Más repetido entre los criterios (empate: el mayor)', mediana:'Mediana de los criterios (empate entre los dos centrales: el mayor)'};
+const PROCS = {repetido:'Más repetido (empate: el mayor)', mediana:'Mediana (empate entre los dos centrales: el mayor)', ultimo:'Último alcanzado', mayor:'Mayor nivel'};
+const DIVS = ['NEAE','NEE','DEA','TDAH','ACI','ACIS','Altas capacidades','Incorporación tardía','Otra'];
+const RUBI = {IN:0, SU:1, BI:1, NT:2, SB:3};
+const RUBLAB = ['Insuficiente (IN)','Suficiente / Bien (SU, BI)','Notable (NT)','Sobresaliente (SB)'];
+
+const RUBRICS = {
+"1.1": [
+"Analiza problemas matemáticos con mínima adecuación en situaciones conocidas, identificando los datos y el objetivo, definiendo la relación que existe entre ellos y representando la información mediante herramientas de modelización como diagramas, expresiones simbólicas, gráficas, que pueden ser manuales o digitales, seleccionando y configurando con dificultad la más adecuada en función de la tarea y de sus necesidades de aprendizaje, mostrando escasa iniciativa propia al compartir ideas con actitud cooperativa, respetuosa y democrática, enjuiciando con crítica poco razonada las de las demás personas y los diferentes enfoques del mismo problema con el fin de comprender el enunciado y explorar distintas maneras de proceder, además de reflexionar parcialmente sobre el proceso realizado.",
+"Analiza problemas matemáticos en situaciones conocidas, identificando los datos y el objetivo, definiendo la relación que existe entre ellos y representando la información mediante herramientas de modelización como diagramas, expresiones simbólicas, gráficas, que pueden ser manuales o digitales, seleccionando y configurando la más adecuada en función de la tarea y de sus necesidades de aprendizaje, compartiendo ideas con actitud cooperativa, respetuosa y democrática, enjuiciando con crítica razonada las de las demás personas y los diferentes enfoques del mismo problema con el fin de comprender el enunciado y explorar distintas maneras de proceder, además de reflexionar sobre el proceso realizado.",
+"Analiza problemas matemáticos con gran adecuación en situaciones conocidas, identificando los datos y el objetivo, definiendo la relación que existe entre ellos y representando la información mediante herramientas de modelización como diagramas, expresiones simbólicas, gráficas, que pueden ser manuales o digitales, seleccionando y configurando con facilidad la más adecuada en función de la tarea y de sus necesidades de aprendizaje, mostrando iniciativa propia al compartir ideas con actitud cooperativa, respetuosa y democrática, enjuiciando con crítica razonada y fundamentada las de las demás personas y los diferentes enfoques del mismo problema con el fin de comprender el enunciado y explorar distintas maneras de proceder, además de reflexionar con profundidad sobre el proceso realizado.",
+"Analiza problemas matemáticos con destacada adecuación en situaciones conocidas, identificando los datos y el objetivo, definiendo la relación que existe entre ellos y representando la información mediante herramientas de modelización como diagramas, expresiones simbólicas, gráficas, que pueden ser manuales o digitales, seleccionando y configurando con destacada facilidad la más adecuada en función de la tarea y de sus necesidades de aprendizaje permanente, mostrando constante iniciativa propia al compartir ideas con actitud cooperativa, respetuosa y democrática, enjuiciando con destacada crítica razonada y plenamente fundamentada las de las demás personas y los diferentes enfoques del mismo problema con el fin de comprender el enunciado y explorar distintas maneras de proceder, además de reflexionar de manera crítica sobre el proceso realizado."
+],
+"1.2": [
+"Selecciona y aplica con mínima adecuación estrategias variadas que den solución a una necesidad o problema, tomando decisiones de forma poco razonada, sin analizar sus limitaciones e idoneidad, utilizando con dificultad distintas herramientas manuales o digitales en su ejecución, sin superar bloqueos e inseguridades, reflexionando de manera superficial sobre el proceso realizado, sin buscar un cambio de estrategia ni reformular el procedimiento, cuando sea necesario, lo que reduce la posibilidad de transformar el error en oportunidad de aprendizaje para desarrollar ideas y soluciones valiosas.",
+"Selecciona y aplica estrategias variadas que den solución a una necesidad o problema, tomando decisiones de forma razonada, analizando sus limitaciones e idoneidad, utilizando distintas herramientas manuales o digitales en su ejecución, superando bloqueos e inseguridades, reflexionando sobre el proceso realizado, buscando un cambio de estrategia reformulando el procedimiento, cuando sea necesario y transformando el error en oportunidad de aprendizaje para desarrollar ideas y soluciones valiosas.",
+"Selecciona y aplica con gran adecuación estrategias variadas que den solución a una necesidad o problema, tomando decisiones de forma razonada y efectiva, analizando sus limitaciones e idoneidad, utilizando con facilidad distintas herramientas manuales o digitales en su ejecución, superando bloqueos e inseguridades, reflexionando con profundidad sobre el proceso realizado, buscando un cambio de estrategia reformulando el procedimiento, cuando sea necesario para mejorar resultados, transformando con autonomía el error en oportunidad de aprendizaje para desarrollar ideas y soluciones valiosas.",
+"Selecciona y aplica con destacada adecuación estrategias variadas que den solución a una necesidad o problema, tomando decisiones de forma razonada y crítica, analizando sus limitaciones e idoneidad, utilizando con destacada facilidad distintas herramientas manuales o digitales en su ejecución, superando bloqueos e inseguridades, reflexionando con destacable profundidad sobre el proceso realizado, buscando un cambio de estrategia reformulando el procedimiento, cuando sea necesario para alcanzar soluciones óptimas, transformando con total autonomía el error en oportunidad de aprendizaje para desarrollar ideas y soluciones valiosas."
+],
+"1.3": [
+"Obtiene y transmite todas las soluciones matemáticas de un problema y los elementos más relevantes del proceso y del razonamiento de forma vaga y con imprecisiones, desarrollando con limitaciones el proceso de creación de ideas y soluciones valiosas y utilizando métodos inductivos y deductivos con escasa autonomía, mostrando poca perseverancia en su búsqueda, planteándose preguntas y adaptándose a la incertidumbre con dificultades, lo que reduce la posibilidad de aprender de sus errores, mostrando poca autoconfianza y activando con dificultad los conocimientos necesarios para resolver problemas de la vida cotidiana y propios de las matemáticas.",
+"Obtiene y transmite todas las soluciones matemáticas de un problema y los elementos más relevantes del proceso y del razonamiento, desarrollando el proceso de creación de ideas y soluciones valiosas y utilizando métodos inductivos y deductivos, mostrando perseverancia en su búsqueda, planteándose preguntas, adaptándose a la incertidumbre, aprendiendo de sus errores mostrando autoconfianza y activando los conocimientos necesarios para resolver problemas de la vida cotidiana y propios de las matemáticas.",
+"Obtiene y transmite todas las soluciones matemáticas de un problema y los elementos más relevantes del proceso y del razonamiento de forma clara y precisa, desarrollando con eficacia el proceso de creación de ideas y soluciones valiosas y utilizando métodos inductivos y deductivos con autonomía, mostrando perseverancia en su búsqueda, planteándose preguntas, adaptándose a la incertidumbre, aprendiendo de sus errores con significativa profundidad, mostrando autoconfianza y activando los conocimientos necesarios para resolver problemas de la vida cotidiana y propios de las matemáticas.",
+"Obtiene y transmite todas las soluciones matemáticas de un problema y los elementos más relevantes del proceso y del razonamiento de forma clara, precisa e innovadora, desarrollando eficientemente el proceso de creación de ideas y soluciones valiosas y utilizando métodos inductivos y deductivos con plena autonomía, mostrando perseverancia en su búsqueda, planteándose preguntas, adaptándose a la incertidumbre, aprendiendo de sus errores con alto nivel de profundidad y de reflexión, mostrando autoconfianza y activando los conocimientos necesarios para resolver problemas de la vida cotidiana y propios de las matemáticas."
+],
+"2.1": [
+"Selecciona con limitaciones las soluciones óptimas de un problema comprobando, analizando e interpretando, sin actitud crítica, dichas soluciones, reflexionando parcialmente sobre su validez y sobre su aplicación en diferentes contextos, usando diferentes herramientas digitales, seleccionando y configurando con dificultad la más adecuada en función de la tarea, afrontando la controversia moral con actitud poco dialogante, argumentativa y respetuosa y valorando parcialmente tanto la corrección matemática como sus implicaciones desde diferentes perspectivas (de género, de sostenibilidad, de consumo responsable, etc.), evidenciando dificultades para obtener conclusiones relevantes, sustentadas y contrastadas, y elaborar respuestas a las preguntas planteadas.",
+"Selecciona las soluciones óptimas de un problema comprobando, analizando e interpretando, con actitud crítica, dichas soluciones, reflexionando sobre su validez y sobre su aplicación en diferentes contextos, usando diferentes herramientas digitales, seleccionando y configurando la más adecuada en función de la tarea, afrontando la controversia moral con actitud dialogante, argumentativa y respetuosa y valorando tanto la corrección matemática como sus implicaciones desde diferentes perspectivas (de género, de sostenibilidad, de consumo responsable, etc.) para obtener conclusiones relevantes, sustentadas y contrastadas, y elaborar respuestas a las preguntas planteadas.",
+"Selecciona con eficacia las soluciones óptimas de un problema comprobando, analizando e interpretando, con actitud crítica, y en profundidad dichas soluciones, reflexionando sobre su validez y sobre su aplicación en diferentes contextos, usando diferentes herramientas digitales, seleccionando y configurando con facilidad la más adecuada en función de la tarea, afrontando la controversia moral con actitud dialogante, argumentativa y respetuosa y valorando de manera detallada tanto la corrección matemática como sus implicaciones desde diferentes perspectivas (de género, de sostenibilidad, de consumo responsable, etc.) para obtener conclusiones relevantes, sustentadas y contrastadas, y elaborar respuestas a las preguntas planteadas.",
+"Selecciona eficientemente las soluciones óptimas de un problema comprobando, analizando e interpretando, con actitud crítica y con gran profundidad, dichas soluciones, reflexionando sobre su validez y sobre su aplicación en diferentes contextos, usando diferentes herramientas digitales, seleccionando y configurando con destacada facilidad la más adecuada en función de la tarea, afrontando la controversia moral con actitud dialogante, argumentativa y respetuosa y valorando de manera amplia y detallada tanto la corrección matemática como sus implicaciones desde diferentes perspectivas (de género, de sostenibilidad, de consumo responsable, etc.) para obtener conclusiones relevantes, sustentadas y contrastadas, y elaborar respuestas a las preguntas planteadas."
+],
+"3.1": [
+"Formula, comprueba, investiga y transmite, de forma vaga y poco rigurosa, los elementos más relevantes de conjeturas sencillas de forma guiada evidenciando dificultades en la búsqueda de fuentes de información atendiendo parcialmente a criterios de validez, calidad, actualidad y fiabilidad, estudiando, analizando y comprendiendo, con escasa autonomía, patrones, propiedades y relaciones tanto en situaciones conocidas como abstractas, planteándose preguntas, comprobando hipótesis, con dificultad, mediante la experimentación y la indagación, confirmando su validez, desarrollando con escaso interés, soluciones tecnológicas poco creativas si es necesario, utilizando distintos recursos materiales y digitales sin seleccionar ni configurar el más adecuado, con el fin de obtener e intercambiar conclusiones relevantes y generar nuevo conocimiento.",
+"Formula, comprueba, investiga y transmite los elementos más relevantes de conjeturas sencillas de forma guiada buscando en varias fuentes de información atendiendo a criterios de validez, calidad, actualidad y fiabilidad, estudiando, analizando y comprendiendo patrones, propiedades y relaciones tanto en situaciones conocidas como abstractas, planteándose preguntas, comprobando hipótesis mediante la experimentación y la indagación, confirmando su validez, desarrollando soluciones tecnológicas creativas si es necesario, utilizando distintos recursos materiales y digitales, con el fin de obtener e intercambiar conclusiones relevantes y generar nuevo conocimiento.",
+"Formula, comprueba, investiga y transmite, de forma clara y definida, los elementos más relevantes de conjeturas sencillas de forma guiada buscando con precisión en varias fuentes de información atendiendo con rigor a criterios de validez, calidad, actualidad y fiabilidad, estudiando, analizando y comprendiendo patrones, propiedades y relaciones tanto en situaciones conocidas como abstractas, planteándose preguntas, comprobando hipótesis mediante la experimentación y la indagación, confirmando su validez, desarrollando con gran interés, soluciones tecnológicas creativas e innovadoras, utilizando distintos recursos materiales y digitales seleccionando y configurando los más adecuados, con el fin de obtener e intercambiar conclusiones relevantes y generar nuevo conocimiento.",
+"Formula, comprueba, investiga y transmite, de forma clara y rigurosa, los elementos más relevantes de conjeturas sencillas de forma guiada buscando con máxima precisión en varias fuentes de información atendiendo con rigor a criterios de validez, calidad, actualidad y fiabilidad, estudiando, analizando y comprendiendo, patrones, propiedades y relaciones tanto en situaciones conocidas como abstractas, planteándose preguntas, comprobando hipótesis mediante la experimentación y la indagación, confirmando su validez, desarrollando de forma proactiva, soluciones tecnológicas creativas e innovadoras, utilizando distintos recursos materiales y digitales seleccionando y configurando eficientemente los más adecuados, con el fin de obtener e intercambiar conclusiones relevantes y generar nuevo conocimiento."
+],
+"3.2": [
+"Crea con apoyo constante variantes de un problema dado modificando alguno de sus datos o alguna condición del problema, expresándose con poca coherencia, corrección y adecuación, seleccionando con errores diferentes estrategias para su resolución, usando con dificultad, si fuera necesario, recursos manuales o digitales y/o realizando búsquedas en internet atendiendo parcialmente a criterios de validez, calidad, actualidad y fiabilidad, para responder a retos propuestos y reflexionando con una actitud poco crítica sobre la relación entre los distintos resultados obtenidos, con el objetivo de encontrar ideas y soluciones valiosas, generalizando o estudiando casos particulares con dificultad, lo que impide potenciar la adquisición de conocimientos, estrategias y métodos propios del razonamiento matemático.",
+"Crea variantes de un problema dado modificando alguno de sus datos o alguna condición del problema, expresándose con coherencia, corrección y adecuación, seleccionando diferentes estrategias para su resolución, usando, si fuera necesario, recursos manuales o digitales y/o realizando búsquedas en internet atendiendo a criterios de validez, calidad, actualidad y fiabilidad, para responder a retos propuestos y reflexionando sobre la relación entre los distintos resultados obtenidos, con el objetivo de encontrar ideas y soluciones valiosas, generalizando o estudiando casos particulares a fin de potenciar la adquisición de conocimientos, estrategias y métodos propios del razonamiento matemático.",
+"Crea con autonomía variantes de un problema dado modificando alguno de sus datos o alguna condición del problema, expresándose con gran coherencia, corrección y adecuación, seleccionando eficazmente diferentes estrategias para su resolución, usando con facilidad, si fuera necesario, recursos manuales o digitales y/o realizando búsquedas en internet atendiendo a criterios de validez, calidad, actualidad y fiabilidad con rigor, para responder a retos propuestos y reflexionando con una actitud crítica y analítica sobre la relación entre los distintos resultados obtenidos, con el objetivo de encontrar ideas y soluciones valiosas, generalizando o estudiando casos particulares de forma autónoma a fin de potenciar la adquisición de conocimientos, estrategias y métodos propios del razonamiento matemático.",
+"Crea con plena autonomía variantes de un problema dado modificando alguno de sus datos o alguna condición del problema, expresándose con excelente coherencia, corrección y adecuación, seleccionando eficientemente diferentes estrategias para su resolución, usando con destacada facilidad, si fuera necesario, recursos manuales o digitales y/o realizando búsquedas en internet atendiendo a criterios de validez, calidad, actualidad y fiabilidad con rigor, para responder a retos propuestos y reflexionando con una actitud crítica y constructiva sobre la relación entre los distintos resultados obtenidos, con el objetivo de encontrar ideas y soluciones valiosas, generalizando o estudiando casos particulares con plena autonomía a fin de potenciar la adquisición de conocimientos, estrategias y métodos propios del razonamiento matemático."
+],
+"4.1": [
+"Descompone con escasa autonomía un problema en partes más simples para entender y explicar de manera imprecisa fenómenos que ocurren a su alrededor, utilizando con dificultad métodos deductivos propios del razonamiento matemático y estrategias ágiles de planificación y gestión, haciendo, si fuera necesario, uso responsable de herramientas digitales sin seleccionar y configurar la más adecuada, organizando los datos, reconociendo e investigando con limitaciones patrones para facilitar su interpretación y su tratamiento computacional.",
+"Descompone un problema en partes más simples para entender y explicar los fenómenos que ocurren a su alrededor, utilizando métodos deductivos propios del razonamiento matemático y estrategias ágiles de planificación y gestión, haciendo, si fuera necesario, uso responsable de herramientas digitales, organizando los datos, reconociendo e investigando patrones para facilitar su interpretación y su tratamiento computacional.",
+"Descompone con autonomía un problema en partes más simples para entender y explicar con creciente rigor y precisión los fenómenos que ocurren a su alrededor, utilizando eficazmente métodos deductivos propios del razonamiento matemático y estrategias ágiles de planificación y gestión, haciendo, si fuera necesario, uso responsable de herramientas digitales, seleccionando y configurando la más adecuada, organizando los datos, reconociendo e investigando de forma efectiva patrones para facilitar su interpretación y su tratamiento computacional.",
+"Descompone con plena autonomía un problema en partes más simples para entender y explicar con rigor y precisión los fenómenos que ocurren a su alrededor, utilizando eficientemente métodos deductivos propios del razonamiento matemático y estrategias ágiles de planificación y gestión, haciendo, si fuera necesario, uso responsable de herramientas digitales, seleccionando y configurando eficientemente la más adecuada, organizando los datos, reconociendo e investigando de forma óptima patrones para facilitar su interpretación y su tratamiento computacional."
+],
+"4.2": [
+"Modeliza de manera imprecisa situaciones y fenómenos que ocurren a nuestro alrededor, utilizando métodos inductivos propios del razonamiento matemático con escasa autonomía, interpretando, modificando y creando con dificultad distintos algoritmos y aplicaciones informáticas sencillas lo que impide desarrollar soluciones tecnológicas y resolver problemas de forma eficaz y creativa que den solución a una necesidad, reflexionando parcialmente sobre el proceso realizado, mostrando escaso interés y curiosidad por las tecnologías digitales, sin seleccionar ni configurar la más adecuada y sin gestionar de manera responsable su uso.",
+"Modeliza situaciones y fenómenos que ocurren a nuestro alrededor, utilizando métodos inductivos propios del razonamiento matemático, interpretando, modificando y creando distintos algoritmos y aplicaciones informáticas sencillas para desarrollar soluciones tecnológicas y resolver problemas de forma eficaz y creativa que den solución a una necesidad, reflexionando sobre el proceso realizado, mostrando interés y curiosidad por las tecnologías digitales, seleccionando y configurando la más adecuada y gestionando de manera responsable su uso.",
+"Modeliza con creciente rigor y precisión situaciones y fenómenos que ocurren a nuestro alrededor, utilizando métodos inductivos propios del razonamiento matemático con autonomía, interpretando, modificando, creando y evaluando con eficacia distintos algoritmos y aplicaciones informáticas sencillas para desarrollar soluciones tecnológicas y resolver problemas de progresiva complejidad de forma eficaz y creativa que den solución a una necesidad, reflexionando con profundidad sobre el proceso realizado, mostrando gran interés y curiosidad por las tecnologías digitales, seleccionando y configurando la más adecuada y gestionando eficazmente de manera responsable su uso.",
+"Modeliza con rigor y precisión situaciones y fenómenos que ocurren a nuestro alrededor, utilizando métodos inductivos propios del razonamiento matemático con plena autonomía, interpretando, modificando y creando con eficiencia distintos algoritmos y aplicaciones informáticas sencillas para desarrollar soluciones tecnológicas y resolver problemas complejos de forma eficaz y creativa que den solución a una necesidad, reflexionando de manera crítica sobre el proceso realizado, mostrando interés y curiosidad de forma proactiva por las tecnologías digitales, seleccionando y configurando eficientemente la más adecuada y gestionando de manera óptima y responsable su uso."
+],
+"5.1": [
+"Deduce, analiza y pone en práctica de forma poco reflexiva y con dificultad conexiones entre diferentes procesos matemáticos a partir de conocimientos y experiencias previas, mediante métodos propios del razonamiento matemático, reflexionando sobre el proceso realizado y las soluciones obtenidas con limitado sentido crítico, comunicándolas de manera poco creativa y personal, haciendo uso de su entorno personal digital de aprendizaje con dificultades, generando y/o utilizando productos que den solución a una necesidad o problema con limitada creatividad, para conectar los aprendizajes matemáticos adquiridos y desarrollar una visión coherente e integrada de las matemáticas en su totalidad.",
+"Deduce, analiza y pone en práctica conexiones entre diferentes procesos matemáticos a partir de conocimientos y experiencias previas, mediante métodos propios del razonamiento matemático, reflexionando sobre el proceso realizado y las soluciones obtenidas con sentido crítico, comunicándolas de manera creativa y personal, haciendo uso de su entorno personal digital de aprendizaje, generando y/o utilizando productos que den solución a una necesidad o problema, para conectar los aprendizajes matemáticos adquiridos y desarrollar una visión coherente e integrada de las matemáticas en su totalidad.",
+"Deduce, analiza y pone en práctica de forma crítica conexiones entre diferentes procesos matemáticos a partir de conocimientos y experiencias previas, mediante métodos propios del razonamiento matemático, reflexionando de manera razonada sobre el proceso realizado y las soluciones obtenidas con sentido crítico, comunicándolas de manera más creativa y personal, haciendo uso de su entorno personal digital de aprendizaje eficazmente, generando y/o utilizando productos que den solución a una necesidad o problema complejo de forma creativa, para conectar los aprendizajes matemáticos adquiridos y desarrollar una visión coherente e integrada de las matemáticas en su totalidad.",
+"Deduce, analiza y pone en práctica de forma crítica y constructiva conexiones entre diferentes procesos matemáticos a partir de conocimientos y experiencias previas, mediante métodos propios del razonamiento matemático, reflexionando con profundidad sobre el proceso realizado y las soluciones obtenidas con sentido crítico, comunicándolas de manera muy creativa y personal, haciendo uso de su entorno personal digital de aprendizaje con alta eficacia, generando y/o utilizando productos que den solución a una necesidad o problema complejo de forma muy creativa, para conectar los aprendizajes matemáticos adquiridos y desarrollar una visión coherente e integrada de las matemáticas en su totalidad."
+],
+"6.1": [
+"Identifica, establece y aplica de forma imprecisa algunas conexiones coherentes entre el mundo real, las matemáticas y otras materias, proponiendo con limitaciones situaciones susceptibles de ser formuladas y resueltas mediante herramientas y estrategias usando los procesos inherentes a la investigación científica y matemática: inferir, medir, comunicar desde un punto de vista poco creativo, crítico y personal, clasificar y predecir, con escasa autonomía, y las herramientas digitales necesarias y/o plataformas virtuales, sin configurar la más adecuada en función de la tarea, lo que dificulta afrontar y resolver situaciones problemáticas diversas realizando un análisis crítico.",
+"Identifica, establece y aplica conexiones coherentes entre el mundo real, las matemáticas y otras materias, proponiendo situaciones susceptibles de ser formuladas y resueltas mediante herramientas y estrategias usando los procesos inherentes a la investigación científica y matemática: inferir, medir, comunicar desde un punto de vista creativo, crítico y personal, clasificar y predecir, y las herramientas digitales necesarias y/o plataformas virtuales, configurando la más adecuada en función de la tarea, para afrontar y resolver situaciones problemáticas diversas realizando un análisis crítico.",
+"Identifica, establece y aplica con creciente rigor y precisión conexiones coherentes entre el mundo real, las matemáticas y otras materias, proponiendo de forma efectiva situaciones susceptibles de ser formuladas y resueltas mediante herramientas y estrategias eficaces usando los procesos inherentes a la investigación científica y matemática: inferir, medir, comunicar desde un punto de vista más creativo, crítico y personal, clasificar y predecir con autonomía, y las herramientas digitales necesarias y/o plataformas virtuales, configurando la más adecuada en función de la tarea, para afrontar y resolver situaciones problemáticas diversas realizando un análisis crítico y relevante.",
+"Identifica, establece y aplica con rigor y precisión conexiones complejas coherentes entre el mundo real, las matemáticas y otras materias, proponiendo de forma efectiva situaciones susceptibles de ser formuladas y resueltas mediante herramientas y estrategias eficientes, usando los procesos inherentes a la investigación científica y matemática: inferir, medir, comunicar desde un punto de vista muy creativo, crítico y personal, clasificar y predecir con plena autonomía, y las herramientas digitales necesarias y/o plataformas virtuales, configurando la más adecuada en función de la tarea, para afrontar y resolver situaciones problemáticas diversas realizando un análisis crítico de relevancia destacable."
+],
+"6.2": [
+"Analiza y valora con pasividad y dificultad la aportación de las matemáticas al progreso de la humanidad y su contribución a la superación de los retos que demanda la sociedad actual (promover la salud física, mental y social, preservar el medio ambiente y los seres vivos, transformar su entorno próximo adoptando un estilo de vida sostenible, etc.), contrastando con autonomía limitada la información procedente de diferentes fuentes, evaluando de manera poco eficaz su fiabilidad, para conocer, apreciar y respetar de manera superficial aspectos esenciales del patrimonio cultural y artístico, en particular, su presencia y uso en diferentes contextos de las islas Canarias, y valorar de manera poco crítica el impacto de las soluciones dadas en el entorno y el enriquecimiento personal que supone poseer conocimientos matemáticos y saberlos aplicar, mostrando una actitud poco crítica acerca del alcance y las limitaciones de la ciencia.",
+"Analiza y valora la aportación de las matemáticas al progreso de la humanidad y su contribución a la superación de los retos que demanda la sociedad actual (promover la salud física, mental y social, preservar el medio ambiente y los seres vivos, transformar su entorno próximo adoptando un estilo de vida sostenible, etc.), contrastando de manera progresivamente autónoma la información procedente de diferentes fuentes, evaluando su fiabilidad, para conocer, apreciar y respetar aspectos esenciales del patrimonio cultural y artístico, en particular, su presencia y uso en diferentes contextos de las islas Canarias, y valorar el impacto de las soluciones dadas en el entorno y el enriquecimiento personal que supone poseer conocimientos matemáticos y saberlos aplicar, mostrando una actitud crítica acerca del alcance y las limitaciones de la ciencia.",
+"Analiza y valora con autonomía y eficacia la aportación de las matemáticas al progreso de la humanidad y su contribución a la superación de los retos que demanda la sociedad actual (promover la salud física, mental y social, preservar el medio ambiente y los seres vivos, transformar su entorno próximo adoptando un estilo de vida sostenible, etc.), contrastando con autonomía la información procedente de diferentes fuentes, evaluando eficazmente su fiabilidad, para conocer, apreciar y respetar de forma profunda aspectos esenciales del patrimonio cultural y artístico, en particular, su presencia y uso en diferentes contextos de las islas Canarias, y valorar de manera crítica el impacto de las soluciones dadas en el entorno y el enriquecimiento personal que supone poseer conocimientos matemáticos y saberlos aplicar, mostrando una actitud analítica y crítica acerca del alcance y las limitaciones de la ciencia.",
+"Analiza y valora con iniciativa y liderazgo la aportación de las matemáticas al progreso de la humanidad y su contribución a la superación de los retos que demanda la sociedad actual (promover la salud física, mental y social, preservar el medio ambiente y los seres vivos, transformar su entorno próximo adoptando un estilo de vida sostenible, etc.), contrastando con plena autonomía la información procedente de diferentes fuentes, evaluando con destacada eficacia su fiabilidad, para conocer, apreciar y respetar de manera profunda y detallada aspectos esenciales del patrimonio cultural y artístico, en particular, su presencia y uso en diferentes contextos de las islas Canarias, y valorar de manera crítica y bien fundamentada el impacto de las soluciones dadas en el entorno y el enriquecimiento personal que supone poseer conocimientos matemáticos y saberlos aplicar, mostrando una actitud crítica y constructiva acerca del alcance y las limitaciones de la ciencia."
+],
+"7.1": [
+"Representa expresándose, con limitaciones en la coherencia, corrección y adecuación, individual o colectivamente, ideas, conceptos, procedimientos, información y resultados matemáticos utilizando de forma vaga y con imprecisiones un lenguaje matemático poco apropiado, planteando con apoyos modelos que den solución a una necesidad, a través del desarrollo con errores de aplicaciones informáticas sencillas y adaptándose con dificultades ante la incertidumbre, seleccionando con actitud poco crítica entre diferentes fuentes de información, entre ellas búsquedas en internet atendiendo parcialmente a criterios de validez, calidad, actualidad y fiabilidad; y seleccionando herramientas y formas de representación (gráficos, tablas, diagramas, fórmulas, esquemas, símbolos…), y empleando de forma limitada diversos medios, soportes y herramientas digitales o plataformas virtuales en su presentación para visualizar ideas y estructurar procesos matemáticos, valorando su utilidad para compartir información.",
+"Representa expresándose con coherencia, corrección y adecuación, individual o colectivamente ideas, conceptos, procedimientos, información y resultados matemáticos utilizando un lenguaje matemático apropiado, planteando modelos que den solución a una necesidad, a través del desarrollo de aplicaciones informáticas sencillas y adaptándose ante la incertidumbre, seleccionando con actitud crítica entre diferentes fuentes de información, entre ellas búsquedas en internet atendiendo a criterios de validez, calidad, actualidad y fiabilidad, herramientas y formas de representación (gráficos, tablas, diagramas, fórmulas, esquemas, símbolos…), y empleando diversos medios, soportes y herramientas digitales o plataformas virtuales en su presentación para visualizar ideas y estructurar procesos matemáticos, valorando su utilidad para compartir información.",
+"Representa expresándose con gran coherencia, corrección y adecuación, individual o colectivamente, ideas, conceptos, procedimientos, información y resultados matemáticos utilizando de forma clara y precisa un lenguaje matemático apropiado, planteando con autonomía modelos que den solución a una necesidad, a través del desarrollo de aplicaciones informáticas sencillas creativas e innovadoras y adaptándose ante la incertidumbre, seleccionando con actitud crítica avanzada entre diferentes fuentes de información, entre ellas búsquedas en internet atendiendo a criterios de validez, calidad, actualidad y fiabilidad con creciente rigor, y herramientas y formas de representación (gráficos, tablas, diagramas, fórmulas, esquemas, símbolos…), y empleando eficazmente diversos medios, soportes y herramientas digitales o plataformas virtuales en su presentación para visualizar ideas y estructurar procesos matemáticos, valorando su utilidad para compartir información.",
+"Representa expresándose con excelente coherencia, corrección y adecuación, individual o colectivamente, ideas, conceptos, procedimientos, información y resultados matemáticos utilizando con gran claridad y precisión un lenguaje matemático apropiado, planteando de forma plenamente autónoma modelos que den solución a una necesidad, a través del desarrollo de aplicaciones informáticas sencillas creativas, innovadoras y eficientes y adaptándose ante la incertidumbre, seleccionando con una destacada actitud crítica entre diferentes fuentes de información, entre ellas búsquedas en internet atendiendo a criterios de validez, calidad, actualidad y fiabilidad con rigor, y herramientas y formas de representación (gráficos, tablas, diagramas, fórmulas, esquemas, símbolos…), y empleando eficientemente y de forma innovadora diversos medios, soportes y herramientas digitales o plataformas virtuales en su presentación para visualizar ideas y estructurar procesos matemáticos, valorando su utilidad para compartir información."
+],
+"8.1": [
+"Comunica, utilizando la terminología apropiada, con coherencia, corrección y adecuación, pero con limitaciones, incluyendo el lenguaje matemático-formal con ética y responsabilidad, con dificultad, ideas, conclusiones, conjeturas y razonamientos matemáticos, de manera oral, escrita o gráfica, mediante diferentes herramientas, sin seleccionar y configurar la más adecuada, incluidas las producciones culturales y artísticas o las digitales, sin gestionar de manera responsable sus acciones, presencia y visibilidad en la red, reflexionando parcialmente sobre el proceso realizado y el resultado obtenido y adoptando un punto vista poco creativo, crítico y personal, para dar significado y coherencia a las representaciones matemáticas.",
+"Comunica, utilizando la terminología apropiada, con coherencia, corrección y adecuación, incluyendo el lenguaje matemático-formal con ética y responsabilidad, ideas, conclusiones, conjeturas y razonamientos matemáticos, de manera oral, escrita o gráfica, mediante diferentes herramientas, incluidas las producciones culturales y artísticas o las digitales, gestionando de manera responsable sus acciones, presencia y visibilidad en la red, reflexionando sobre el proceso realizado y el resultado obtenido y adoptando un punto visto creativo, crítico y personal, para dar significado y coherencia a las representaciones matemáticas.",
+"Comunica, utilizando la terminología apropiada, con gran coherencia, corrección y adecuación, incluyendo el lenguaje matemático-formal con ética, responsabilidad y rigor, ideas, conclusiones, conjeturas y razonamientos matemáticos, de manera oral, escrita o gráfica, mediante diferentes herramientas, seleccionando y configurando la más adecuada, incluidas las producciones culturales y artísticas o las digitales, gestionando eficazmente sus acciones, presencia y visibilidad en la red, para ejercer una ciudadanía digital activa, cívica y reflexiva, reflexionando con profundidad sobre el proceso realizado y el resultado obtenido y adoptando un punto vista más creativo, crítico y personal, para dar significado y coherencia a las representaciones matemáticas.",
+"Comunica, utilizando la terminología apropiada, con excelente coherencia, corrección y adecuación, incluyendo el lenguaje matemático-formal con ética, responsabilidad y rigor ideas, conclusiones, conjeturas y razonamientos matemáticos, de manera oral, escrita o gráfica, mediante diferentes herramientas, seleccionando y configurando eficientemente la más adecuada, incluidas las producciones culturales y artísticas o las digitales, gestionando de una manera óptima sus acciones, presencia y visibilidad en la red, para ejercer una ciudadanía digital activa, cívica y reflexiva, reflexionando de manera crítica sobre el proceso realizado y el resultado obtenido y adoptando un punto vista muy creativo, crítico y personal, para dar significado y coherencia a las representaciones matemáticas."
+],
+"8.2": [
+"Reconoce y emplea, con dificultad, el lenguaje matemático-formal presente en la vida cotidiana, comunicando mensajes con contenido matemático, oralmente y por escrito, de forma poco creativa, personal y con escasa ética y responsabilidad, utilizando y configurando con dificultad los medios digitales más adecuados en función de la tarea, cuando la situación lo requiera y sin gestionar de manera responsable sus acciones, presencia y visibilidad en la red, para compartir información y construir nuevos conocimientos.",
+"Reconoce y emplea el lenguaje matemático-formal presente en la vida cotidiana, comunicando mensajes con contenido matemático, oralmente y por escrito, de forma creativa, personal y con ética y responsabilidad, utilizando y configurando los medios digitales más adecuados en función de la tarea, cuando la situación lo requiera y gestionando de manera responsable sus acciones, presencia y visibilidad en la red, para compartir información y construir nuevos conocimientos.",
+"Reconoce y emplea, con alta adecuación, el lenguaje matemático-formal presente en la vida cotidiana, comunicando mensajes con contenido matemático, oralmente y por escrito, de forma más creativa, personal y con ética y responsabilidad, utilizando y configurando con creciente eficiencia los medios digitales más adecuados en función de la tarea, cuando la situación lo requiera y gestionando eficazmente de manera responsable sus acciones, presencia y visibilidad en la red, ejerciendo una ciudadanía digital, activa y cívica, para compartir información y construir nuevos conocimientos.",
+"Reconoce y emplea, con rigor, el lenguaje matemático-formal presente en la vida cotidiana, comunicando mensajes con contenido matemático, oralmente y por escrito, de forma muy creativa, personal y con ética y responsabilidad, utilizando y configurando eficientemente los medios digitales más adecuados en función de la tarea, cuando la situación lo requiera y gestionando de manera óptima sus acciones, presencia y visibilidad en la red, ejerciendo una ciudadanía digital, activa, cívica y reflexiva, para compartir información y construir nuevos conocimientos."
+],
+"9.1": [
+"Identifica y gestiona las emociones, únicamente con ayuda, evaluando las fortalezas y debilidades propias, y desarrolla el autoconcepto matemático con uso limitado de estrategias de autoconocimiento y autoeficacia lo que frena que fortalezca la resiliencia, proteja la salud mental y mantenga una actitud proactiva ante nuevos retos matemáticos y de búsqueda de propósito y motivación hacia el aprendizaje.",
+"Identifica y gestiona las emociones, evaluando las fortalezas y debilidades propias, y desarrolla el autoconcepto matemático con estrategias de autoconocimiento y autoeficacia para fortalecer la resiliencia, proteger la salud mental y mantener una actitud proactiva ante nuevos retos matemáticos y de búsqueda de propósito y motivación hacia el aprendizaje.",
+"Identifica y gestiona las emociones de manera autónoma, evaluando las fortalezas y debilidades propias, y desarrolla el autoconcepto matemático con uso variado de estrategias de autoconocimiento y autoeficacia para fortalecer la resiliencia, proteger la salud mental y mantener una actitud proactiva ante nuevos retos matemáticos y de búsqueda de propósito y motivación hacia el aprendizaje.",
+"Identifica y gestiona las emociones de manera autónoma y proactiva, evaluando las fortalezas y debilidades propias, y desarrolla el autoconcepto matemático con uso variado y pertinente de estrategias de autoconocimiento y autoeficacia para fortalecer la resiliencia, proteger la salud mental y mantener una actitud proactiva ante nuevos retos matemáticos y de búsqueda de propósito y motivación hacia el aprendizaje."
+],
+"9.2": [
+"Muestra con limitaciones una actitud positiva y perseverante, reflexionando parcialmente sobre el proceso realizado, aceptando la crítica razonada, realizando autoevaluaciones sobre su proceso de aprendizaje de forma superficial (evaluando someramente fortalezas y debilidades propias), desarrollando procesos metacognitivos de retroalimentación superficiales lo que reduce la posibilidad de aprender de los errores al hacer frente a las diferentes situaciones problemáticas, para mejorar el disfrute y la motivación en el aprendizaje de las matemáticas.",
+"Muestra una actitud positiva y perseverante, reflexionando sobre el proceso realizado, aceptando la crítica razonada, realizando autoevaluaciones sobre su proceso de aprendizaje (evaluando fortalezas y debilidades propias), desarrollando procesos metacognitivos de retroalimentación y aprendiendo de los errores al hacer frente a las diferentes situaciones problemáticas, para mejorar el disfrute y la motivación en el aprendizaje de las matemáticas.",
+"Muestra de manera autónoma una actitud positiva y perseverante, reflexionando con profundidad sobre el proceso realizado, aceptando la crítica razonada, realizando autoevaluaciones sobre su proceso de aprendizaje de forma autónoma, crítica y profunda (evaluando fortalezas y debilidades propias), desarrollando procesos metacognitivos de retroalimentación con significativa profundidad y aprendiendo de los errores al hacer frente a las diferentes situaciones problemáticas, para mejorar el disfrute y la motivación en el aprendizaje de las matemáticas.",
+"Muestra de forma autónoma y proactiva una actitud positiva y perseverante, reflexionando de manera crítica sobre el proceso realizado, aceptando la crítica razonada, realizando autoevaluaciones sobre su proceso de aprendizaje con plena autonomía y de manera crítica y profunda (evaluando fortalezas y debilidades propias), desarrollando procesos metacognitivos de retroalimentación con alto nivel de profundidad y de reflexión y aprendiendo de los errores al hacer frente a las diferentes situaciones problemáticas, para mejorar el disfrute y la motivación en el aprendizaje de las matemáticas."
+],
+"10.1": [
+"Colabora activamente y construye relaciones en equipos heterogéneos con empatía con poca frecuencia, mostrando dificultad para comprender proactivamente las perspectivas de las demás personas e incorporarlas a su aprendizaje, comunicándose de manera ocasionalmente efectiva con una actitud poco cooperativa y respetuosa, con dificultades para evitar los usos discriminatorios así como los abusos de poder, pensando de forma crítica, tomando decisiones argumentadas con escasa fundamentación, y resolviendo con dificultad los conflictos que puedan surgir pacíficamente, lo que frena que pueda construir una identidad positiva como estudiante de matemáticas, fomentando el bienestar personal y social y una actitud democrática y de respeto por la diversidad.",
+"Colabora activamente y construye relaciones en equipos heterogéneos con empatía, comprendiendo proactivamente las perspectivas de las demás personas e incorporándolas a su aprendizaje, comunicándose de manera efectiva, con actitud cooperativa y respetuosa, evitando los usos discriminatorios así como los abusos de poder, pensando de forma crítica, tomando decisiones argumentadas, y resolviendo los conflictos que puedan surgir pacíficamente, para construir una identidad positiva como estudiante de matemáticas, fomentando el bienestar personal y social y una actitud democrática y de respeto por la diversidad.",
+"Colabora activamente y construye relaciones en equipos heterogéneos con empatía habitualmente, comprendiendo proactivamente y con facilidad las perspectivas de las demás personas e incorporándolas a su aprendizaje con conciencia, comunicándose de manera efectiva, con actitud proactiva, cooperativa y respetuosa, rechazando y evitando los usos discriminatorios así como los abusos de poder, pensando de forma crítica, tomando decisiones argumentadas con facilidad y adecuada fundamentación, y resolviendo los conflictos que puedan surgir pacíficamente de manera autónoma, para construir una identidad positiva como estudiante de matemáticas, fomentando el bienestar personal y social y una actitud democrática y de respeto por la diversidad.",
+"Colabora activamente y construye relaciones en equipos heterogéneos con empatía siempre, comprendiendo proactivamente con facilidad destacable las perspectivas de las demás personas e incorporándolas a su aprendizaje con plena conciencia, comunicándose de manera efectiva, con actitud proactiva, cooperativa y respetuosa, promoviendo la igualdad y combatiendo los usos discriminatorios así como los abusos de poder, pensando de forma crítica, tomando decisiones argumentadas con gran solvencia y fundamentación, y resolviendo los conflictos que puedan surgir pacíficamente, de forma autónoma y proactiva, para construir una identidad positiva como estudiante de matemáticas, fomentando el bienestar personal y social y una actitud democrática y de respeto por la diversidad."
+],
+"10.2": [
+"Planifica y gestiona de manera insuficiente el reparto de tareas del equipo, mostrando dificultades para emplear estrategias cooperativas, aportando escaso valor al grupo, favoreciendo la inclusión, la igualdad de género y la escucha activa de manera limitada, responsabilizándose del rol asignado y de su contribución dentro del equipo con falta de compromiso y sin procurar la participación de todos y todas, mostrando dificultad para comprender proactivamente las perspectivas y las experiencias de los demás lo que supone un obstáculo para incorporarlas a su aprendizaje, a través de la regulación y expresión de sus emociones, lo que frena que fortalezca la resiliencia y el desarrollo de juicios propios con actitud dialogante, argumentativa, respetuosa y opuesta a cualquier discriminación, para crear relaciones y entornos de trabajo saludables, en los que se demuestre el respeto por las normas, empatía, equidad y espíritu constructivo.",
+"Planifica y gestiona el reparto de tareas del equipo, empleando estrategias cooperativas, aportando valor al grupo, favoreciendo la inclusión, la igualdad de género y la escucha activa, responsabilizándose del rol asignado y de su contribución dentro del equipo, procurando la participación de todos y todas, comprendiendo de proactivamente las perspectivas y las experiencias de los demás e incorporándolas a su aprendizaje, a través de la regulación y expresión de sus emociones, fortaleciendo la resiliencia y desarrollando juicios propios con actitud dialogante, argumentativa, respetuosa y opuesta a cualquier discriminación, para crear relaciones y entornos de trabajo saludables, en los que se demuestre el respeto por las normas, empatía, equidad y espíritu constructivo.",
+"Planifica y gestiona el reparto de tareas del equipo con ecuanimidad y un amplio sentido de la equidad, empleando estrategias cooperativas, aportando valor al grupo, favoreciendo la inclusión, la igualdad de género y la escucha activa, responsabilizándose del rol asignado y de su contribución dentro del equipo, promoviendo activamente la participación de todos y todas, comprendiendo proactivamente y con facilidad las perspectivas y las experiencias de los demás e incorporándolas a su aprendizaje con conciencia, a través de la regulación y expresión de sus emociones, fortaleciendo la resiliencia de manera autónoma y desarrollando juicios propios con actitud dialogante, argumentativa, respetuosa y opuesta a cualquier discriminación, para crear relaciones y entornos de trabajo saludables, en los que se demuestre el respeto por las normas, empatía, equidad y espíritu constructivo.",
+"Planifica y gestiona el reparto de tareas del equipo con un excelente sentido de la equidad y la ecuanimidad, empleando estrategias cooperativas, aportando valor al grupo, favoreciendo la inclusión, la igualdad de género y la escucha activa, responsabilizándose del rol asignado y de su contribución dentro del equipo, garantizando la participación equitativa de todos y todas, comprendiendo proactivamente y con facilidad destacable las perspectivas y las experiencias de los demás e incorporándolas a su aprendizaje con plena conciencia, a través de la regulación y expresión de sus emociones, fortaleciendo la resiliencia de manera autónoma y proactiva y desarrollando juicios propios con actitud dialogante, argumentativa, respetuosa y opuesta a cualquier discriminación, para crear relaciones y entornos de trabajo saludables, en los que se demuestre el respeto por las normas, empatía, equidad y espíritu constructivo."
+]
+};
+
+
+const CRIT_PRESET = [
+  ['1.1','Analizar el problema: datos, objetivo y representación'],
+  ['1.2','Seleccionar y aplicar estrategias; el error como oportunidad'],
+  ['1.3','Obtener todas las soluciones de un problema'],
+  ['2.1','Comprobar e interpretar soluciones; elegir las óptimas'],
+  ['3.1','Formular y comprobar conjeturas sencillas'],
+  ['3.2','Crear variantes de un problema'],
+  ['4.1','Descomponer un problema en partes más simples'],
+  ['4.2','Modelizar con algoritmos y aplicaciones sencillas'],
+  ['5.1','Conectar procesos matemáticos entre sí'],
+  ['6.1','Conectar matemáticas, mundo real y otras materias'],
+  ['6.2','Valorar la aportación de las matemáticas a la sociedad'],
+  ['7.1','Representar ideas, procedimientos y resultados'],
+  ['8.1','Comunicar razonamientos con terminología apropiada'],
+  ['8.2','Reconocer y emplear el lenguaje matemático cotidiano'],
+  ['9.1','Identificar y gestionar emociones; autoconcepto matemático'],
+  ['9.2','Actitud positiva y perseverante; aprender del error'],
+  ['10.1','Colaborar en equipos heterogéneos'],
+  ['10.2','Planificar y repartir tareas en el equipo']
+];
+
+const DEFAULT_COLORS = { IN:'#F4B183', SU:'#FFE699', BI:'#C6E0B4', NT:'#9DC3E6', SB:'#B4A7D6' };
+const THEMES = [
+  ['Original',          { IN:'#F4B183', SU:'#FFE699', BI:'#C6E0B4', NT:'#9DC3E6', SB:'#B4A7D6' }],
+  ['Semáforo',          { IN:'#E57373', SU:'#FFD54F', BI:'#DCE775', NT:'#81C784', SB:'#4DB6AC' }],
+  ['Pastel suave',      { IN:'#FFD6D6', SU:'#FFF1C1', BI:'#D8F0D0', NT:'#CFE4FA', SB:'#E4D9F7' }],
+  ['Apto daltonismo',   { IN:'#D55E00', SU:'#F0E442', BI:'#009E73', NT:'#56B4E9', SB:'#CC79A7' }],
+  ['Escala de azules',  { IN:'#DCE9F7', SU:'#B7D1EE', BI:'#8DB6E3', NT:'#5F94D2', SB:'#2F6CB8' }],
+  ['Escala de grises',  { IN:'#F2F2F2', SU:'#D9D9D9', BI:'#BFBFBF', NT:'#8C8C8C', SB:'#595959' }]
+];
+const SWATCHES = ['#E57373','#F4B183','#FFB74D','#FFD54F','#FFE699','#F0E442','#DCE775','#C6E0B4','#81C784','#4DB6AC','#80CBC4','#9DC3E6',
+                  '#56B4E9','#64B5F6','#5F94D2','#2F6CB8','#B4A7D6','#9575CD','#CC79A7','#F48FB1','#D55E00','#009E73','#BFBFBF','#595959'];
+function textFor(hex){
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return '#1B2433';
+  const n = parseInt(m[1], 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  return (0.299*r + 0.587*g + 0.114*b) / 255 > 0.6 ? '#1B2433' : '#FFFFFF';
+}
+function applyColors(){
+  const root = document.documentElement.style;
+  LV.forEach(l => { root.setProperty('--' + l, state.colors[l]); root.setProperty('--' + l + '-t', textFor(state.colors[l])); });
+}
+
+function uid(){ return Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-3); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function critNum(code){ const p = String(code).split('.').map(Number); return (p[0]||0)*1000 + (p[1]||0); }
+function presetCriteria(){ return CRIT_PRESET.map(([code,desc]) => ({code,desc})); }
+function rubFor(c){ if (!c) return null; if (c.rub && c.rub.some(Boolean)) return c.rub; return RUBRICS[c.code] || null; }
+function rubText(c, lv){ const R = rubFor(c); return R && lv ? (R[RUBI[lv]] || '') : ''; }
+
+/* Moda de una lista de niveles. En caso de empate, gana el mayor. */
+function moda(arr){
+  const c = {}; arr.forEach(l => c[l] = (c[l]||0) + 1);
+  let best = '', bc = 0;
+  LV.forEach(l => { if (c[l] && c[l] >= bc) { best = l; bc = c[l]; } });
+  return best;
+}
+/* Nivel de un criterio a partir de sus apartados (nap = 3 ó 5).
+   ok: hay nivel; amb: tres o más niveles distintos sin ninguno repetido (decide el profesor con la rúbrica); inc: faltan apartados. */
+function partsLevel(arr, n){
+  const f0 = (arr || []).filter(Boolean);
+  if (!n || f0.length < n) return { level: '', status: 'inc' };
+  const f = f0.map(eff);                                   // NP cuenta como IN
+  const c = {}; f.forEach(l => c[l] = (c[l]||0) + 1);
+  const m = Math.max(...Object.values(c));
+  if (m === 1 && f.length >= 3) return { level: '', status: 'amb' };
+  return { level: f0.every(l => l === 'NP') ? 'NP' : moda(f), status: 'ok' };
+}
+function sortEv(evs){ return [...evs].sort((a,b) => a.date === b.date ? a.order - b.order : (a.date < b.date ? -1 : 1)); }
+/* Evidencias de un alumno en un criterio, hasta (acumulativo) o solo en la evaluación indicada. filt: filtro opcional de instrumentos. */
+function getEvidences(g, sid, ce, period, cum, filt){
+  const out = [];
+  g.instruments.forEach((ins, idx) => {
+    if (ins.counts === false) return;
+    if (filt && !filt(ins)) return;
+    if (!ins.ces.includes(ce)) return;
+    if (cum ? ins.period > period : ins.period !== period) return;
+    const lv = (ins.levels[sid] || {})[ce];
+    if (!lv) return;
+    out.push({ ins, lv: eff(lv), raw: lv, date: ins.date || '', order: idx });
+  });
+  if (!filt) (g.diary || []).forEach((d, idx) => {
+    if (d.sid !== sid || d.ce !== ce || !d.lv) return;
+    if (cum ? d.period > period : d.period !== period) return;
+    out.push({ ins: { name: 'Cuaderno del profesor', cat: 'Cuaderno del profesor', note: d.txt }, lv: eff(d.lv), raw: d.lv, date: d.date || '', order: 1e6 + idx });
+  });
+  return out;
+}
+function levelByProc(evs, proc){
+  if (!evs.length) return '';
+  if (proc === 'mediana') { const ix = evs.map(e => LV.indexOf(e.lv)).sort((a,b) => a-b); return LV[ix[Math.floor(ix.length/2)]]; }
+  if (proc === 'mayor') return LV[Math.max(...evs.map(e => LV.indexOf(e.lv)))];
+  if (proc === 'ultimo') { const s = sortEv(evs); return s[s.length-1].lv; }
+  return moda(evs.map(e => e.lv));
+}
+function minEvN(g){ return g.minOn ? Math.max(1, +g.minN || 2) : 1; }
+function summary(g, period, cum, proc, filt){
+  const need = minEvN(g);
+  return g.students.map(st => {
+    const per = {}, lvls = []; let nAll = 0;
+    g.criteria.forEach(c => {
+      const evs = getEvidences(g, st.id, c.code, period, cum, filt);
+      const l = levelByProc(evs, proc);
+      const ok = evs.length >= need;
+      per[c.code] = { level: l, evs, ok, np: evs.length > 0 && evs.every(e => e.raw === 'NP') };
+      if (l) { nAll++; if (ok) lvls.push(l); }
+    });
+    const counts = {}; LV.forEach(l => counts[l] = lvls.filter(x => x === l).length);
+    return { st, per, n: lvls.length, nAll, counts, final: g.calProc === 'mediana' ? levelByProc(lvls.map(l => ({ lv: l })), 'mediana') : moda(lvls), insuf: !lvls.length && nAll > 0 };
+  });
+}
+function usedCriteria(g, period, cum, filt){
+  const set = new Set();
+  g.instruments.forEach(ins => {
+    if (ins.counts === false) return;
+    if (filt && !filt(ins)) return;
+    if (cum ? ins.period > period : ins.period !== period) return;
+    Object.values(ins.levels).forEach(m => Object.keys(m).forEach(ce => { if (m[ce] && ins.ces.includes(ce)) set.add(ce); }));
+  });
+  if (!filt) (g.diary || []).forEach(d => { if (d.lv && d.ce && (cum ? d.period <= period : d.period === period)) set.add(d.ce); });
+  return set;
+}
+function curFilt(){ return null; }
+
+/* ------------------------ datos iniciales ------------------------ */
+function mkIns(name, cat, date, ces, o){ return Object.assign({ id: uid(), name, cat, date, period: 1, ces, counts: true, sa: '', nap: 0, levels: {}, notes: {}, parts: {}, over: {}, rg: {}, rub: null }, o || {}); }
+function baseGroup(names){
+  return { id: uid(), name: '4.º ESO B', subject: 'Matemáticas A', proc: 'repetido',
+    students: names.map(([name, team]) => ({ id: uid(), name, team, div: '', dnote: '' })),
+    criteria: presetCriteria(), sas: [], comments: {}, instruments: [] };
+}
+function seedWrap(g, extra){
+  return Object.assign({ version: 2, groups: [g], lastBackup: null, ui: { groupId: g.id, tab: 'resumen', instId: '', period: 1, cum: true, showAll: false } }, extra || {});
+}
+function seedLocal(){
+  const g = baseGroup([]);
+  g.instruments = [
+    mkIns('PE Núm. reales, potencias y raíces', 'Pruebas escritas', '2026-10-21', ['1.2','7.1']),
+    mkIns('PE Proporcionalidad y porcentajes', 'Pruebas escritas', '2026-11-16', ['1.1','1.2','1.3','2.1']),
+    mkIns('Ficha grupal Proporcionalidad y %', 'Actividades en clase', '2026-11-19', ['1.2','1.3','10.1','10.2']),
+    mkIns('Pizarra Intervalos (no evaluable)', 'Actividades en clase', '2026-10-08', ['1.2','7.1'], { counts: false }),
+    mkIns('Gestión emocional', 'Cuaderno del profesor', '', ['9.1']),
+    mkIns('Resiliencia', 'Cuaderno del profesor', '', ['9.2']),
+    mkIns('Trabajo colaborativo', 'Cuaderno del profesor', '', ['10.1']),
+    mkIns('Gestión grupal', 'Cuaderno del profesor', '', ['10.2']),
+    mkIns('SA1: Lenguaje mat. y autocorrección', 'Cuaderno del estudiante', '', ['8.2','9.2']),
+    mkIns('SA2: Lenguaje mat. y autocorrección', 'Cuaderno del estudiante', '', ['8.2','9.2'])
+  ];
+  return seedWrap(g);
+}
+/* Alumnado y niveles INVENTADOS, solo para la versión de prueba en línea. */
+function seedDemo(){
+  let a = 20261126;
+  const rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const names = ['Acosta Demo, Nerea','Barrera Demo, Iker','Cabrera Demo, Lía','Delgado Demo, Hugo','Expósito Demo, Noa','Falcón Demo, Marco','Gil Demo, Sara','Hernández Demo, Aitor','Izquierdo Demo, Vera','Jiménez Demo, Leo','Kuhn Demo, Mía','Lemes Demo, Álex','Mesa Demo, Irene'];
+  const g = baseGroup(names.map((n, i) => [n, 'ABC'[i % 3]]));
+  g.name = '4.º ESO B (ejemplo)';
+  const abil = g.students.map(() => 0.15 + rnd() * 0.8);
+  const draw = (si, bias) => LV[Math.max(0, Math.min(4, Math.round(abil[si] * 4 + (rnd() - 0.5) * 1.7 + (bias || 0))))];
+  const sa1 = { id: uid(), name: 'SA 1. Números y potencias', period: 1 }, sa2 = { id: uid(), name: 'SA 2. Proporcionalidad en la vida diaria', period: 1 };
+  g.sas = [sa1, sa2];
+  const list = [
+    mkIns('PE Núm. reales, potencias y raíces', 'Pruebas escritas', '2026-10-21', ['1.2','7.1'], { sa: sa1.id }),
+    mkIns('PE Proporcionalidad y porcentajes', 'Pruebas escritas', '2026-11-16', ['1.1','1.2','1.3','2.1'], { sa: sa2.id, nap: 3 }),
+    mkIns('Ficha grupal Proporcionalidad y %', 'Actividades en clase', '2026-11-19', ['1.2','1.3','10.1','10.2'], { sa: sa2.id }),
+    mkIns('Pizarra Intervalos (no evaluable)', 'Actividades en clase', '2026-10-08', ['1.2','7.1'], { counts: false, sa: sa1.id }),
+    mkIns('Gestión emocional', 'Cuaderno del profesor', '', ['9.1']),
+    mkIns('Resiliencia', 'Cuaderno del profesor', '', ['9.2']),
+    mkIns('Trabajo colaborativo', 'Cuaderno del profesor', '', ['10.1']),
+    mkIns('Gestión grupal', 'Cuaderno del profesor', '', ['10.2']),
+    mkIns('Lenguaje mat. y autocorrección (SA 1)', 'Cuaderno del estudiante', '2026-10-30', ['8.2','9.2'], { sa: sa1.id }),
+    mkIns('Cuaderno SA 2', 'Cuaderno del estudiante', '2026-11-23', ['8.2','9.2'], { sa: sa2.id })
+  ];
+  list.forEach(ins => g.students.forEach((s, si) => {
+    ins.ces.forEach(ce => {
+      if (ins.nap) {
+        const arr = Array.from({ length: ins.nap }, () => draw(si));
+        ins.parts[s.id] = ins.parts[s.id] || {}; ins.parts[s.id][ce] = arr;
+        const r = partsLevel(arr, ins.nap);
+        ins.levels[s.id] = ins.levels[s.id] || {};
+        if (r.status === 'ok') ins.levels[s.id][ce] = r.level;
+        else { ins.levels[s.id][ce] = arr[1]; ins.over[s.id] = ins.over[s.id] || {}; ins.over[s.id][ce] = true; }
+      } else if (rnd() > 0.04) { ins.levels[s.id] = ins.levels[s.id] || {}; ins.levels[s.id][ce] = draw(si, ce.startsWith('9') || ce.startsWith('10') ? 0.4 : 0); }
+    });
+  }));
+  g.instruments = list;
+  g.students[3].div = 'ACI'; g.students[3].dnote = 'Ejemplo de nota privada: adaptación en tiempo de examen.';
+  g.students[8].div = 'TDAH'; g.students[8].dnote = 'Ejemplo: sentar cerca de la pizarra.';
+  g.comments[g.students[0].id] = { 1: 'Ejemplo de comentario para la familia: trabajo constante y buena actitud en las actividades en equipo.' };
+  return seedWrap(g, { demo: true });
+}
+function seedState(){ return DEMO ? seedDemo() : seedLocal(); }
+
+/* ------------------------ estado y guardado ------------------------ */
+let state, storageOK = true, storeInfo = '';
+const Store = (function(){
+  let ref = null, ref2 = null, chain = Promise.resolve(), timer = null, ready = false, loadStatus = 'none', hadData = false, allowEmpty = false, emptyBlock = false, ind = 'none', seq = 0;
+  const dataIn = s => !!(s && s.groups && s.groups.some(g => (g.students || []).length || (g.instruments || []).length));
+  function setInd(v){ ind = v; paintInd(); }
+  async function init(){
+    if (ready) return; ready = true;
+    if (PLATFORM !== 'online' || typeof claude === 'undefined') return;
+    try {
+      const db = await claude.use('db'), user = await claude.use('user');
+      if (!db || !user) return;
+      const id = await user.id(); if (!id) return;
+      const col = db.collection('data/users/' + id); ref = col.doc('registro'); ref2 = col.doc('respaldo');
+    } catch (e) { ref = null; }
+  }
+  function lsRead(){
+    try { let raw = localStorage.getItem(KEY); if (!raw) raw = localStorage.getItem(KEY_OLD);
+      if (raw) { const s = JSON.parse(raw); if (s && s.groups && s.groups.length) return s; } } catch (e) { storageOK = false; }
+    return null;
+  }
+  async function refreshBackup(json){
+    /* respaldo automático: se renueva como mucho una vez cada 12 horas, para que conserve un estado anterior a una posible equivocación */
+    try {
+      const old = await ref2.get(), t = old.exists && old.data() ? Number(old.data().t) || 0 : 0;
+      if (!old.exists || Date.now() - t > 12 * 3600 * 1000) await ref2.set({ json, t: Date.now() });
+    } catch (e) {}
+  }
+  return {
+    async load(){
+      await init();
+      if (ref) {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const snap = await Promise.race([ref.get(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000))]);
+            if (!snap.exists) { loadStatus = 'new'; storeInfo = 'cloud'; setInd('saved'); return null; }
+            const d = snap.data(), s = d && d.json ? JSON.parse(d.json) : null;
+            if (!s || !Array.isArray(s.groups) || !s.groups.length) throw new Error('formato');
+            loadStatus = 'ok'; hadData = dataIn(s); setInd('saved');
+            if (hadData && ref2) refreshBackup(d.json);
+            return s;
+          } catch (e) { if (attempt === 0) await new Promise(r => setTimeout(r, 1500)); }
+        }
+        loadStatus = 'fail'; setInd('error'); return null;     // no se pudo leer: NO se escribe nada para no pisar los datos guardados
+      }
+      if (PLATFORM === 'online') { storeInfo = 'nodb'; setInd('nodb'); } else setInd('saved');
+      return lsRead();
+    },
+    save(){
+      if (loadStatus === 'fail') return;
+      if (!ref) { try { localStorage.setItem(KEY, JSON.stringify(state)); setInd(storeInfo === 'nodb' ? 'nodb' : 'saved'); } catch (e) { setInd('error'); if (PLATFORM !== 'online') { storageOK = false; renderBanner(); } } return; }
+      clearTimeout(timer); const my = ++seq; setInd('saving');
+      timer = setTimeout(() => {
+        if (hadData && !dataIn(state) && !allowEmpty) { emptyBlock = true; setInd('error'); renderBanner(); return; }   // protección: nunca se guarda un registro vacío encima de uno con datos
+        const wasBlocked = emptyBlock; emptyBlock = false; allowEmpty = false; hadData = dataIn(state); if (wasBlocked) renderBanner();
+        const json = JSON.stringify(state);
+        chain = chain.then(() => ref.set({ json, t: Date.now() })).then(() => { if (!storageOK) { storageOK = true; renderBanner(); } if (my === seq) setInd('saved'); }).catch(() => { storageOK = false; setInd('error'); renderBanner(); });
+      }, 700);
+    },
+    async readBackup(){ if (!ref2) return null; try { const x = await ref2.get(); if (x.exists && x.data() && x.data().json) return x.data().json; } catch (e) {} return null; },
+    wipe(){ try { localStorage.removeItem(KEY); } catch (e) {} },
+    cloud(){ return !!ref; },
+    status(){ return loadStatus; },
+    isBlocked(){ return loadStatus === 'fail'; },
+    emptyBlocked(){ return emptyBlock; },
+    allowEmpty(){ allowEmpty = true; },
+    ind(){ return ind; }
+  };
+})();
+function paintInd(){
+  const e = document.getElementById('saveInd'); if (!e) return;
+  const v = Store.ind(), cloud = Store.cloud();
+  const t = { saved: 'Guardado ✓', saving: 'Guardando…', error: '⚠ No se ha guardado', nodb: '⚠ Sin guardado automático', none: '' }[v] || '';
+  e.textContent = t; e.className = 'ind' + (v === 'error' || v === 'nodb' ? ' err' : '');
+}
+/* ---------- historial: deshacer / rehacer ---------- */
+const Hist = { undo: [], redo: [], last: '' };
+function snapOf(){ const o = Object.assign({}, state); delete o.ui; delete o.lastBackup; return JSON.stringify(o); }
+function updUndoBtns(){ const u = document.getElementById('undoBtn'), r = document.getElementById('redoBtn'); if (u) u.disabled = !Hist.undo.length; if (r) r.disabled = !Hist.redo.length; }
+function histInit(){ Hist.undo = []; Hist.redo = []; Hist.last = snapOf(); updUndoBtns(); }
+function histPush(){ const cur = snapOf(); if (cur === Hist.last) return; Hist.undo.push(Hist.last); if (Hist.undo.length > 60) Hist.undo.shift(); Hist.redo = []; Hist.last = cur; updUndoBtns(); }
+function histApply(snap){
+  const ui = state.ui, lb = state.lastBackup;
+  state = JSON.parse(snap); state.ui = ui; state.lastBackup = lb;
+  normalizeState(); Hist.last = snapOf(); Store.allowEmpty(); updUndoBtns(); Store.save(); modalClose(); render();
+}
+function undo(){ if (!Hist.undo.length) return; Hist.redo.push(Hist.last); histApply(Hist.undo.pop()); }
+function redo(){ if (!Hist.redo.length) return; Hist.undo.push(Hist.last); histApply(Hist.redo.pop()); }
+function save(){ histPush(); Store.save(); }
+function G(){
+  let g = state.groups.find(x => x.id === state.ui.groupId);
+  if (!g) { g = state.groups[0]; state.ui.groupId = g.id; }
+  return g;
+}
+function normalizeState(){
+  state.groups.forEach(g => {
+    g.proc = g.proc || 'repetido'; if (!state.migRep) g.proc = 'repetido'; g.calProc = g.calProc === 'mediana' ? 'mediana' : 'repetido'; g.minOn = !!g.minOn; g.minN = (+g.minN >= 1 && +g.minN <= 9) ? +g.minN : 2; g.sas = g.sas || []; g.comments = g.comments || {}; g.diary = g.diary || [];
+    g.students.forEach(s => { if (s.team == null) s.team = ''; if (s.div == null) s.div = ''; if (s.dnote == null) s.dnote = ''; });
+    g.instruments.forEach(i => { i.levels = i.levels || {}; i.notes = i.notes || {}; i.period = i.period || 1; i.ces = i.ces || []; i.parts = i.parts || {}; i.over = i.over || {}; i.nap = i.nap || 0; i.sa = i.sa || ''; i.rg = i.rg || {}; i.rub = i.rub && Array.isArray(i.rub.rows) ? i.rub : null; });
+  });
+  state.migRep = 1;
+  state.colors = Object.assign({}, DEFAULT_COLORS, state.colors || {});
+  state.ui = Object.assign({ groupId: state.groups[0].id, tab: 'resumen', instId: '', period: 1, cum: true, showAll: false, saFilter: 'all', rubIns: '', rubSid: '', rubMode: 'grade', diaryMode: 'add', diaryFilter: { sid: 'all', ce: 'all' }, diaryForm: { sid: '', ce: '', date: '', period: 1, lv: '', txt: '' }, repSid: 'all', repRub: false, chartSid: '', copy: { crit: false, fmt: 'abbr' }, saView: '' }, state.ui || {});
+  state.version = 2;
+}
+
+/* ============================================================
+   INTERFAZ
+   ============================================================ */
+const TABS = [['resumen','Resumen'],['registro','Registro'],['entregas','Entregas'],['cuaderno','Cuaderno'],['cobertura','Cobertura'],['informes','Informes'],['instrumentos','Instrumentos'],['criterios','Criterios'],['alumnado','Alumnado'],['datos','Ajustes']];
+const $ = id => document.getElementById(id);
+const CAN_PRINT = true;
+function fmtDate(d){ if (!d) return '—'; const [y,m,dd] = d.split('-'); return `${dd}/${m}/${y.slice(2)}`; }
+function chip(l){ return l ? `<span class="chip lv-${l}" title="${LVNAME[l]}">${l}</span>` : '<span class="muted">—</span>'; }
+const perName = p => ['1.ª','2.ª','3.ª'][p-1];
+
+/* ---------- diálogos propios (sustituyen a alert/confirm/prompt) ---------- */
+let dlgRes = null;
+function dlgShow(html){ $('dlg').innerHTML = `<div class="modalbg" style="z-index:90"><div class="modal" style="max-width:480px">${html}</div></div>`; }
+function dlgClose(v){ $('dlg').innerHTML = ''; const r = dlgRes; dlgRes = null; if (r) r(v); }
+function ask(msg, okText){ return new Promise(res => { dlgRes = res; dlgShow(`<p style="margin-top:0">${esc(msg)}</p><div class="row" style="justify-content:flex-end"><button class="b sec" data-dl="0">Cancelar</button><button class="b" data-dl="1" id="dlgOk">${esc(okText || 'Aceptar')}</button></div>`); setTimeout(() => { const b = $('dlgOk'); if (b) b.focus(); }, 30); }); }
+function tell(msg){ return new Promise(res => { dlgRes = () => res(); dlgShow(`<p style="margin-top:0">${esc(msg)}</p><div class="row" style="justify-content:flex-end"><button class="b" data-dl="1" id="dlgOk">Entendido</button></div>`); setTimeout(() => { const b = $('dlgOk'); if (b) b.focus(); }, 30); }); }
+function askText(msg, def){ return new Promise(res => { dlgRes = res; dlgShow(`<p style="margin-top:0">${esc(msg)}</p><input type="text" id="dlgIn" style="width:100%" value="${esc(def || '')}"><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="b sec" data-dl="0">Cancelar</button><button class="b" data-dl="T">Aceptar</button></div>`); setTimeout(() => { const i = $('dlgIn'); if (i) { i.focus(); i.select(); } }, 30); }); }
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-dl]'); if (!t) return;
+  const v = t.dataset.dl;
+  if (v === 'T') dlgClose($('dlgIn').value); else if (v === '1') dlgClose(true); else dlgClose(null);
+});
+document.addEventListener('keydown', e => {
+  if (!dlgRes) return;
+  if (e.key === 'Escape') { e.preventDefault(); dlgClose(null); }
+  else if (e.key === 'Enter' && e.target.id === 'dlgIn') { e.preventDefault(); dlgClose($('dlgIn').value); }
+}, true);
+
+function modalOpen(html){ $('modal').innerHTML = `<div class="modalbg" data-act="mclose"><div class="modal">${html}<div class="row" style="margin-top:14px;justify-content:flex-end"><button class="b sec" data-act="mclose">Cerrar</button></div></div></div>`; }
+function modalClose(){ $('modal').innerHTML = ''; }
+
+/* ---------- cabecera y avisos ---------- */
+function renderHeader(){
+  $('groupSel').innerHTML = state.groups.map(g => `<option value="${g.id}" ${g.id===state.ui.groupId?'selected':''}>${esc(g.name)}${g.subject?' · '+esc(g.subject):''}</option>`).join('');
+  $('tabs').innerHTML = TABS.map(([k,t]) => `<button class="${state.ui.tab===k?'on':''}" data-act="tab" data-v="${k}">${t}</button>`).join('');
+}
+function renderBanner(){
+  let h = '';
+  if (Store.isBlocked()) h += `<div class="bn err"><span><b>No se han podido cargar tus datos guardados.</b> Para no sobrescribirlos, no se guardará nada hasta que carguen. No cambies nada y pulsa Reintentar. Si sigue igual, restaura tu copia (.json) o el respaldo desde Ajustes.</span><button class="b sm" data-act="retryLoad">Reintentar</button></div>`;
+  if (Store.emptyBlocked()) h += `<div class="bn err"><b>Guardado detenido:</b> el registro ha quedado vacío y no se guarda para proteger tus datos. Pulsa Deshacer (↶) arriba, o recarga la página. Si lo has vaciado a propósito, usa Ajustes → Borrar todos los datos.</div>`;
+  if (PLATFORM === 'online' && (DEMO || storeInfo === 'nodb' || !storageOK)) {
+    h += DEMO ? `<div class="bn demo"><span><b>Versión de prueba en línea.</b> El alumnado y los niveles son <b>inventados</b>; puedes cambiar lo que quieras. ${storeInfo === 'nodb' ? '<b>Aquí no se puede guardar</b> (se perderá al cerrar).' : 'Se guarda solo, de forma privada, en tu cuenta de Claude.'}</span></div>`
+      : (storeInfo === 'nodb' ? `<div class="bn err"><b>Aquí no se puede guardar:</b> lo que escribas se perderá al cerrar. Vuelve a la página principal e inicia sesión.</div>` : '');
+    if (!storageOK) h += `<div class="bn err"><b>Atención:</b> no se ha podido guardar el último cambio. Descarga una copia desde Ajustes.</div>`;
+  } else if (!storageOK) h += `<div class="bn err"><b>Atención:</b> el navegador no permite guardar datos aquí. Lo que escribas se perderá al cerrar. Exporta una copia desde la pestaña Ajustes o abre el archivo en otro navegador.</div>`;
+  else {
+    const hasData = state.groups.some(g => g.instruments.some(i => Object.keys(i.levels).length));
+    const lb = state.lastBackup ? new Date(state.lastBackup) : null;
+    const days = lb ? Math.floor((Date.now() - lb.getTime()) / 86400000) : null;
+    if (hasData && (days === null || days >= 7))
+      h += `<div class="bn"><span>${days === null ? 'Todavía no has hecho ninguna copia de seguridad.' : `Tu última copia de seguridad es de hace ${days} días.`} Los datos viven en este navegador.</span><button class="b sm" data-act="export">Descargar copia ahora</button></div>`;
+  }
+  $('banner').innerHTML = h;
+}
+function render(){
+  normalizeState(); applyColors();
+  if (!TABS.some(x => x[0] === state.ui.tab)) state.ui.tab = 'resumen';
+  renderHeader(); renderBanner();
+  const g = G(), v = $('view'), t = state.ui.tab;
+  const views = { resumen: viewResumen, registro: viewRegistro, entregas: viewEntregas, cuaderno: viewCuaderno, cobertura: viewCobertura, informes: viewInformes,  instrumentos: viewInstrumentos, criterios: viewCriterios, alumnado: viewAlumnado, datos: viewDatos };
+  v.innerHTML = (views[t] || viewResumen)(g);
+  v.insertAdjacentHTML('beforeend', `<div class="foot noprint">Calificadores cualitativos (IN, SU, BI, NT, SB). Sin notas numéricas, medias ni ponderaciones de instrumentos. Todos los criterios pesan igual (Instrucción de evaluación y calificación 2026/27, Segunda).</div>`);
+}
+function evalBar(extra){
+  const u = state.ui;
+  return `<div class="card noprint"><div class="row">
+   <label class="f">Evaluación<select data-chg="period">${[1,2,3].map(p => `<option value="${p}" ${p===u.period?'selected':''}>${p}.ª evaluación</option>`).join('')}</select></label>
+   <label class="f" style="flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--txt)"><input type="checkbox" data-chg="cum" ${u.cum?'checked':''}> Acumulativa (incluye evaluaciones anteriores)</label>${extra || ''}</div></div>`;
+}
+
+/* ------------------------ RESUMEN ------------------------ */
+function viewResumen(g){
+  const u = state.ui, filt = curFilt();
+  const rows = summary(g, u.period, u.cum, g.proc, filt);
+  const used = usedCriteria(g, u.period, u.cum, filt);
+  const crits = g.criteria.filter(c => u.showAll || used.has(c.code)).sort((a,b) => critNum(a.code) - critNum(b.code));
+  const saName = filt ? (g.sas.find(s => s.id === u.saFilter) || {}).name : '';
+  let h = `<div class="printhead"><h2>${esc(g.name)} · ${esc(g.subject||'')} · ${perName(u.period)} evaluación${saName ? ' · ' + esc(saName) : ''}</h2><div class="muted">Procedimiento por criterio: ${PROCS[g.proc]}. Calificación de la evaluación: ${g.calProc === 'mediana' ? 'mediana de los niveles de los criterios (empate entre los dos centrales: el mayor)' : 'nivel que más se repite entre los criterios (empate: el mayor)'}.${g.minOn ? ` Solo cuentan los criterios con al menos ${g.minN} evidencias.` : ''}</div></div>`;
+  h += `<div class="noprint"><h2>Resumen de la evaluación</h2><p class="hint">Se calcula solo a partir de los niveles que registras en cada instrumento. Pulsa un nivel para ver sus evidencias, o un nombre para ver todo el alumno/a.</p>
+  <div class="card"><div class="row">
+   <label class="f">Evaluación<select data-chg="period">${[1,2,3].map(p => `<option value="${p}" ${p===u.period?'selected':''}>${p}.ª evaluación</option>`).join('')}</select></label>
+   <label class="f">Procedimiento por criterio<select data-chg="proc">${Object.entries(PROCS).map(([k,t]) => `<option value="${k}" ${k===g.proc?'selected':''}>${t}</option>`).join('')}</select></label>
+   <label class="f">Calificación de la evaluación<select data-chg="calProc">${Object.entries(CALPROCS).map(([k,t]) => `<option value="${k}" ${k===g.calProc?'selected':''}>${t}</option>`).join('')}</select></label>
+   <label class="f" style="flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--txt)"><input type="checkbox" data-chg="cum" ${u.cum?'checked':''}> Acumulativa (incluye evaluaciones anteriores)</label>
+   <label class="f" style="flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--txt)"><input type="checkbox" data-chg="showAll" ${u.showAll?'checked':''}> Mostrar todos los criterios</label>
+   <label class="f" style="flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--txt)"><input type="checkbox" data-chg="minOn" ${g.minOn?'checked':''}> Contar solo criterios con al menos <select data-chg="minN" style="width:auto" ${g.minOn?'':'disabled'}>${[2,3,4,5].map(n => `<option value="${n}" ${n===g.minN?'selected':''}>${n}</option>`).join('')}</select> evidencias</label>
+   <div class="sp" style="flex:1"></div>
+   <button class="b sec" data-act="copyOpen">Copiar tabla</button>
+   <button class="b sec" data-act="csv">Exportar a Excel (CSV)</button>
+   ${CAN_PRINT ? '<button class="b" data-act="print">Imprimir / PDF</button>' : ''}
+  </div></div></div>`;
+  if (!g.students.length) return h + `<div class="card empty">Este grupo no tiene alumnado. Añádelo en la pestaña Alumnado.</div>`;
+  if (!crits.length) return h + `<div class="card empty">Aún no hay niveles registrados en esta evaluación. Ve a la pestaña Registro para empezar.</div>`;
+  h += `<div class="scroll"><table><thead><tr><th class="l stick">Alumno/a</th>${crits.map(c => `<th title="${esc(c.desc)}">CE ${esc(c.code)}</th>`).join('')}<th>${g.minOn ? 'Criterios que cuentan' : 'Criterios con nivel'}</th>${LV.map(l => `<th>${l}</th>`).join('')}<th>Calificación</th></tr></thead><tbody>`;
+  rows.forEach(r => {
+    h += `<tr><td class="l stick"><a href="#" data-act="detS" data-s="${r.st.id}" style="color:inherit;text-decoration:none;font-weight:700">${esc(r.st.name)}</a></td>`;
+    crits.forEach(c => { const pc = r.per[c.code], l = pc.level, low = l && !pc.ok; h += `<td class="lvcell ${l?'lv-'+l:''} ${low?'lowev':''}" ${l?`data-act="det" data-s="${r.st.id}" data-c="${esc(c.code)}"`:''} ${low?`title="${pc.evs.length}/${g.minN} evidencias: todavía no cuenta para la calificación"`:(pc.np?'title="No presentado: cuenta como IN"':'')}>${l}${pc.np?'<sup style="font-size:9px;font-weight:600"> NP</sup>':''}${low?`<span class="evn">${pc.evs.length}/${g.minN}</span>`:''}</td>`; });
+    h += `<td>${r.n}${g.minOn && r.nAll !== r.n ? `<span class="muted" style="font-size:11px"> de ${r.nAll}</span>` : ''}</td>${LV.map(l => `<td>${r.counts[l] || ''}</td>`).join('')}<td class="lvcell ${r.final?'lv-'+r.final:''}" style="min-width:120px">${r.final ? LVNAME[r.final] : (r.insuf ? '<span class="muted" style="font-size:12px">Sin evidencias suficientes</span>' : '—')}</td></tr>`;
+  });
+  return h + `</tbody></table></div>`;
+}
+function evTable(evs, sid){
+  if (!evs.length) return '<p class="muted">Sin evidencias.</p>';
+  const s = sortEv(evs);
+  return `<table style="width:100%"><thead><tr><th class="l">Instrumento</th><th>Categoría</th><th>Fecha</th><th>Apartados</th><th>Nivel</th></tr></thead><tbody>${s.map(e => {
+    const ce = e.ce, p = ce && e.ins.parts && e.ins.parts[sid] && e.ins.parts[sid][ce];
+    return `<tr><td class="l">${esc(e.ins.name)}${e.ins.note ? ` <span class="muted">· ${esc(e.ins.note)}</span>` : ''}</td><td>${esc(e.ins.cat)}</td><td>${fmtDate(e.date)}</td><td>${p ? p.map(x => chip(x)).join(' ') : '<span class="muted">—</span>'}</td><td class="lvcell lv-${e.raw||e.lv}">${e.raw||e.lv}</td></tr>`; }).join('')}</tbody></table>`;
+}
+function detailCell(sid, ce){
+  const g = G(), u = state.ui, st = g.students.find(s => s.id === sid), c = g.criteria.find(x => x.code === ce);
+  const evs = getEvidences(g, sid, ce, u.period, u.cum, curFilt()).map(e => Object.assign(e, { ce })), l = levelByProc(evs, g.proc);
+  const rt = rubText(c, l);
+  modalOpen(`<h2>${esc(st.name)} · CE ${esc(ce)}</h2><p class="hint">${esc(c ? c.desc : '')}</p>${evTable(evs, sid)}<p><b>Nivel del criterio:</b> ${chip(l)} <span class="muted">(${PROCS[g.proc]})</span>${g.minOn ? (evs.length >= g.minN ? ` <span class="muted">· ${evs.length} evidencias: cuenta para la calificación</span>` : ` <span class="tag warn">${evs.length}/${g.minN} evidencias: todavía no cuenta para la calificación</span>`) : ''}</p>
+  ${rt ? `<div class="rubbox lv-${l}"><b>Descriptor de la rúbrica (${LVNAME[l]}):</b><br>${esc(rt)}</div>` : ''}<p><button class="b sec sm" data-act="rub" data-c="${esc(ce)}" data-l="${l}">Ver rúbrica completa del criterio</button></p>`);
+}
+function detailStudent(sid){
+  const g = G(), u = state.ui, st = g.students.find(s => s.id === sid);
+  const rows = summary(g, u.period, u.cum, g.proc, curFilt()).find(r => r.st.id === sid);
+  const crits = [...g.criteria].sort((a,b) => critNum(a.code) - critNum(b.code)).filter(c => rows.per[c.code].evs.length);
+  let h = `<h2>${esc(st.name)}</h2><p><b>Calificación de la evaluación:</b> ${rows.final ? `${chip(rows.final)} ${LVNAME[rows.final]}` : (rows.insuf ? 'Sin evidencias suficientes' : '—')} <span class="muted">· ${rows.n} criterios ${g.minOn ? 'que cuentan' : 'con nivel'}${g.minOn && rows.nAll !== rows.n ? ` (de ${rows.nAll} con nivel)` : ''}</span></p>`;
+  if (!crits.length) h += '<p class="muted">Sin evidencias en esta evaluación.</p>';
+  else h += `<table style="width:100%"><thead><tr><th>CE</th><th class="l">Evidencias (por fecha)</th><th>Nivel</th></tr></thead><tbody>${crits.map(c => {
+    const per = rows.per[c.code], s = sortEv(per.evs);
+    return `<tr><td><b>${esc(c.code)}</b></td><td class="l">${s.map(e => `<span title="${esc(e.ins.name)} · ${fmtDate(e.date)}">${chip(e.raw||e.lv)}</span>`).join(' ')}</td><td class="lvcell lv-${per.level} ${per.ok?'':'lowev'}" ${per.ok?'':`title="${per.evs.length}/${g.minN} evidencias: no cuenta"`}>${per.level}${per.ok?'':`<span class="evn">${per.evs.length}/${g.minN}</span>`}</td></tr>`; }).join('')}</tbody></table>`;
+  modalOpen(h);
+}
+
+/* ------------------------ RÚBRICAS ------------------------ */
+function rubricModal(code, hl, edit){
+  const g = G(), c = g.criteria.find(x => x.code === code); if (!c) return;
+  const R = rubFor(c) || ['','','',''], hi = hl ? RUBI[hl] : -1;
+  let h = `<h2>CE ${esc(code)} · Rúbrica</h2><p class="hint">${esc(c.desc)}</p>`;
+  if (edit) {
+    h += `<p class="muted">Edita los descriptores de cada nivel. Si dejas todo vacío se usan los oficiales (cuando existan).</p>` + RUBLAB.map((lab, i) => `<label class="f" style="margin-bottom:8px">${lab}<textarea id="rub${i}" style="min-height:90px">${esc(R[i])}</textarea></label>`).join('') +
+      `<div class="row"><button class="b" data-act="rubSave" data-c="${esc(code)}">Guardar descriptores</button>${c.rub ? `<button class="b sec" data-act="rubReset" data-c="${esc(code)}">Volver a los oficiales</button>` : ''}</div>`;
+  } else {
+    if (!rubFor(c)) h += `<p class="muted">Este criterio no tiene rúbrica cargada. Puedes escribir los descriptores a mano.</p>`;
+    else h += `<table style="width:100%"><tbody>${RUBLAB.map((lab, i) => `<tr class="${i === hi ? 'rubhl' : ''}"><th class="l" style="width:130px;vertical-align:top">${lab}</th><td class="l" style="font-size:13px">${esc(R[i])}</td></tr>`).join('')}</tbody></table>${c.rub ? '<p class="muted">Descriptores editados por ti.</p>' : ''}`;
+    h += `<p><button class="b sec sm" data-act="rubEdit" data-c="${esc(code)}" data-l="${hl || ''}">Editar descriptores</button></p>`;
+  }
+  modalOpen(h);
+}
+
+/* ------------------------ REGISTRO ------------------------ */
+function viewRegistro(g){
+  let h = `<h2>Registro de niveles</h2><p class="hint">Elige un instrumento y marca el nivel de cada alumno/a. Pulsa en una casilla para cambiarla, o usa el teclado: <b>1</b>=IN, <b>2</b>=SU, <b>3</b>=BI, <b>4</b>=NT, <b>5</b>=SB, <b>0</b> o Supr = vaciar, y las flechas para moverte.</p>`;
+  if (!g.instruments.length) return h + `<div class="card empty">No hay instrumentos. Crea el primero en la pestaña Instrumentos.</div>`;
+  let ins = g.instruments.find(i => i.id === state.ui.instId);
+  if (!ins) { ins = g.instruments[0]; state.ui.instId = ins.id; }
+  const byCat = {};
+  g.instruments.forEach(i => (byCat[i.cat || 'Sin categoría'] = byCat[i.cat || 'Sin categoría'] || []).push(i));
+  const sa = g.sas.find(s => s.id === ins.sa);
+  h += `<div class="card"><div class="row">
+    <label class="f">Instrumento<select data-chg="inst" style="min-width:340px">${Object.entries(byCat).map(([c, list]) => `<optgroup label="${esc(c)}">${list.map(i => `<option value="${i.id}" ${i.id===ins.id?'selected':''}>${esc(i.name)}${i.date?' · '+fmtDate(i.date):''}</option>`).join('')}</optgroup>`).join('')}</select></label>
+    <div><div class="muted" style="font-size:12px">Evaluación ${ins.period}.ª · ${fmtDate(ins.date)}${ins.nap ? ` · ${ins.nap} apartados por criterio` : ''}${ins.counts===false?' · <b>no cuenta</b>':''}</div><div>${ins.ces.length ? [...ins.ces].sort((a,b)=>critNum(a)-critNum(b)).map(c => `<span class="tag">CE ${esc(c)}</span>`).join('') : '<span class="tag warn">Sin criterios: edítalo en Instrumentos</span>'}</div></div>
+    <div style="flex:1"></div><button class="b sec" data-act="instEdit" data-i="${ins.id}">Editar instrumento</button></div>
+    <div class="leg">${LV.map((l,i) => `<span class="chip lv-${l}">${i+1} · ${l} ${LVNAME[l]}</span>`).join('')}<span class="chip lv-NP" title="No presentado: se registra como NP y cuenta como IN en el Resumen">6 · NP No presentado (= IN)</span></div>
+    ${ins.nap ? `<p class="muted" style="margin:0;font-size:12px">Apartados: marca el nivel de cada apartado y el nivel del criterio sale solo (el más repetido; si hay empate, el mayor). Si aparece <b style="color:#B26A00">?</b> hay tantos niveles distintos que lo decides tú con la rúbrica: pulsa la casilla «Nivel». Si cambias un apartado, el criterio vuelve a calcularse solo.</p>` : ''}</div>`;
+  if (!g.students.length) return h + `<div class="card empty">Este grupo no tiene alumnado.</div>`;
+  if (!ins.ces.length) return h;
+  const ces = [...ins.ces].sort((a,b) => critNum(a) - critNum(b)), nap = ins.nap || 0;
+  h += `<div class="scroll"><table id="grid"><thead><tr><th rowspan="${nap?2:1}">Nº</th><th class="l stick" rowspan="${nap?2:1}">Alumno/a</th>`;
+  ces.forEach(c => {
+    const rb = `<button class="b sec sm" data-act="rub" data-c="${esc(c)}" style="margin-left:4px;padding:1px 6px" title="Ver la rúbrica">Rúbrica</button>`;
+    if (nap) h += `<th colspan="${nap+1}">CE ${esc(c)} ${rb}</th>`;
+    else h += `<th>CE ${esc(c)} ${rb}<br><select data-chg="bulk" data-c="${esc(c)}" style="font-size:11px;margin-top:3px"><option value="">Rellenar…</option>${REGV.map(l => `<option value="${l}">Vacías → ${l}</option>`).join('')}<option value="__clear">Vaciar columna</option></select></th>`;
+  });
+  h += `<th class="l" style="min-width:240px" rowspan="${nap?2:1}">Observaciones</th></tr>`;
+  if (nap) h += `<tr>${ces.map(() => Array.from({ length: nap }, (_, i) => `<th style="top:34px;font-size:11px">a${i+1}</th>`).join('') + `<th style="top:34px;font-size:11px">Nivel</th>`).join('')}</tr>`;
+  h += `</thead><tbody>`;
+  g.students.forEach((s, r) => {
+    h += `<tr><td>${r+1}</td><td class="l stick"><b>${esc(s.name)}</b>${s.team ? ` <span class="tag">${esc(s.team)}</span>` : ''}${s.div ? ` <span class="tag div" title="${esc(s.dnote || s.div)}">${esc(s.div)}</span>` : ''}</td>`;
+    let k = 0;
+    ces.forEach(c => {
+      if (nap) {
+        const arr = (ins.parts[s.id] || {})[c] || [];
+        for (let i = 0; i < nap; i++) { const l = arr[i] || ''; h += `<td style="padding:3px"><button class="lv pt ${l?'lv-'+l:''}" data-act="part" data-s="${s.id}" data-c="${esc(c)}" data-p="${i}" data-r="${r}" data-k="${k++}">${l}</button></td>`; }
+      }
+      const l = (ins.levels[s.id] || {})[c] || '', amb = nap && !l && partsLevel((ins.parts[s.id] || {})[c], nap).status === 'amb';
+      h += `<td style="padding:3px${nap ? ';border-right:2px solid var(--navy)' : ''}"><button class="lv ${l?'lv-'+l:''} ${amb?'amb':''}" data-act="cell" data-s="${s.id}" data-c="${esc(c)}" data-r="${r}" data-k="${k++}">${l || (amb ? '?' : '')}</button></td>`;
+    });
+    h += `<td class="l" style="padding:3px"><input type="text" style="width:100%" data-chg="note" data-s="${s.id}" value="${esc(ins.notes[s.id] || '')}" placeholder="Devolución…"></td></tr>`;
+  });
+  return h + `</tbody></table></div>`;
+}
+function setLevel(insId, sid, ce, lv, btn, manual){
+  const ins = G().instruments.find(i => i.id === insId);
+  ins.levels[sid] = ins.levels[sid] || {};
+  if (lv) ins.levels[sid][ce] = lv; else delete ins.levels[sid][ce];
+  if (!Object.keys(ins.levels[sid]).length) delete ins.levels[sid];
+  if (manual && ins.nap) {
+    ins.over = ins.over || {};
+    if (lv) { ins.over[sid] = ins.over[sid] || {}; ins.over[sid][ce] = true; }
+    else { if (ins.over[sid]) { delete ins.over[sid][ce]; if (!Object.keys(ins.over[sid]).length) delete ins.over[sid]; } recompute(ins, sid, ce); }
+  }
+  save(); refreshLevelBtn(ins, sid, ce, btn); renderBanner();
+}
+function recompute(ins, sid, ce){
+  const arr = (ins.parts && ins.parts[sid] && ins.parts[sid][ce]) || [];
+  const r = partsLevel(arr, ins.nap);
+  if (r.status === 'ok') { ins.levels[sid] = ins.levels[sid] || {}; ins.levels[sid][ce] = r.level; }
+  else if (ins.levels[sid]) { delete ins.levels[sid][ce]; if (!Object.keys(ins.levels[sid]).length) delete ins.levels[sid]; }
+}
+function refreshLevelBtn(ins, sid, ce, btn){
+  const b = btn && btn.dataset.act === 'cell' ? btn : document.querySelector(`button[data-act="cell"][data-s="${sid}"][data-c="${CSS.escape(ce)}"]`);
+  if (!b) return;
+  const lv = (ins.levels[sid] || {})[ce] || '', amb = ins.nap && !lv && partsLevel((ins.parts[sid] || {})[ce], ins.nap).status === 'amb';
+  b.className = 'lv ' + (lv ? 'lv-' + lv : '') + (amb ? ' amb' : ''); b.textContent = lv || (amb ? '?' : '');
+}
+function setPart(insId, sid, ce, k, lv, btn){
+  const ins = G().instruments.find(i => i.id === insId);
+  ins.parts = ins.parts || {}; ins.parts[sid] = ins.parts[sid] || {};
+  const arr = (ins.parts[sid][ce] || []).slice(0, ins.nap); while (arr.length < ins.nap) arr.push('');
+  arr[k] = lv; ins.parts[sid][ce] = arr;
+  if (!arr.some(Boolean)) { delete ins.parts[sid][ce]; if (!Object.keys(ins.parts[sid]).length) delete ins.parts[sid]; }
+  if (ins.over && ins.over[sid]) { delete ins.over[sid][ce]; if (!Object.keys(ins.over[sid]).length) delete ins.over[sid]; }
+  recompute(ins, sid, ce);
+  save();
+  if (btn) { btn.className = 'lv pt ' + (lv ? 'lv-' + lv : ''); btn.textContent = lv || ''; }
+  refreshLevelBtn(ins, sid, ce); renderBanner();
+}
+function cycle(l){ const order = ['', ...LV]; return order[(order.indexOf(l) + 1) % order.length]; }
+
+/* ------------------------ COBERTURA ------------------------ */
+function viewCobertura(g){
+  const u = state.ui;
+  let h = `<h2>Cobertura de criterios</h2><p class="hint">Comprueba qué criterios tienes bien evidenciados en la evaluación y quién tiene criterios sin nivel. Un criterio con una sola evidencia es frágil: conviene cubrirlo con al menos dos instrumentos.</p>` + evalBar();
+  const inPer = i => i.counts !== false && (u.cum ? i.period <= u.period : i.period === u.period);
+  const crits = [...g.criteria].sort((a,b) => critNum(a.code) - critNum(b.code));
+  const rows = summary(g, u.period, u.cum, g.proc);
+  const N = g.students.length;
+  const info = crits.map(c => {
+    const ins = g.instruments.filter(i => inPer(i) && i.ces.includes(c.code));
+    if ((g.diary || []).some(d => d.lv && d.ce === c.code && (u.cum ? d.period <= u.period : d.period === u.period))) ins.push({ name: 'Cuaderno del profesor' });
+    const withLv = rows.filter(r => r.per[c.code].level).length;
+    const status = !ins.length ? 'none' : !withLv ? 'empty' : ins.length === 1 ? 'one' : 'ok';
+    return { c, ins, withLv, status };
+  });
+  const tag = { none: '<span class="tag warn">Sin ningún instrumento</span>', empty: '<span class="tag warn">Sin niveles registrados</span>', one: '<span class="tag warn">Una sola evidencia</span>', ok: '<span class="tag" style="background:#DDF2DD;color:#1E6B2E">Bien cubierto</span>' };
+  const nWarn = info.filter(x => x.status !== 'ok').length;
+  h += `<h3>Por criterio</h3><div class="scroll" style="max-height:none"><table style="width:100%"><thead><tr><th>CE</th><th class="l">Criterio</th><th>Instrumentos</th><th class="l">Cuáles</th><th>Alumnado con nivel</th><th class="l">Estado</th></tr></thead><tbody>${info.map(x => `<tr><td><b>${esc(x.c.code)}</b></td><td class="l">${esc(x.c.desc)}</td><td>${x.ins.length}</td><td class="l" style="font-size:12px">${x.ins.map(i => esc(i.name)).join('; ') || '—'}</td><td>${x.withLv}/${N}</td><td class="l">${tag[x.status]}</td></tr>`).join('')}</tbody></table></div>`;
+  h += `<p class="muted">${nWarn ? `${nWarn} de ${crits.length} criterios necesitan atención.` : 'Todos los criterios están bien cubiertos.'} Los criterios sin instrumento en esta evaluación pueden ser normales si se trabajan en otra.</p>`;
+  const expected = info.filter(x => x.ins.length).map(x => x.c.code);
+  h += `<h3>Por alumno/a</h3><p class="hint">Criterios que se evidencian en la evaluación pero en los que el alumno/a aún no tiene nivel (${expected.length} criterios con instrumento).</p>`;
+  if (!N) return h + '<div class="card empty">Sin alumnado.</div>';
+  h += `<div class="scroll" style="max-height:none"><table style="width:100%"><thead><tr><th class="l">Alumno/a</th><th>Con nivel</th><th class="l">Criterios sin nivel</th></tr></thead><tbody>${rows.map(r => {
+    const miss = expected.filter(ce => !r.per[ce].level);
+    return `<tr><td class="l">${esc(r.st.name)}</td><td>${expected.length - miss.length}/${expected.length}</td><td class="l">${miss.length ? miss.map(m => `<span class="tag warn">${esc(m)}</span>`).join('') : '<span class="muted">—</span>'}</td></tr>`; }).join('')}</tbody></table></div>`;
+  const noCe = g.instruments.filter(i => !i.ces.length);
+  if (noCe.length) h += `<p class="muted">Instrumentos sin criterios asignados: ${noCe.map(i => esc(i.name)).join('; ')}.</p>`;
+  return h;
+}
+
+/* ------------------------ INFORMES ------------------------ */
+function critRows(g, r){ return [...g.criteria].sort((a,b) => critNum(a.code) - critNum(b.code)).filter(c => r.per[c.code].level); }
+function commentOf(g, sid, p){ return ((g.comments || {})[sid] || {})[p] || ''; }
+function reportBlock(g, r, opt, file){
+  const u = state.ui, cs = critRows(g, r), com = commentOf(g, r.st.id, u.period);
+  let h = `<section class="rep"><h2>${esc(r.st.name)}</h2><div class="muted">${esc(g.name)} · ${esc(g.subject || '')} · ${perName(u.period)} evaluación${u.cum && u.period > 1 ? ' (acumulativa)' : ''}</div>
+  <p style="margin:10px 0"><b>Calificación de la evaluación:</b> ${r.final ? `<span class="chip lv-${r.final}">${r.final}</span> ${LVNAME[r.final]}` : (r.insuf ? '<span class="muted">sin evidencias suficientes todavía</span>' : '<span class="muted">sin calificar todavía</span>')}</p>`;
+  if (!cs.length) h += '<p class="muted">Todavía no hay criterios con nivel en esta evaluación.</p>';
+  else h += `<table style="width:100%"><thead><tr><th>CE</th><th class="l">Criterio de evaluación</th><th>Nivel</th>${opt ? '<th class="l">Qué significa este nivel</th>' : ''}</tr></thead><tbody>${cs.map(c => {
+    const l = r.per[c.code].level;
+    return `<tr><td><b>${esc(c.code)}</b></td><td class="l">${esc(c.desc)}</td><td class="lvcell lv-${l}">${l}<br><span style="font-size:10px;font-weight:400">${LVNAME[l]}</span></td>${opt ? `<td class="l" style="font-size:11px">${esc(rubText(c, l))}</td>` : ''}</tr>`; }).join('')}</tbody></table>`;
+  if (file) h += com ? `<h3>Observaciones</h3><div style="white-space:pre-wrap">${esc(com)}</div>` : '';
+  else h += `<h3>Observaciones</h3><textarea data-chg="repComment" data-s="${r.st.id}" placeholder="Comentario general para esta evaluación (aparece en el informe)…" rows="${Math.max(2, Math.ceil(com.length / 100) + 1)}">${esc(com)}</textarea>`;
+  return h + `</section>`;
+}
+function viewInformes(g){
+  const u = state.ui;
+  const rows = summary(g, u.period, u.cum, g.proc);
+  const sel = u.repSid !== 'all' && rows.some(r => r.st.id === u.repSid) ? u.repSid : 'all';
+  const list = sel === 'all' ? rows : rows.filter(r => r.st.id === sel);
+  let h = `<div class="noprint"><h2>Informes para familias</h2><p class="hint">Un informe por alumno/a con la calificación, el nivel de cada criterio y un comentario. <b>No incluye</b> las notas privadas ni las marcas de atención a la diversidad.</p></div>`;
+  h += evalBar(`<label class="f">Alumno/a<select data-chg="repSid"><option value="all">Todo el grupo (${rows.length})</option>${rows.map(r => `<option value="${r.st.id}" ${r.st.id===sel?'selected':''}>${esc(r.st.name)}</option>`).join('')}</select></label>
+   <label class="f" style="flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--txt)"><input type="checkbox" data-chg="repRub" ${u.repRub?'checked':''}> Incluir el descriptor de la rúbrica</label>
+   <div style="flex:1"></div>${CAN_PRINT ? '<button class="b" data-act="print">Imprimir / PDF</button>' : ''}<button class="b sec" data-act="repFile">Descargar informes (.html)</button>`);
+  if (!list.length) return h + '<div class="card empty">Sin alumnado.</div>';
+  return h + list.map(r => reportBlock(g, r, u.repRub, false)).join('');
+}
+const REP_CSS = () => `body{font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#1B2433;margin:20px}h2{color:#1F3864;margin:0 0 2px}h3{color:#1F3864;margin:14px 0 4px;font-size:14px}.muted{color:#5B6678}section.rep{page-break-after:always;margin-bottom:30px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #C9D1E0;padding:5px 8px;text-align:center}th{background:#1F3864;color:#fff}td.l,th.l{text-align:left}.chip{display:inline-block;padding:2px 8px;border-radius:10px;font-weight:700;border:1px solid rgba(0,0,0,.12)}${LV.map(l => `.lv-${l}{background:${state.colors[l]};color:${textFor(state.colors[l])}}`).join('')}.lvcell{font-weight:700}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:14mm}`;
+function reportsFile(){
+  const g = G(), u = state.ui, rows = summary(g, u.period, u.cum, g.proc);
+  const sel = u.repSid !== 'all' && rows.some(r => r.st.id === u.repSid) ? u.repSid : 'all';
+  const list = sel === 'all' ? rows : rows.filter(r => r.st.id === sel);
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Informes ${esc(g.name)} · ${perName(u.period)} evaluación</title><style>${REP_CSS()}</style></head><body>${list.map(r => reportBlock(g, r, u.repRub, true)).join('')}</body></html>`;
+}
+
+/* ------------------------ ENTREGAS ------------------------ */
+function entState(ins, sid){
+  const lv = ins.levels[sid] || {}, vals = ins.ces.map(ce => lv[ce]).filter(Boolean);
+  if (vals.length) return vals.every(v => v === 'NP') ? 'np' : 'ok';
+  const pr = ins.parts && ins.parts[sid];
+  if (pr && ins.ces.some(ce => (pr[ce] || []).some(Boolean))) return 'curso';
+  return 'falta';
+}
+function viewEntregas(g){
+  const u = state.ui;
+  let h = `<h2>Entregas</h2><p class="hint">Qué instrumentos ha entregado cada alumno/a y cuáles le faltan. Se considera <b>entregado</b> cuando tiene algún nivel registrado en el instrumento (distinto de NP). Los instrumentos en los que todavía no has registrado a nadie aparecen en gris y no cuentan como faltas.</p>` +
+    evalBar(`<label class="f" style="flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--txt)"><input type="checkbox" data-chg="entMiss" ${u.entMiss?'checked':''}> Solo alumnado con algo pendiente</label>`);
+  const insList = g.instruments.map((ins, idx) => ({ ins, idx })).filter(x => u.cum ? x.ins.period <= u.period : x.ins.period === u.period)
+    .sort((a, b) => (a.ins.date || '') === (b.ins.date || '') ? a.idx - b.idx : ((a.ins.date || '') < (b.ins.date || '') ? -1 : 1)).map(x => x.ins);
+  if (!g.students.length) return h + '<div class="card empty">Sin alumnado.</div>';
+  if (!insList.length) return h + '<div class="card empty">No hay instrumentos en esta evaluación. Créalos en la pestaña Instrumentos.</div>';
+  const active = insList.filter(i => g.students.some(s => entState(i, s.id) !== 'falta'));
+  const lab = { ok: '✔ Entregado', np: 'NP', falta: 'Falta', curso: 'En curso' };
+  let rows = g.students.map(st => {
+    const est = {}; insList.forEach(i => est[i.id] = entState(i, st.id));
+    const done = active.filter(i => est[i.id] === 'ok').length;
+    const miss = active.filter(i => est[i.id] !== 'ok');
+    return { st, est, done, miss };
+  });
+  const nMiss = rows.filter(r => r.miss.length).length;
+  if (u.entMiss) rows = rows.filter(r => r.miss.length);
+  h += `<div class="card"><b>${active.length}</b> de ${insList.length} instrumentos con registro · <b>${nMiss}</b> de ${g.students.length} alumnos/as con algo pendiente (falta, NP o en curso).</div>`;
+  h += `<div class="scroll" style="max-height:none"><table><thead><tr><th class="l stick">Alumno/a</th>${insList.map(i => `<th title="${esc(i.name)} · ${fmtDate(i.date)}${i.counts === false ? ' · no computa' : ''}" style="min-width:84px">${esc(i.name)}<div style="font-weight:600;font-size:10px;color:#BFD9F2;margin-top:3px;line-height:1.35">${[...i.ces].sort((a,b) => critNum(a) - critNum(b)).map(c => 'CE ' + esc(c)).join(' ') || '<span style="font-weight:400">sin criterios</span>'}</div><span style="font-weight:400;font-size:10px">${fmtDate(i.date)}</span></th>`).join('')}<th>Entregados</th><th class="l">Les falta</th></tr></thead><tbody>`;
+  h += rows.map(r => `<tr><td class="l stick"><b>${esc(r.st.name)}</b></td>${insList.map(i => active.includes(i) ? `<td class="ent ent-${r.est[i.id]}">${lab[r.est[i.id]]}</td>` : `<td class="ent ent-off">—</td>`).join('')}<td><b>${r.done}/${active.length}</b></td><td class="l" style="font-size:12px">${r.miss.length ? r.miss.map(i => `<span class="tag warn" title="${lab[r.est[i.id]]}">${esc(i.name)}${r.est[i.id] === 'np' ? ' (NP)' : ''}</span>`).join(' ') : '<span class="muted">Nada pendiente</span>'}</td></tr>`).join('');
+  h += `<tr><td class="l stick"><b>Entregados</b></td>${insList.map(i => active.includes(i) ? `<td class="ent"><b>${g.students.filter(s => entState(i, s.id) === 'ok').length}/${g.students.length}</b></td>` : `<td class="ent ent-off">sin registrar</td>`).join('')}<td></td><td></td></tr></tbody></table></div>`;
+  if (u.entMiss && !rows.length) h += '<div class="card empty">Nadie tiene nada pendiente.</div>';
+  h += `<p class="muted" style="font-size:12px">«Falta»: sin nivel en un instrumento que ya has registrado a otros. «NP»: marcado como no presentado (cuenta como IN en el Resumen). «En curso»: tiene apartados registrados pero el nivel del criterio aún no está decidido. Para cambiar el estado, ve al Registro del instrumento.</p>`;
+  return h;
+}
+
+/* ------------------------ CUADERNO DEL PROFESOR ------------------------ */
+function todayStr(){ const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; }
+function diaryEntries(g, sid, ce, period, cum){ return (g.diary || []).filter(d => d.lv && d.sid === sid && d.ce === ce && (cum ? d.period <= period : d.period === period)); }
+function viewCuaderno(g){
+  const u = state.ui, f = u.diaryForm, flt = u.diaryFilter, mode = u.diaryMode === 'sum' ? 'sum' : 'add';
+  let h = `<h2>Cuaderno del profesor</h2><p class="hint">Apunta observaciones con fecha y, si quieres, el criterio y el nivel que evidencian. Cada anotación <b>con criterio y nivel</b> cuenta como una evidencia más de ese criterio y entra en el Resumen con el procedimiento que hayas elegido (mediana, más repetido, último alcanzado o mayor). Las anotaciones sin nivel son solo notas. Son privadas: no salen en informes ni exportaciones.</p>
+  <div class="row noprint" style="margin-bottom:10px"><button class="b ${mode==='add'?'':'sec'}" data-act="dymode" data-m="add">Anotar</button><button class="b ${mode==='sum'?'':'sec'}" data-act="dymode" data-m="sum">Resumen del cuaderno</button></div>`;
+  if (!g.students.length) return h + '<div class="card empty">Este grupo no tiene alumnado.</div>';
+  const crits = [...g.criteria].sort((a,b) => critNum(a.code) - critNum(b.code));
+  if (mode === 'sum') {
+    h += evalBar();
+    const used = new Set((g.diary || []).filter(d => d.lv && d.ce && (u.cum ? d.period <= u.period : d.period === u.period)).map(d => d.ce));
+    const cs = crits.filter(c => used.has(c.code));
+    if (!cs.length) return h + '<div class="card empty">Todavía no hay anotaciones con criterio y nivel en esta evaluación.</div>';
+    return h + `<div class="scroll" style="max-height:none"><table><thead><tr><th class="l stick">Alumno/a</th>${cs.map(c => `<th title="${esc(c.desc)}">CE ${esc(c.code)}</th>`).join('')}<th>Anotaciones</th></tr></thead><tbody>${g.students.map(s => {
+      const n = (g.diary || []).filter(d => d.sid === s.id && (u.cum ? d.period <= u.period : d.period === u.period)).length;
+      return `<tr><td class="l stick"><b>${esc(s.name)}</b></td>${cs.map(c => { const ev = diaryEntries(g, s.id, c.code, u.period, u.cum), l = levelByProc(ev.map(d => ({ lv: eff(d.lv), date: d.date || '', order: 0 })), g.proc); return `<td class="lvcell ${l ? 'lv-' + l : ''}" title="${ev.length} anotación(es)">${l}${ev.length > 1 ? `<span style="font-weight:400;font-size:10px"> ×${ev.length}</span>` : ''}</td>`; }).join('')}<td>${n}</td></tr>`; }).join('')}</tbody></table></div><p class="muted" style="font-size:12px">Nivel de cada criterio calculado solo con las anotaciones del cuaderno (procedimiento: ${PROCS[g.proc]}). En el Resumen general se combina con el resto de instrumentos.</p>`;
+  }
+  const sid = g.students.some(s => s.id === f.sid) ? f.sid : g.students[0].id, date = f.date || todayStr();
+  h += `<div class="card"><h3 style="margin-top:0">Nueva anotación</h3><div class="row">
+   <label class="f">Alumno/a<select data-chg="dyForm" data-f="sid" style="min-width:240px">${g.students.map(s => `<option value="${s.id}" ${s.id===sid?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
+   <label class="f">Fecha<input type="date" data-chg="dyForm" data-f="date" value="${esc(date)}"></label>
+   <label class="f">Evaluación<select data-chg="dyForm" data-f="period">${[1,2,3].map(p => `<option value="${p}" ${p===(f.period||u.period)?'selected':''}>${p}.ª</option>`).join('')}</select></label>
+   <label class="f">Criterio<select data-chg="dyForm" data-f="ce" style="max-width:300px"><option value="">— ninguno (solo nota) —</option>${crits.map(c => `<option value="${esc(c.code)}" ${c.code===f.ce?'selected':''}>CE ${esc(c.code)} · ${esc(c.desc)}</option>`).join('')}</select></label></div>
+   <div class="row" style="margin-top:10px"><span class="muted">Nivel:</span>${REGV.map((l, i) => `<button class="lv lv-${l} ${f.lv===l?'rsel':''}" style="width:74px" data-act="dylv" data-l="${l}">${i+1} · ${l}</button>`).join('')}<span class="muted" style="font-size:12px">(pulsa otra vez para quitarlo)</span></div>
+   <p class="muted" style="margin:6px 0 0;font-size:12px">La anotación debe describir un <b>desempeño observado del criterio</b>. La actitud, la tarea, el trabajo diario y la puntualidad no pueden calificarse (instrucción de evaluación 2026/27), así que no los valores aquí.</p>
+   <label class="f" style="margin-top:10px">Observación<textarea data-chg="dyForm" data-f="txt" style="min-height:70px" placeholder="Qué ha pasado, qué has observado…">${esc(f.txt || '')}</textarea></label>
+   <div class="row" style="margin-top:10px"><button class="b" data-act="dyadd">Añadir anotación</button><span class="muted" style="font-size:12px">Se conservan alumno, fecha y criterio para anotar rápido varias seguidas.</span></div></div>`;
+  const list = [...(g.diary || [])].filter(d => (flt.sid === 'all' || d.sid === flt.sid) && (flt.ce === 'all' || d.ce === flt.ce)).sort((a, b) => a.date === b.date ? 0 : (a.date < b.date ? 1 : -1));
+  h += `<div class="card noprint"><div class="row"><h3 style="margin:0">Anotaciones (${list.length})</h3><div style="flex:1"></div>
+   <label class="f" style="flex-direction:row;align-items:center;gap:6px">Alumno/a<select data-chg="dyFilt" data-f="sid"><option value="all">Todos</option>${g.students.map(s => `<option value="${s.id}" ${s.id===flt.sid?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
+   <label class="f" style="flex-direction:row;align-items:center;gap:6px">Criterio<select data-chg="dyFilt" data-f="ce"><option value="all">Todos</option>${crits.map(c => `<option value="${esc(c.code)}" ${c.code===flt.ce?'selected':''}>CE ${esc(c.code)}</option>`).join('')}</select></label></div></div>`;
+  if (!list.length) return h + '<div class="card empty">Todavía no hay anotaciones.</div>';
+  const nm = id => (g.students.find(s => s.id === id) || {}).name || '—';
+  return h + `<div class="scroll" style="max-height:none"><table style="width:100%"><thead><tr><th>Fecha</th><th>Eval.</th><th class="l">Alumno/a</th><th>Criterio</th><th>Nivel</th><th class="l">Observación</th><th></th></tr></thead><tbody>${list.slice(0, 300).map(d => `<tr><td>${fmtDate(d.date)}</td><td>${d.period}.ª</td><td class="l">${esc(nm(d.sid))}</td>
+   <td><select data-chg="dyEd" data-f="ce" data-d="${d.id}"><option value="">—</option>${crits.map(c => `<option value="${esc(c.code)}" ${c.code===d.ce?'selected':''}>${esc(c.code)}</option>`).join('')}</select></td>
+   <td><select data-chg="dyEd" data-f="lv" data-d="${d.id}"><option value="">—</option>${REGV.map(l => `<option ${l===d.lv?'selected':''}>${l}</option>`).join('')}</select></td>
+   <td class="l"><input type="text" style="width:100%;min-width:260px" data-chg="dyEd" data-f="txt" data-d="${d.id}" value="${esc(d.txt)}"></td>
+   <td><button class="b dan sm" data-act="dydel" data-d="${d.id}">Borrar</button></td></tr>`).join('')}</tbody></table></div>${list.length > 300 ? '<p class="muted">Se muestran las 300 más recientes; usa los filtros para ver el resto.</p>' : ''}`;
+}
+
+/* ------------------------ RÚBRICAS DE INSTRUMENTO (propias) ------------------------ */
+function rubRows(ins){ return (ins.rub && ins.rub.rows) || []; }
+function rubDone(g, ins, sid){
+  const rows = rubRows(ins);
+  if (rows.length) return rows.every(r => ((ins.rg[sid] || {})[r.id]));
+  return ins.ces.length > 0 && ins.ces.every(ce => ((ins.levels[sid] || {})[ce]));
+}
+function rubRecompute(ins, sid, ce){
+  const rows = rubRows(ins).filter(r => r.ce === ce); if (!rows.length) return;
+  const arr = rows.map(r => (ins.rg[sid] || {})[r.id] || '');
+  const res = partsLevel(arr, rows.length);
+  if (ins.over && ins.over[sid]) { delete ins.over[sid][ce]; if (!Object.keys(ins.over[sid]).length) delete ins.over[sid]; }
+  if (res.status === 'ok') { ins.levels[sid] = ins.levels[sid] || {}; ins.levels[sid][ce] = res.level; }
+  else if (ins.levels[sid]) { delete ins.levels[sid][ce]; if (!Object.keys(ins.levels[sid]).length) delete ins.levels[sid]; }
+}
+function rubRecomputeAll(g, ins, ces){ [...new Set(ces)].forEach(ce => g.students.forEach(s => rubRecompute(ins, s.id, ce))); }
+function rubStatus(ins, sid, ce){
+  const rows = rubRows(ins).filter(r => r.ce === ce);
+  return partsLevel(rows.map(r => (ins.rg[sid] || {})[r.id] || ''), rows.length).status;
+}
+function rubCes(ins){ return [...new Set(rubRows(ins).map(r => r.ce))].sort((a,b) => critNum(a) - critNum(b)); }
+
+function viewRubricas(g){
+  let h = `<h2>Rúbricas de instrumento</h2><p class="hint">Crea la rúbrica de un instrumento con tus propios descriptores (por ejemplo, «Insuficiente: no plantea la ecuación») y úsala para calificar al alumnado. Cada fila de la rúbrica es un criterio (o un apartado de un criterio): el nivel que marques se guarda en el Registro y alimenta el Resumen.</p>`;
+  if (!g.instruments.length) return h + '<div class="card empty">No hay instrumentos. Crea el primero en la pestaña Instrumentos.</div>';
+  let ins = g.instruments.find(i => i.id === state.ui.rubIns); if (!ins) { ins = g.instruments[0]; state.ui.rubIns = ins.id; }
+  const rows = rubRows(ins), hasRub = rows.length > 0, mode = state.ui.rubMode === 'edit' || state.ui.rubMode === 'table' ? state.ui.rubMode : 'grade';
+  const byCat = {}; g.instruments.forEach(i => (byCat[i.cat || 'Sin categoría'] = byCat[i.cat || 'Sin categoría'] || []).push(i));
+  let si = g.students.findIndex(s => s.id === state.ui.rubSid); if (si < 0 && g.students.length) { si = 0; state.ui.rubSid = g.students[0].id; }
+  const st = g.students[si];
+  const done = g.students.filter(s => rubDone(g, ins, s.id)).length;
+  h += `<div class="card"><div class="row">
+   <label class="f">Instrumento<select data-chg="rubIns" style="min-width:320px">${Object.entries(byCat).map(([c, list]) => `<optgroup label="${esc(c)}">${list.map(i => `<option value="${i.id}" ${i.id===ins.id?'selected':''}>${rubRows(i).length ? '● ' : ''}${esc(i.name)}${i.date?' · '+fmtDate(i.date):''}</option>`).join('')}</optgroup>`).join('')}</select></label>
+   ${mode === 'grade' && st ? `<label class="f">Alumno/a<select data-chg="rubSid" style="min-width:260px">${g.students.map(s => `<option value="${s.id}" ${s.id===st.id?'selected':''}>${rubDone(g, ins, s.id) ? '✓ ' : ''}${esc(s.name)}</option>`).join('')}</select></label>
+   <div class="row" style="align-self:flex-end"><button class="b sec" data-act="rnext" data-d="-1" ${si===0?'disabled':''}>← Anterior</button><button class="b" data-act="rnext" data-d="1" ${si===g.students.length-1?'disabled':''}>Siguiente →</button></div>` : ''}
+   <div style="flex:1"></div>
+   <div class="row" style="align-self:flex-end">${hasRub ? `<button class="b sec ${mode==='grade'?'on':''}" data-act="rmode" data-m="grade">Calificar</button><button class="b sec" data-act="rmode" data-m="table">Tabla del grupo</button><button class="b sec" data-act="rmode" data-m="edit">Editar rúbrica</button>` : `<button class="b" data-act="rubNew">+ Crear rúbrica para este instrumento</button>`}</div></div>
+   <p class="muted" style="margin:8px 0 0;font-size:12px">${hasRub ? `Rúbrica propia con ${rows.length} fila(s). Completados: <b>${done}/${g.students.length}</b>. Los instrumentos marcados con ● ya tienen rúbrica.` : `Este instrumento aún no tiene rúbrica propia. Puedes crearla, o calificar más abajo con los descriptores oficiales de cada criterio. Los instrumentos con ● ya tienen rúbrica.`}</p></div>`;
+  if (mode === 'edit' && ins.rub) return h + rubEditor(g, ins);
+  if (!g.students.length) return h + '<div class="card empty">Este grupo no tiene alumnado.</div>';
+  if (hasRub && mode === 'table') return h + rubTable(g, ins);
+  if (hasRub) return h + customGrader(g, ins, st, si);
+  return h + officialGrader(g, ins, st, si);
+}
+function lvTextareas(r, withOfficial){
+  return `<div class="rgrid5">${LV.map(l => `<label class="f" style="gap:4px"><span class="chip lv-${l}" style="align-self:flex-start">${l} · ${LVNAME[l]}</span><textarea data-chg="rrD" data-row="${r.id}" data-l="${l}" style="min-height:84px;font-weight:400;font-size:13px" placeholder="${l === 'IN' ? 'Ej.: No plantea la ecuación' : l === 'SU' ? 'Ej.: Plantea pero no opera bien' : ''}">${esc((r.d || {})[l] || '')}</textarea></label>`).join('')}</div>`;
+}
+function rubEditor(g, ins){
+  const rows = ins.rub.rows, crits = [...g.criteria].sort((a,b) => critNum(a.code) - critNum(b.code));
+  const others = g.instruments.filter(i => i.id !== ins.id && rubRows(i).length);
+  let h = `<div class="card"><div class="row"><h3 style="margin:0">Editar la rúbrica de «${esc(ins.name)}»</h3><div style="flex:1"></div>
+   ${others.length ? `<label class="f" style="flex-direction:row;align-items:center;gap:6px">Copiar la rúbrica de<select data-chg="rubCopy"><option value="">— elige instrumento —</option>${others.map(i => `<option value="${i.id}">${esc(i.name)}</option>`).join('')}</select></label>` : ''}
+   <button class="b" data-act="rmode" data-m="grade">Terminar de editar</button></div>
+   <p class="muted" style="margin:6px 0 0;font-size:13px">Cada fila es un criterio de evaluación (o un apartado de un criterio, si pones varias filas con el mismo criterio). Escribe lo que corresponde a cada nivel; puedes dejar vacíos los que no uses. Si un criterio tiene varias filas, su nivel será el más repetido entre ellas (empate: el mayor); si salen tres niveles distintos sin repetirse, lo decides tú al calificar.</p></div>`;
+  if (!rows.length) h += '<div class="card empty">Todavía no hay filas. Añade la primera.</div>';
+  rows.forEach((r, i) => {
+    h += `<div class="card"><div class="row" style="margin-bottom:8px"><b>Fila ${i+1}</b>
+     <label class="f" style="flex:1;min-width:240px">Nombre de la fila<input type="text" data-chg="rrName" data-row="${r.id}" value="${esc(r.name)}" placeholder="Ej.: Ejercicio 1 · Plantea la ecuación"></label>
+     <label class="f" style="min-width:260px">Criterio<select data-chg="rrCe" data-row="${r.id}"><option value="">— elige criterio —</option>${crits.map(c => `<option value="${esc(c.code)}" ${c.code===r.ce?'selected':''}>CE ${esc(c.code)} · ${esc(c.desc)}</option>`).join('')}</select></label>
+     <div class="row" style="align-self:flex-end"><button class="b sec sm" data-act="rrOff" data-row="${r.id}" title="Rellena los niveles con los descriptores oficiales del criterio, para que los retoques">Partir de la rúbrica oficial</button><button class="b sec sm" data-act="rrUp" data-row="${r.id}" ${i===0?'disabled':''}>↑</button><button class="b sec sm" data-act="rrDown" data-row="${r.id}" ${i===rows.length-1?'disabled':''}>↓</button><button class="b dan sm" data-act="rrDel" data-row="${r.id}">Quitar fila</button></div></div>${lvTextareas(r)}</div>`;
+  });
+  return h + `<div class="row"><button class="b" data-act="rrAdd">+ Añadir fila</button><button class="b sec" data-act="rmode" data-m="grade">Terminar de editar</button></div>`;
+}
+function customGrader(g, ins, st, si){
+  const rows = rubRows(ins), ces = rubCes(ins), graded = ins.rg[st.id] || {};
+  let h = `<div class="card"><div class="row"><h3 style="margin:0">${esc(st.name)}</h3>${st.team ? `<span class="tag">${esc(st.team)}</span>` : ''}${st.div ? `<span class="tag div" title="${esc(st.dnote || st.div)}">${esc(st.div)}</span>` : ''}<div style="flex:1"></div>
+   ${ces.map(ce => { const l = (ins.levels[st.id] || {})[ce], s = rubStatus(ins, st.id, ce);
+     if (l) return `<span class="tag">CE ${esc(ce)}: <span class="chip lv-${l}">${l}</span></span>`;
+     if (s === 'amb') return `<span class="tag warn">CE ${esc(ce)}: <b>?</b> decide ${LV.map(x => `<button class="lv lv-${x}" style="width:34px;min-width:34px;height:22px;font-size:11px" data-act="rcedec" data-c="${esc(ce)}" data-l="${x}">${x}</button>`).join('')}</span>`;
+     return `<span class="tag">CE ${esc(ce)}: —</span>`; }).join('')}</div></div>`;
+  rows.forEach((r, i) => {
+    const cur = graded[r.id] || '', c = g.criteria.find(x => x.code === r.ce);
+    h += `<div class="card"><div class="row" style="margin-bottom:8px"><b>${esc(r.name || 'Fila ' + (i + 1))}</b>${r.ce ? `<span class="tag">CE ${esc(r.ce)}</span><span class="muted">${esc(c ? c.desc : '')}</span>` : '<span class="tag warn">sin criterio: edítalo</span>'}</div>
+     <div class="rgrid5">${LV.map(l => `<div class="rcard ${cur===l ? 'sel lv-' + l : ''}" data-act="rrg" data-row="${r.id}" data-l="${l}"><div class="rhead"><b>${LVNAME[l]}</b> (${l})</div><div class="rtxt">${(r.d || {})[l] ? esc(r.d[l]) : '<span class="muted">—</span>'}</div></div>`).join('')}</div></div>`;
+  });
+  return h + `<div class="card"><label class="f">Observaciones para este alumno/a en este instrumento<input type="text" data-chg="rubNote" data-s="${st.id}" value="${esc(ins.notes[st.id] || '')}" placeholder="Devolución…"></label>
+   <div class="row" style="margin-top:10px"><button class="b" data-act="rnext" data-d="1" ${si===g.students.length-1?'disabled':''}>Siguiente alumno/a →</button></div></div>`;
+}
+function rubTable(g, ins){
+  const rows = rubRows(ins), ces = rubCes(ins);
+  return `<div class="scroll" style="max-height:none"><table><thead><tr><th class="l stick">Alumno/a</th>${rows.map((r, i) => `<th title="${esc(r.name)}">${esc(r.name ? (r.name.length > 18 ? r.name.slice(0, 17) + '…' : r.name) : 'Fila ' + (i + 1))}<br><span style="font-weight:400;font-size:11px">${r.ce ? 'CE ' + esc(r.ce) : '—'}</span></th>`).join('')}${ces.map(ce => `<th style="background:var(--navy2)">CE ${esc(ce)}</th>`).join('')}</tr></thead><tbody>${g.students.map(s => `<tr><td class="l stick"><a href="#" data-act="rgo" data-s="${s.id}" style="color:inherit;text-decoration:none;font-weight:700">${esc(s.name)}</a></td>${rows.map(r => { const l = (ins.rg[s.id] || {})[r.id] || ''; return `<td class="lvcell ${l ? 'lv-' + l : ''}">${l}</td>`; }).join('')}${ces.map(ce => { const l = (ins.levels[s.id] || {})[ce] || '', amb = !l && rubStatus(ins, s.id, ce) === 'amb'; return `<td class="lvcell ${l ? 'lv-' + l : ''}" ${amb ? 'style="color:#B26A00"' : ''}>${l || (amb ? '?' : '')}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div><p class="muted" style="font-size:12px">Pulsa un nombre para ir a calificar a ese alumno/a.</p>`;
+}
+function officialGrader(g, ins, st, si){
+  let h = '';
+  if (!ins.ces.length) return '<div class="card empty">Este instrumento no tiene criterios. Asígnalos en Instrumentos → Editar.</div>';
+  const ces = [...ins.ces].sort((a,b) => critNum(a) - critNum(b));
+  h += `<div class="card"><div class="row"><h3 style="margin:0">${esc(st.name)} <span class="muted" style="font-weight:400;font-size:13px">· descriptores oficiales</span></h3><div style="flex:1"></div>${ces.map(ce => { const l = (ins.levels[st.id] || {})[ce]; return `<span class="tag">CE ${esc(ce)}: ${l ? `<span class="chip lv-${l}">${l}</span>` : '—'}</span>`; }).join('')}</div></div>`;
+  ces.forEach(ce => {
+    const c = g.criteria.find(x => x.code === ce), cur = (ins.levels[st.id] || {})[ce] || '', R = c ? rubFor(c) : null;
+    h += `<div class="card"><div class="row" style="margin-bottom:8px"><b>CE ${esc(ce)}</b><span class="muted">${esc(c ? c.desc : '')}</span></div>`;
+    if (!R) {
+      h += `<p class="muted">Este criterio no tiene rúbrica oficial cargada. Elige el nivel directamente.</p><div class="row">${LV.map(l => `<button class="b sec ${cur===l?'lv lv-'+l:''}" data-act="rset" data-c="${esc(ce)}" data-l="${l}">${l}</button>`).join('')}</div></div>`;
+      return;
+    }
+    h += `<div class="rgrid">`;
+    [['IN'], ['SU','BI'], ['NT'], ['SB']].forEach((lvs, i) => {
+      const sel = lvs.includes(cur), shown = sel ? cur : lvs[0];
+      const head = lvs.length === 1 ? `<div class="rhead"><b>${LVNAME[lvs[0]]}</b> (${lvs[0]})</div>`
+        : `<div class="rhead"><b>Suficiente / Bien</b> <span class="rbtns">${lvs.map(l => `<button class="lv lv-${l} ${cur===l?'rsel':''}" data-act="rset" data-c="${esc(ce)}" data-l="${l}">${l}</button>`).join('')}</span></div>`;
+      h += `<div class="rcard ${sel ? 'sel lv-' + shown : ''}" ${lvs.length === 1 ? `data-act="rset" data-c="${esc(ce)}" data-l="${lvs[0]}"` : ''}>${head}<div class="rtxt">${esc(R[i])}</div></div>`;
+    });
+    h += `</div></div>`;
+  });
+  return h + `<div class="card"><label class="f">Observaciones para este alumno/a en este instrumento<input type="text" data-chg="rubNote" data-s="${st.id}" value="${esc(ins.notes[st.id] || '')}" placeholder="Devolución…"></label>
+   <div class="row" style="margin-top:10px"><button class="b" data-act="rnext" data-d="1" ${si===g.students.length-1?'disabled':''}>Siguiente alumno/a →</button></div></div>`;
+}
+
+/* ------------------------ INSTRUMENTOS ------------------------ */
+function viewInstrumentos(g){
+  let h = `<div class="row"><div><h2>Instrumentos de evaluación</h2><p class="hint">Cada instrumento tiene su categoría, su fecha, la evaluación a la que pertenece, y los criterios (CE) que evidencia.</p></div><div style="flex:1"></div><button class="b" data-act="instNew">+ Nuevo instrumento</button></div>`;
+  if (!g.instruments.length) return h + `<div class="card empty">Todavía no hay instrumentos.</div>`;
+  const cats = [...new Set([...CATS, ...g.instruments.map(i => i.cat || 'Sin categoría')])].filter(c => g.instruments.some(i => (i.cat || 'Sin categoría') === c));
+  cats.forEach(cat => {
+    h += `<h3>${esc(cat)}</h3><div class="scroll" style="max-height:none"><table style="width:100%"><thead><tr><th class="l">Instrumento</th><th>Fecha</th><th>Eval.</th><th class="l">Criterios</th><th>Niveles</th><th></th></tr></thead><tbody>`;
+    g.instruments.filter(i => (i.cat || 'Sin categoría') === cat).forEach(i => {
+      const filled = Object.values(i.levels).reduce((n, m) => n + Object.keys(m).length, 0), total = g.students.length * i.ces.length, sa = g.sas.find(s => s.id === i.sa);
+      h += `<tr><td class="l"><b>${esc(i.name)}</b>${i.counts===false?' <span class="tag warn">no cuenta</span>':''}${i.nap ? ` <span class="tag">${i.nap} apartados</span>` : ''}</td><td>${fmtDate(i.date)}</td><td>${i.period}.ª</td><td class="l">${[...i.ces].sort((a,b)=>critNum(a)-critNum(b)).map(c => `<span class="tag">${esc(c)}</span>`).join('') || '<span class="tag warn">sin CE</span>'}</td><td>${filled}/${total}</td>
+      <td style="white-space:nowrap"><button class="b sm" data-act="instGo" data-i="${i.id}">Registrar</button> <button class="b sec sm" data-act="instEdit" data-i="${i.id}">Editar</button> <button class="b sec sm" data-act="instDup" data-i="${i.id}">Duplicar</button> <button class="b dan sm" data-act="instDel" data-i="${i.id}">Borrar</button></td></tr>`;
+    });
+    h += `</tbody></table></div>`;
+  });
+  return h;
+}
+function instForm(id){
+  const g = G(); const ins = id ? g.instruments.find(i => i.id === id) : { name:'', cat: CATS[0], date: '', period: state.ui.period, ces: [], counts: true, sa: '', nap: 0 };
+  const crits = [...g.criteria].sort((a,b) => critNum(a.code) - critNum(b.code));
+  modalOpen(`<h2>${id ? 'Editar instrumento' : 'Nuevo instrumento'}</h2>
+  <div class="row"><label class="f" style="flex:1;min-width:260px">Nombre<input type="text" id="f_name" value="${esc(ins.name)}" placeholder="Ej.: PE 3. Polinomios"></label>
+  <label class="f">Categoría<input type="text" id="f_cat" list="catlist" value="${esc(ins.cat)}"></label><datalist id="catlist">${CATS.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+  <label class="f">Fecha<input type="date" id="f_date" value="${esc(ins.date)}"></label>
+  <label class="f">Evaluación<select id="f_period">${[1,2,3].map(p => `<option value="${p}" ${p===ins.period?'selected':''}>${p}.ª</option>`).join('')}</select></label>
+  <label class="f">Apartados por criterio<select id="f_nap">${[[0,'Nivel directo'],[3,'3 apartados'],[5,'5 apartados']].map(([v,t]) => `<option value="${v}" ${v===(ins.nap||0)?'selected':''}>${t}</option>`).join('')}</select></label></div>
+  <label style="display:flex;gap:6px;margin:10px 0"><input type="checkbox" id="f_counts" ${ins.counts!==false?'checked':''}> Cuenta para la calificación (desmárcalo si es solo orientativo, como una pizarra no evaluable)</label>
+  <h3 style="margin-top:6px">Criterios que evalúa</h3>
+  <div class="chk">${crits.map(c => `<label><input type="checkbox" name="f_ce" value="${esc(c.code)}" ${ins.ces.includes(c.code)?'checked':''}><span><b>CE ${esc(c.code)}</b> · ${esc(c.desc)}</span></label>`).join('')}</div>
+  <div class="row" style="margin-top:10px"><button class="b" data-act="instSave" data-i="${id || ''}">Guardar</button></div>`);
+}
+async function instSave(id){
+  const g = G(); const name = $('f_name').value.trim();
+  if (!name) { await tell('Escribe un nombre para el instrumento.'); return; }
+  const ces = [...document.querySelectorAll('input[name=f_ce]:checked')].map(x => x.value);
+  const data = { name, cat: $('f_cat').value.trim() || 'Sin categoría', date: $('f_date').value, period: Number($('f_period').value), ces, counts: $('f_counts').checked, nap: Number($('f_nap').value) };
+  if (id) {
+    const ins = g.instruments.find(i => i.id === id);
+    if (ins.nap !== data.nap && Object.keys(ins.parts || {}).length) {
+      if (!await ask('Al cambiar el número de apartados se borran los apartados ya registrados de este instrumento (los niveles de cada criterio se conservan). ¿Continuar?')) return;
+      ins.parts = {}; ins.over = {};
+    }
+    Object.assign(ins, data); rubRows(ins).forEach(r => { if (r.ce && !ins.ces.includes(r.ce)) ins.ces.push(r.ce); });
+  } else { const n = mkIns(data.name, data.cat, data.date, data.ces, data); g.instruments.push(n); state.ui.instId = n.id; }
+  save(); modalClose(); render();
+}
+
+/* ------------------------ CRITERIOS ------------------------ */
+function viewCriterios(g){
+  const crits = [...g.criteria].sort((a,b) => critNum(a.code) - critNum(b.code));
+  let h = `<div class="row"><div><h2>Criterios de evaluación</h2><p class="hint">Vienen cargados los de Matemáticas A de 4.º ESO (resumen propio) con las rúbricas oficiales. Puedes editar los textos y los descriptores de cada nivel, añadir otros criterios o quitar los que no uses.</p></div><div style="flex:1"></div><button class="b" data-act="critNew">+ Añadir criterio</button> <button class="b sec" data-act="critReset">Restaurar los de Matemáticas A 4.º</button></div>
+  <div class="scroll" style="max-height:none"><table style="width:100%"><thead><tr><th>Código</th><th class="l">Descripción</th><th>Usado en</th><th>Rúbrica</th><th></th></tr></thead><tbody>`;
+  crits.forEach(c => {
+    const n = g.instruments.filter(i => i.ces.includes(c.code)).length;
+    h += `<tr><td><input type="text" style="width:70px;text-align:center" data-chg="critCode" data-o="${esc(c.code)}" value="${esc(c.code)}"></td><td class="l"><input type="text" style="width:100%" data-chg="critDesc" data-o="${esc(c.code)}" value="${esc(c.desc)}"></td><td>${n} instr.</td><td><button class="b sec sm" data-act="rub" data-c="${esc(c.code)}">${rubFor(c) ? 'Ver' : 'Escribir'}</button></td><td><button class="b dan sm" data-act="critDel" data-c="${esc(c.code)}">Quitar</button></td></tr>`;
+  });
+  return h + `</tbody></table></div>`;
+}
+
+/* ------------------------ ALUMNADO ------------------------ */
+function viewAlumnado(g){
+  let h = `<div class="row"><div><h2>Alumnado de ${esc(g.name)}</h2><p class="hint">Añade varios a la vez: un alumno/a por línea, con el formato «Apellidos, Nombre» (puedes pegar la lista desde Excel). El equipo (A, B, C…) es opcional. La marca de atención a la diversidad y la nota son <b>privadas</b>: se ven en el Registro, pero nunca salen en informes ni exportaciones.</p></div></div>
+  <div class="card"><textarea id="pasteStudents" placeholder="Pérez Gómez, Ana&#10;Rodríguez Díaz, Luis"></textarea><div class="row" style="margin-top:8px"><button class="b" data-act="stAdd">Añadir a la lista</button></div></div>`;
+  if (!g.students.length) return h + `<div class="card empty">Aún no hay alumnado.</div>`;
+  h += `<div class="row noprint" style="margin-bottom:6px"><button class="b sec sm" data-act="stSort">Ordenar alfabéticamente</button></div><div class="scroll" style="max-height:none"><table style="width:100%"><thead><tr><th>Nº</th><th class="l">Nombre</th><th>Equipo</th><th>Atención a la diversidad</th><th class="l">Nota privada</th><th></th></tr></thead><tbody>`;
+  g.students.forEach((s, i) => { h += `<tr><td>${i+1}</td><td class="l"><input type="text" style="width:100%" data-chg="stName" data-s="${s.id}" value="${esc(s.name)}"></td><td><input type="text" style="width:60px;text-align:center" data-chg="stTeam" data-s="${s.id}" value="${esc(s.team)}"></td>
+    <td><select data-chg="stDiv" data-s="${s.id}"><option value="">—</option>${DIVS.map(d => `<option ${d===s.div?'selected':''}>${d}</option>`).join('')}</select></td>
+    <td class="l"><input type="text" style="width:100%;min-width:200px" data-chg="stNote" data-s="${s.id}" value="${esc(s.dnote)}" placeholder="Medidas, observaciones…"></td>
+    <td><button class="b dan sm" data-act="stDel" data-s="${s.id}">Quitar</button></td></tr>`; });
+  return h + `</tbody></table></div>`;
+}
+
+/* ------------------------ AJUSTES ------------------------ */
+function viewDatos(g){
+  const lb = state.lastBackup ? new Date(state.lastBackup).toLocaleString('es-ES') : 'nunca';
+  const where = PLATFORM === 'online'
+    ? `Lo que escribes se guarda solo, <b>cifrado con tu contraseña, en este navegador y en este ordenador</b>. No se envía a ningún servidor ni se sincroniza con otros equipos: si borras los datos del navegador o cambias de ordenador, los perderías. Por eso conviene descargar una copia (.json) cada semana; también sirve para pasar tus datos a otro equipo. Además se guarda un respaldo automático del estado con el que abres la app (se renueva como mucho cada 12 horas).`
+    : `Todo lo que escribes se guarda <b>en este navegador, en este ordenador</b>. No se envía a ningún servidor. Si borras los datos del navegador, cambias de equipo o de navegador, los perderías: por eso conviene descargar una copia de vez en cuando.`;
+  return `<h2>Ajustes y copias de seguridad</h2>
+  ${colorCard()}
+  <div class="card"><h3 style="margin-top:0">Copia de seguridad</h3><p>${where}</p>
+  <p class="muted">Última copia de seguridad: ${lb}</p>
+  <div class="row"><button class="b" data-act="export">Descargar copia de seguridad (.json)</button>
+  <label class="b sec" style="cursor:pointer">Restaurar desde copia…<input type="file" accept=".json,application/json" data-chg="import" style="display:none"></label>${PLATFORM === 'online' ? '<button class="b sec" data-act="restoreBk">Recuperar el respaldo automático</button>' : ''}</div></div>
+  <div class="card"><h3 style="margin-top:0">${DEMO ? 'Empezar de cero' : 'Borrar todo'}</h3><p class="muted">${DEMO ? 'Vuelve a los datos de ejemplo.' : 'Elimina todos los grupos, alumnado, instrumentos y niveles de este navegador y deja el programa como nuevo.'}</p><button class="b dan" data-act="wipe">${DEMO ? 'Volver a los datos de ejemplo' : 'Borrar todos los datos'}</button></div>
+  <div class="card"><h3 style="margin-top:0">Cómo calcula este programa</h3>
+  <ul><li><b>Nivel de cada criterio:</b> se obtiene con el procedimiento que elijas en el Resumen (mediana, más repetido, último alcanzado o mayor nivel), a partir de todas las evidencias de ese criterio. Debe coincidir con tu programación didáctica.</li>
+  <li><b>Apartados:</b> si un instrumento usa 3 ó 5 apartados por criterio, el nivel del criterio en ese instrumento es el más repetido entre los apartados (empate: el mayor). Si hay tres o más niveles distintos y ninguno se repite, lo decides tú con la rúbrica.</li>
+  <li><b>Calificación de la evaluación:</b> ${g.calProc === 'mediana' ? 'la mediana de los niveles de los criterios con nivel; si hay dos centrales distintos, el mayor' : 'el nivel que más se repite entre los criterios con nivel; si hay empate, el mayor'}. Todos los criterios pesan igual.</li>
+  <li><b>Acumulativa:</b> la 2.ª evaluación incluye las evidencias de la 1.ª, porque refleja el nivel de logro hasta ese momento. Puedes desactivarlo.</li>
+  <li><b>Último alcanzado:</b> cuenta la evidencia de fecha más reciente. Las evidencias sin fecha se consideran las más antiguas.</li>
+  <li>No se calcula ninguna media ni se ponderan instrumentos.</li></ul></div>`;
+}
+function colorCard(){
+  const c = state.colors;
+  return `<div class="card"><h3 style="margin-top:0">Colores de los niveles</h3>
+  <p class="muted" style="margin-top:0">Elige un tema, o personaliza cada nivel con la paleta o con el selector de color. Se ve en el Registro, el Resumen, los gráficos y los informes.</p>
+  <div class="row" style="margin-bottom:12px">${THEMES.map(([n, t], i) => `<button class="b sec sm" data-act="theme" data-i="${i}"><span style="display:inline-flex;gap:2px;vertical-align:middle;margin-right:6px">${LV.map(l => `<i style="width:13px;height:13px;background:${t[l]};display:inline-block;border:1px solid rgba(0,0,0,.2)"></i>`).join('')}</span>${n}</button>`).join('')}</div>
+  <table style="width:100%"><tbody>${LV.map(l => `<tr><td style="width:150px;text-align:left"><span class="chip lv-${l}">${l}</span> ${LVNAME[l]}</td>
+    <td style="text-align:left"><div class="swrow">${SWATCHES.map(v => `<button class="sw ${v.toLowerCase() === c[l].toLowerCase() ? 'on' : ''}" data-act="color" data-l="${l}" data-v="${v}" style="background:${v}" title="${v}"></button>`).join('')}
+      <label style="display:flex;align-items:center;gap:5px;margin-left:8px;font-size:12px;color:var(--mut)">Otro color <input type="color" data-chg="colorCustom" data-l="${l}" value="${c[l].toLowerCase()}" style="width:34px;height:26px;padding:0;border:1px solid var(--line)"></label></div></td></tr>`).join('')}</tbody></table>
+  <div class="row" style="margin-top:10px"><button class="b sec sm" data-act="theme" data-i="0">Restablecer colores originales</button></div></div>`;
+}
+
+/* ------------------------ COPIAR TABLA ------------------------ */
+function copyText(){
+  const g = G(), u = state.ui, cp = u.copy, filt = curFilt();
+  const rows = summary(g, u.period, u.cum, g.proc, filt), used = usedCriteria(g, u.period, u.cum, filt);
+  const crits = g.criteria.filter(c => u.showAll || used.has(c.code)).sort((a,b) => critNum(a.code) - critNum(b.code));
+  const cal = l => l ? (cp.fmt === 'full' ? LVNAME[l] : l) : '';
+  const head = ['Alumno/a', ...(cp.crit ? crits.map(c => 'CE ' + c.code) : []), 'Calificación'];
+  return [head, ...rows.map(r => [r.st.name, ...(cp.crit ? crits.map(c => r.per[c.code].level) : []), cal(r.final)])].map(a => a.join('\t')).join('\n');
+}
+function copyOpen(){
+  const cp = state.ui.copy;
+  modalOpen(`<h2>Copiar tabla</h2><p class="hint">Selecciona y pega en la hoja de cálculo o en la plataforma. Las columnas van separadas por tabuladores.</p>
+  <div class="row" style="margin-bottom:8px"><label style="display:flex;gap:6px"><input type="checkbox" data-chg="copyCrit" ${cp.crit?'checked':''}> Incluir el nivel de cada criterio</label>
+  <label class="f" style="flex-direction:row;align-items:center;gap:6px">Calificación<select data-chg="copyFmt"><option value="abbr" ${cp.fmt==='abbr'?'selected':''}>Abreviatura (IN, SU, BI, NT, SB)</option><option value="full" ${cp.fmt==='full'?'selected':''}>Nombre completo</option></select></label></div>
+  <textarea id="copyArea" readonly style="min-height:240px;font-family:monospace;font-size:12px;white-space:pre">${esc(copyText())}</textarea>
+  <div class="row" style="margin-top:8px"><button class="b" data-act="copyDo" id="copyBtn">Copiar al portapapeles</button><span class="muted" id="copyMsg"></span></div>`);
+}
+async function copyDo(){
+  const ta = $('copyArea'), msg = $('copyMsg'); let ok = false;
+  try { await navigator.clipboard.writeText(ta.value); ok = true; } catch (e) { try { ta.focus(); ta.select(); ok = document.execCommand('copy'); } catch (e2) {} }
+  msg.textContent = ok ? 'Copiado.' : 'No se pudo copiar solo: el texto está seleccionado, usa Ctrl+C.';
+  if (!ok) { ta.focus(); ta.select(); }
+}
+
+/* ------------------------ EXPORTAR ------------------------ */
+async function download(name, text, type){
+  if (PLATFORM === 'online') {
+    try {
+      const d = typeof claude !== 'undefined' ? await claude.use('downloads') : null;
+      if (!d) { await tell('Aquí no se pueden descargar archivos. Abre la versión en un navegador de ordenador.'); return false; }
+      await d.save({ filename: name, data: text }); return true;
+    } catch (e) { if (!e || e.code !== 'declined') await tell('No se pudo guardar el archivo' + (e && e.code ? ' (' + e.code + ')' : '') + '.'); return false; }
+  }
+  const blob = new Blob([text], { type: type || 'application/octet-stream' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  return true;
+}
+async function exportJSON(){
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  const ok = await download(`copia_registro_evaluacion_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`, JSON.stringify(state, null, 1), 'application/json');
+  if (ok) { state.lastBackup = new Date().toISOString(); save(); }
+  render();
+}
+function exportCSV(){
+  const g = G(), u = state.ui, filt = curFilt();
+  const rows = summary(g, u.period, u.cum, g.proc, filt), used = usedCriteria(g, u.period, u.cum, filt);
+  const crits = g.criteria.filter(c => u.showAll || used.has(c.code)).sort((a,b) => critNum(a.code) - critNum(b.code));
+  const q = s => '"' + String(s).replace(/"/g, '""') + '"';
+  const lines = [['Alumno/a', ...crits.map(c => 'CE ' + c.code), 'Criterios con nivel', ...LV, 'Calificación'].map(q).join(';')];
+  rows.forEach(r => lines.push([r.st.name, ...crits.map(c => r.per[c.code].level), r.n, ...LV.map(l => r.counts[l]), r.final ? LVNAME[r.final] : ''].map(q).join(';')));
+  return download(`resumen_${g.name.replace(/[^\w]+/g,'_')}_${u.period}evaluacion.csv`, '﻿' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+}
+
+/* ------------------------ eventos ------------------------ */
+/* ------------------------ menú desplegable de niveles ------------------------ */
+let menuBtn = null;
+function closeMenu(){ $('lvm').innerHTML = ''; menuBtn = null; }
+function openMenu(btn){
+  closeMenu(); menuBtn = btn;
+  const cur = btn.classList.contains('pt') ? btn.textContent.trim() : btn.textContent.trim().replace('?', '');
+  $('lvm').innerHTML = `<div class="lvmenu" role="menu">${REGV.map((l, i) => `<button class="lv lv-${l}" data-pick="${l}" ${l === cur ? 'style="outline:2px solid var(--navy)"' : ''}>${i + 1} · ${l} <span>${LVNAME[l]}</span></button>`).join('')}<button class="lv" data-pick="" style="background:#fff">0 · Vaciar</button></div>`;
+  const m = $('lvm').firstChild, r = btn.getBoundingClientRect(), mh = m.offsetHeight, mw = m.offsetWidth;
+  let top = r.bottom + 4; if (top + mh > window.innerHeight - 6) top = Math.max(6, r.top - mh - 4);
+  let left = Math.min(r.left, window.innerWidth - mw - 6);
+  m.style.top = top + 'px'; m.style.left = Math.max(6, left) + 'px';
+  const first = m.querySelector('button'); if (first) first.focus();
+}
+document.addEventListener('click', e => { if (!e.target.closest('.lvmenu')) closeMenu(); });
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-pick]'); if (!t || !menuBtn) return;
+  const b = menuBtn, v = t.dataset.pick, g = G(), ins = g.instruments.find(i => i.id === state.ui.instId);
+  closeMenu();
+  if (b.dataset.act === 'part') setPart(ins.id, b.dataset.s, b.dataset.c, Number(b.dataset.p), v, b);
+  else setLevel(ins.id, b.dataset.s, b.dataset.c, v, b, true);
+  if (document.body.contains(b)) b.focus();
+});
+document.addEventListener('keydown', e => {
+  if (!e.target.closest || !e.target.closest('.lvmenu')) return;
+  const b = menuBtn; if (!b) return;
+  if (e.key === 'Escape') { e.preventDefault(); closeMenu(); b.focus(); return; }
+  const dig = /^[0-6]$/.test(e.key) ? (e.key === '0' ? '' : REGV[Number(e.key) - 1]) : (/^[nN]$/.test(e.key) ? 'NP' : null);
+  if (dig !== null) { e.preventDefault(); const t = document.querySelector(`.lvmenu [data-pick="${dig}"]`); if (t) t.click(); return; }
+  const items = [...document.querySelectorAll('.lvmenu button')], i = items.indexOf(e.target);
+  if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+  if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+}, true);
+
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  const a = t.dataset.act, g = G();
+  if (a === 'detS' || a === 'det') e.preventDefault();
+  switch (a) {
+    case 'theme': state.colors = Object.assign({}, THEMES[Number(t.dataset.i)][1]); save(); render(); break;
+    case 'color': state.colors[t.dataset.l] = t.dataset.v; save(); render(); break;
+    case 'tab': state.ui.tab = t.dataset.v; save(); render(); break;
+    case 'undo': undo(); break;
+    case 'redo': redo(); break;
+    case 'retryLoad': await loadAll(); break;
+    case 'restoreBk': {
+      const j = await Store.readBackup();
+      if (!j) { await tell('Todavía no hay ningún respaldo automático guardado.'); break; }
+      let r; try { r = JSON.parse(j); if (!r || !Array.isArray(r.groups) || !r.groups.length) throw 0; } catch (e) { await tell('El respaldo no se puede leer.'); break; }
+      if (!await ask('Se sustituirán los datos actuales por el respaldo automático (el estado con el que abriste la app la última vez que se renovó). ¿Continuar?', 'Recuperar')) break;
+      const ui = state.ui; state = r; state.ui = ui; normalizeState(); Store.allowEmpty(); save(); render(); break;
+    }
+    case 'mclose': if (t.classList.contains('modalbg') && e.target !== t) break; modalClose(); break;
+    case 'det': detailCell(t.dataset.s, t.dataset.c); break;
+    case 'detS': detailStudent(t.dataset.s); break;
+    case 'print': window.print(); break;
+    case 'csv': await exportCSV(); break;
+    case 'export': await exportJSON(); break;
+    case 'repFile': await download(`informes_${g.name.replace(/[^\w]+/g,'_')}_${state.ui.period}evaluacion.html`, reportsFile(), 'text/html;charset=utf-8'); break;
+    case 'copyOpen': copyOpen(); break;
+    case 'copyDo': await copyDo(); break;
+    case 'rub': rubricModal(t.dataset.c, t.dataset.l || '', false); break;
+    case 'rubEdit': rubricModal(t.dataset.c, t.dataset.l || '', true); break;
+    case 'rubSave': {
+      const c = g.criteria.find(x => x.code === t.dataset.c), v = [0,1,2,3].map(i => $('rub' + i).value.trim());
+      if (v.some(Boolean)) c.rub = v; else delete c.rub; save(); rubricModal(c.code, '', false); render(); break;
+    }
+    case 'rubReset': { const c = g.criteria.find(x => x.code === t.dataset.c); delete c.rub; save(); rubricModal(c.code, '', false); render(); break; }
+    case 'cell': case 'part': openMenu(t); break;
+    case 'rset': {
+      const ins = g.instruments.find(i => i.id === state.ui.rubIns), sid = state.ui.rubSid, cur = ((ins.levels[sid] || {})[t.dataset.c]) || '';
+      setLevel(ins.id, sid, t.dataset.c, cur === t.dataset.l ? '' : t.dataset.l, null, true);
+      const y = window.scrollY; render(); window.scrollTo(0, y); break;
+    }
+    case 'rnext': {
+      const i = g.students.findIndex(s => s.id === state.ui.rubSid), n = g.students[i + Number(t.dataset.d)];
+      if (n) { state.ui.rubSid = n.id; save(); render(); window.scrollTo(0, 0); }
+      break;
+    }
+    case 'rmode': state.ui.rubMode = t.dataset.m; save(); render(); window.scrollTo(0, 0); break;
+    case 'rgo': state.ui.rubSid = t.dataset.s; state.ui.rubMode = 'grade'; save(); render(); window.scrollTo(0, 0); break;
+    case 'rubNew': {
+      const ins = g.instruments.find(i => i.id === state.ui.rubIns);
+      ins.rub = { rows: ins.ces.length ? [...ins.ces].sort((a,b) => critNum(a) - critNum(b)).map(ce => ({ id: uid(), name: '', ce, d: {} })) : [{ id: uid(), name: '', ce: '', d: {} }] };
+      state.ui.rubMode = 'edit'; save(); render(); break;
+    }
+    case 'rrAdd': { const ins = g.instruments.find(i => i.id === state.ui.rubIns); ins.rub.rows.push({ id: uid(), name: '', ce: '', d: {} }); save(); render(); break; }
+    case 'rrDel': {
+      const ins = g.instruments.find(i => i.id === state.ui.rubIns), r = ins.rub.rows.find(x => x.id === t.dataset.row);
+      const n = Object.values(ins.rg).filter(m => m[r.id]).length;
+      if (!await ask(`¿Quitar la fila «${r.name || 'sin nombre'}»?${n ? ` Se borrarán los niveles de ${n} alumno(s) en esa fila.` : ''}`, 'Quitar')) break;
+      ins.rub.rows = ins.rub.rows.filter(x => x.id !== r.id); Object.values(ins.rg).forEach(m => delete m[r.id]);
+      if (r.ce) rubRecomputeAll(g, ins, [r.ce]);
+      if (!ins.rub.rows.length) { ins.rub = null; state.ui.rubMode = 'grade'; }
+      save(); render(); break;
+    }
+    case 'rrUp': case 'rrDown': {
+      const ins = g.instruments.find(i => i.id === state.ui.rubIns), rows = ins.rub.rows, i = rows.findIndex(x => x.id === t.dataset.row), j = i + (a === 'rrUp' ? -1 : 1);
+      if (j >= 0 && j < rows.length) { [rows[i], rows[j]] = [rows[j], rows[i]]; save(); render(); } break;
+    }
+    case 'rrOff': {
+      const ins = g.instruments.find(i => i.id === state.ui.rubIns), r = ins.rub.rows.find(x => x.id === t.dataset.row), c = g.criteria.find(x => x.code === r.ce), R = c && rubFor(c);
+      if (!R) { await tell('Primero elige el criterio de la fila (y que tenga rúbrica oficial cargada).'); break; }
+      if (Object.values(r.d || {}).some(Boolean) && !await ask('Se sustituirán los textos que ya has escrito en esta fila. ¿Continuar?')) break;
+      r.d = { IN: R[0], SU: R[1], BI: '', NT: R[2], SB: R[3] }; save(); render(); break;
+    }
+    case 'rrg': {
+      const ins = g.instruments.find(i => i.id === state.ui.rubIns), sid = state.ui.rubSid, r = ins.rub.rows.find(x => x.id === t.dataset.row);
+      ins.rg[sid] = ins.rg[sid] || {};
+      if (ins.rg[sid][r.id] === t.dataset.l) delete ins.rg[sid][r.id]; else ins.rg[sid][r.id] = t.dataset.l;
+      if (!Object.keys(ins.rg[sid]).length) delete ins.rg[sid];
+      if (r.ce) rubRecompute(ins, sid, r.ce);
+      save(); const y = window.scrollY; render(); window.scrollTo(0, y); break;
+    }
+    case 'rcedec': {
+      const ins = g.instruments.find(i => i.id === state.ui.rubIns);
+      setLevel(ins.id, state.ui.rubSid, t.dataset.c, t.dataset.l, null, true); const y = window.scrollY; render(); window.scrollTo(0, y); break;
+    }
+    case 'dymode': state.ui.diaryMode = t.dataset.m; save(); render(); break;
+    case 'dylv': { const f = state.ui.diaryForm; f.lv = f.lv === t.dataset.l ? '' : t.dataset.l; save(); render(); break; }
+    case 'dyadd': {
+      const f = state.ui.diaryForm, sid = g.students.some(s => s.id === f.sid) ? f.sid : g.students[0].id;
+      const txt = (f.txt || '').trim();
+      if (!f.lv && !txt) { await tell('Escribe una observación o elige un nivel.'); break; }
+      if (f.lv && !f.ce) { await tell('Para que el nivel cuente hay que elegir también el criterio. Si es solo una nota, quita el nivel.'); break; }
+      g.diary.push({ id: uid(), sid, date: f.date || todayStr(), period: Number(f.period) || state.ui.period, ce: f.ce || '', lv: f.lv || '', txt });
+      f.sid = sid; f.lv = ''; f.txt = ''; save(); render(); break;
+    }
+    case 'dydel': {
+      if (await ask('¿Borrar esta anotación? No se puede deshacer.', 'Borrar')) { g.diary = g.diary.filter(d => d.id !== t.dataset.d); save(); render(); }
+      break;
+    }
+    case 'instNew': instForm(''); break;
+    case 'instEdit': instForm(t.dataset.i); break;
+    case 'instSave': await instSave(t.dataset.i); break;
+    case 'instGo': state.ui.instId = t.dataset.i; state.ui.tab = 'registro'; save(); render(); break;
+    case 'instDup': {
+      const i = g.instruments.find(x => x.id === t.dataset.i);
+      const n = mkIns(i.name + ' (copia)', i.cat, '', [...i.ces], { period: i.period, counts: i.counts, sa: i.sa, nap: i.nap, rub: i.rub ? { rows: i.rub.rows.map(r => ({ id: uid(), name: r.name, ce: r.ce, d: Object.assign({}, r.d) })) } : null });
+      g.instruments.push(n); save(); instForm(n.id); render(); break;
+    }
+    case 'instDel': {
+      const i = g.instruments.find(x => x.id === t.dataset.i);
+      const filled = Object.values(i.levels).reduce((n, m) => n + Object.keys(m).length, 0);
+      if (await ask(`¿Borrar «${i.name}»${filled ? ` y sus ${filled} niveles registrados` : ''}? No se puede deshacer.`, 'Borrar')) { g.instruments = g.instruments.filter(x => x.id !== i.id); save(); render(); }
+      break;
+    }
+    case 'saNew': {
+      const name = await askText('Nombre de la situación de aprendizaje (por ejemplo «SA 3. Funciones»):'); if (!name || !name.trim()) break;
+      g.sas.push({ id: uid(), name: name.trim(), period: state.ui.period }); save(); render(); break;
+    }
+    case 'saDel': {
+      const s = g.sas.find(x => x.id === t.dataset.sa), n = g.instruments.filter(i => i.sa === s.id).length;
+      if (await ask(`¿Quitar «${s.name}»?${n ? ` Sus ${n} instrumento(s) se quedan sin SA (no se borran).` : ''}`, 'Quitar')) {
+        g.sas = g.sas.filter(x => x.id !== s.id); g.instruments.forEach(i => { if (i.sa === s.id) i.sa = ''; });
+        if (state.ui.saFilter === s.id) state.ui.saFilter = 'all'; save(); render();
+      }
+      break;
+    }
+    case 'critNew': {
+      const code = await askText('Código del nuevo criterio (por ejemplo 3.1):'); if (!code || !code.trim()) break;
+      if (g.criteria.some(c => c.code === code.trim())) { await tell('Ya existe un criterio con ese código.'); break; }
+      const desc = await askText('Descripción breve:') || '';
+      g.criteria.push({ code: code.trim(), desc }); save(); render(); break;
+    }
+    case 'critDel': {
+      const c = t.dataset.c, n = g.instruments.filter(i => i.ces.includes(c)).length;
+      if (await ask(`¿Quitar el criterio CE ${c}?${n ? ` Está en ${n} instrumento(s); se quitará también de ellos.` : ''}`, 'Quitar')) {
+        g.criteria = g.criteria.filter(x => x.code !== c); g.instruments.forEach(i => i.ces = i.ces.filter(x => x !== c)); save(); render();
+      }
+      break;
+    }
+    case 'critReset':
+      if (await ask('Se sustituirá la lista de criterios por la de Matemáticas A de 4.º ESO. Los niveles ya registrados se conservan, pero los criterios que no estén en esa lista dejarán de verse. ¿Continuar?')) { g.criteria = presetCriteria(); save(); render(); }
+      break;
+    case 'stAdd': {
+      const lines = $('pasteStudents').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (!lines.length) break;
+      lines.forEach(n => g.students.push({ id: uid(), name: n.replace(/\t+/g, ', '), team: '', div: '', dnote: '' })); save(); render(); break;
+    }
+    case 'stDel': {
+      const s = g.students.find(x => x.id === t.dataset.s);
+      if (await ask(`¿Quitar a ${s.name}? Se borrarán también todos sus niveles registrados.`, 'Quitar')) {
+        g.students = g.students.filter(x => x.id !== s.id);
+        g.instruments.forEach(i => { delete i.levels[s.id]; delete i.notes[s.id]; delete i.parts[s.id]; delete i.over[s.id]; delete i.rg[s.id]; }); g.diary = g.diary.filter(d => d.sid !== s.id); delete g.comments[s.id]; save(); render();
+      }
+      break;
+    }
+    case 'stSort': g.students.sort((a, b) => a.name.localeCompare(b.name, 'es')); save(); render(); break;
+    case 'grpNew': {
+      const name = await askText('Nombre del nuevo grupo (por ejemplo 4.º ESO C):'); if (!name || !name.trim()) break;
+      const subject = await askText('Materia:', 'Matemáticas A') || '';
+      const ng = { id: uid(), name: name.trim(), subject, proc: 'repetido', students: [], criteria: JSON.parse(JSON.stringify(g.criteria)), sas: [], comments: {}, instruments: [] };
+      state.groups.push(ng); state.ui.groupId = ng.id; state.ui.tab = 'alumnado'; save(); render(); break;
+    }
+    case 'grpRename': {
+      const name = await askText('Nuevo nombre del grupo:', g.name); if (!name || !name.trim()) break;
+      const subject = await askText('Materia:', g.subject || '');
+      g.name = name.trim(); if (subject != null) g.subject = subject; save(); render(); break;
+    }
+    case 'grpDel':
+      if (state.groups.length < 2) { await tell('Tiene que quedar al menos un grupo.'); break; }
+      if (await ask(`¿Eliminar el grupo «${g.name}» con todo su alumnado, instrumentos y niveles? No se puede deshacer.`, 'Eliminar')) {
+        state.groups = state.groups.filter(x => x.id !== g.id); state.ui.groupId = state.groups[0].id; save(); render();
+      }
+      break;
+    case 'wipe': {
+      const msg = DEMO ? 'Se sustituirán tus datos por los datos de ejemplo. ¿Continuar?' : 'Se borrarán TODOS los datos de este navegador. ¿Seguro?';
+      if (await ask(msg) && (DEMO || await ask('Última confirmación: no se puede deshacer salvo que tengas una copia de seguridad.', 'Borrar todo'))) {
+        Store.wipe(); state = seedState(); normalizeState(); save(); render();
+      }
+      break;
+    }
+  }
+});
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.id === 'groupSel') { state.ui.groupId = t.value; save(); render(); return; }
+  const k = t.dataset.chg; if (!k) return;
+  const g = G();
+  switch (k) {
+    case 'colorCustom': state.colors[t.dataset.l] = t.value; save(); render(); break;
+    case 'period': state.ui.period = Number(t.value); save(); render(); break;
+    case 'proc': g.proc = t.value; save(); render(); break;
+    case 'calProc': g.calProc = t.value === 'mediana' ? 'mediana' : 'repetido'; save(); render(); break;
+    case 'minOn': g.minOn = t.checked; save(); render(); break;
+    case 'minN': g.minN = +t.value || 2; save(); render(); break;
+    case 'cum': state.ui.cum = t.checked; save(); render(); break;
+    case 'showAll': state.ui.showAll = t.checked; save(); render(); break;
+    case 'rubIns': state.ui.rubIns = t.value; save(); render(); break;
+    case 'rubSid': state.ui.rubSid = t.value; save(); render(); break;
+    case 'rubNote': { const ins = g.instruments.find(i => i.id === state.ui.rubIns); if (t.value.trim()) ins.notes[t.dataset.s] = t.value; else delete ins.notes[t.dataset.s]; save(); break; }
+    case 'rrName': { const r = rubRows(g.instruments.find(i => i.id === state.ui.rubIns)).find(x => x.id === t.dataset.row); r.name = t.value; save(); break; }
+    case 'rrD': { const r = rubRows(g.instruments.find(i => i.id === state.ui.rubIns)).find(x => x.id === t.dataset.row); r.d = r.d || {}; r.d[t.dataset.l] = t.value; save(); break; }
+    case 'rrCe': {
+      const ins = g.instruments.find(i => i.id === state.ui.rubIns), r = ins.rub.rows.find(x => x.id === t.dataset.row), old = r.ce;
+      r.ce = t.value; if (r.ce && !ins.ces.includes(r.ce)) ins.ces.push(r.ce);
+      rubRecomputeAll(g, ins, [old, r.ce].filter(Boolean)); save(); render(); break;
+    }
+    case 'rubCopy': {
+      if (!t.value) break;
+      const src = g.instruments.find(i => i.id === t.value), ins = g.instruments.find(i => i.id === state.ui.rubIns);
+      if (ins.rub.rows.some(r => r.name || r.ce || Object.values(r.d || {}).some(Boolean)) && !await ask('Se sustituirá la rúbrica actual de este instrumento por la copia. ¿Continuar?')) { render(); break; }
+      const old = rubCes(ins);
+      ins.rub = { rows: src.rub.rows.map(r => ({ id: uid(), name: r.name, ce: r.ce, d: Object.assign({}, r.d) })) }; ins.rg = {};
+      ins.rub.rows.forEach(r => { if (r.ce && !ins.ces.includes(r.ce)) ins.ces.push(r.ce); });
+      rubRecomputeAll(g, ins, [...old, ...rubCes(ins)]); save(); render(); break;
+    }
+    case 'dyForm': { state.ui.diaryForm[t.dataset.f] = t.dataset.f === 'period' ? Number(t.value) : t.value; save(); break; }
+    case 'dyFilt': { state.ui.diaryFilter[t.dataset.f] = t.value; save(); render(); break; }
+    case 'dyEd': {
+      const d = g.diary.find(x => x.id === t.dataset.d); if (!d) break;
+      d[t.dataset.f] = t.value;
+      if (d.lv && !d.ce) { await tell('Un nivel necesita un criterio. Elige el criterio de esta anotación.'); }
+      save(); break;
+    }
+    case 'saFilter': state.ui.saFilter = t.value; save(); render(); break;
+    case 'saView': state.ui.saView = t.value; save(); render(); break;
+    case 'repSid': state.ui.repSid = t.value; save(); render(); break;
+    case 'repRub': state.ui.repRub = t.checked; save(); render(); break;
+    case 'chartSid': state.ui.chartSid = t.value; save(); render(); break;
+    case 'copyCrit': state.ui.copy.crit = t.checked; save(); copyOpen(); break;
+    case 'copyFmt': state.ui.copy.fmt = t.value; save(); copyOpen(); break;
+    case 'repComment': {
+      g.comments[t.dataset.s] = g.comments[t.dataset.s] || {};
+      if (t.value.trim()) g.comments[t.dataset.s][state.ui.period] = t.value; else delete g.comments[t.dataset.s][state.ui.period];
+      if (!Object.keys(g.comments[t.dataset.s]).length) delete g.comments[t.dataset.s]; save(); break;
+    }
+    case 'saName': { const s = g.sas.find(x => x.id === t.dataset.sa); if (t.value.trim()) s.name = t.value.trim(); save(); render(); break; }
+    case 'saPeriod': { const s = g.sas.find(x => x.id === t.dataset.sa); s.period = Number(t.value); save(); break; }
+    case 'inst': state.ui.instId = t.value; save(); render(); break;
+    case 'note': {
+      const ins = g.instruments.find(i => i.id === state.ui.instId);
+      if (t.value.trim()) ins.notes[t.dataset.s] = t.value; else delete ins.notes[t.dataset.s]; save(); break;
+    }
+    case 'entMiss': state.ui.entMiss = t.checked; save(); render(); break;
+    case 'bulk': {
+      const ins = g.instruments.find(i => i.id === state.ui.instId), ce = t.dataset.c, v = t.value; if (!v) break;
+      if (v === '__clear') { if (!await ask(`¿Vaciar la columna CE ${ce}?`, 'Vaciar')) { render(); break; } g.students.forEach(s => { if (ins.levels[s.id]) { delete ins.levels[s.id][ce]; if (!Object.keys(ins.levels[s.id]).length) delete ins.levels[s.id]; } }); }
+      else g.students.forEach(s => { if (!((ins.levels[s.id] || {})[ce])) { ins.levels[s.id] = ins.levels[s.id] || {}; ins.levels[s.id][ce] = v; } });
+      save(); render(); break;
+    }
+    case 'stName': { const s = g.students.find(x => x.id === t.dataset.s); if (t.value.trim()) s.name = t.value.trim(); save(); render(); break; }
+    case 'stTeam': { const s = g.students.find(x => x.id === t.dataset.s); s.team = t.value.trim(); save(); break; }
+    case 'stDiv': { const s = g.students.find(x => x.id === t.dataset.s); s.div = t.value; save(); break; }
+    case 'stNote': { const s = g.students.find(x => x.id === t.dataset.s); s.dnote = t.value; save(); break; }
+    case 'critDesc': { const c = g.criteria.find(x => x.code === t.dataset.o); c.desc = t.value; save(); break; }
+    case 'critCode': {
+      const o = t.dataset.o, nv = t.value.trim();
+      if (!nv || nv === o) { render(); break; }
+      if (g.criteria.some(c => c.code === nv)) { await tell('Ya existe un criterio con ese código.'); render(); break; }
+      g.criteria.find(c => c.code === o).code = nv;
+      g.instruments.forEach(i => {
+        i.ces = i.ces.map(x => x === o ? nv : x);
+        [i.levels, i.parts, i.over].forEach(obj => Object.values(obj).forEach(m => { if (o in m) { m[nv] = m[o]; delete m[o]; } }));
+      });
+      save(); render(); break;
+    }
+    case 'import': {
+      const f = t.files[0]; if (!f) break;
+      const rd = new FileReader();
+      rd.onload = async () => {
+        try {
+          const s = JSON.parse(rd.result);
+          if (!s || !Array.isArray(s.groups) || !s.groups.length) throw new Error('formato');
+          if (!await ask('Se sustituirán TODOS los datos actuales por los de la copia. ¿Continuar?')) return;
+          state = s; normalizeState(); save(); render();
+        } catch (err) { await tell('Ese archivo no parece una copia de seguridad válida de este programa.'); }
+      };
+      rd.readAsText(f); break;
+    }
+  }
+});
+/* teclado en la cuadrícula de registro */
+document.addEventListener('keydown', e => {
+  if (dlgRes) return;
+  const b = e.target.closest && e.target.closest('button.lv'); if (!b) return;
+  const g = G(), ins = g.instruments.find(i => i.id === state.ui.instId);
+  const sid = b.dataset.s, ce = b.dataset.c, isPart = b.dataset.p !== undefined;
+  const put = lv => isPart ? setPart(ins.id, sid, ce, Number(b.dataset.p), lv, b) : setLevel(ins.id, sid, ce, lv, b, true);
+  if (/^[1-5]$/.test(e.key)) { e.preventDefault(); put(LV[Number(e.key) - 1]); return; }
+  if (e.key === '6' || e.key === 'n' || e.key === 'N') { e.preventDefault(); put('NP'); return; }
+  if (e.key === '0' || e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); put(''); return; }
+  const mv = { ArrowUp: [-1,0], ArrowDown: [1,0], ArrowLeft: [0,-1], ArrowRight: [0,1] }[e.key];
+  if (mv) {
+    e.preventDefault();
+    const r = Number(b.dataset.r) + mv[0], k = Number(b.dataset.k) + mv[1];
+    const n = document.querySelector(`button.lv[data-r="${r}"][data-k="${k}"]`); if (n) n.focus();
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !dlgRes && !menuBtn) modalClose(); });
+
+async function loadAll(){
+  $('view').innerHTML = '<div class="empty">Cargando…</div>';
+  const s = await Store.load();
+  state = s || seedState();
+  if (Store.isBlocked()) state.groups[0].name += ' (sin datos cargados)';
+  normalizeState();
+  histInit();
+  render();
+  if (PLATFORM === 'online' && Store.cloud() && (Store.status() === 'new' || (state.demo && !state.savedOnce))) { state.savedOnce = true; save(); }   // solo se guarda el registro inicial cuando de verdad no existía ninguno
+}
+document.addEventListener('keydown', e => {
+  if (dlgRes || !(e.ctrlKey || e.metaKey)) return;
+  const tg = e.target, tag = tg && tg.tagName; if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  const k = e.key.toLowerCase();
+  if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
+  else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); redo(); }
+});
+loadAll();
+
+</script>
+</body>
+</html>
