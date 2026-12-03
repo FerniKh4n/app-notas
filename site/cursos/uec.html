@@ -103,12 +103,13 @@ tr.rubhl td,tr.rubhl th{background:#FFF3C4!important;color:#1B2433!important}
 section.rep{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin-bottom:14px}
 section.rep textarea{min-height:48px}
 svg{font-family:Arial,Helvetica,sans-serif;font-size:12px}
-.tie{display:block;margin:4px auto 0;width:max-content;max-width:100%;font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;line-height:1.4;white-space:normal}
+.tie{display:inline-block;margin:0;font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;line-height:1.4;white-space:normal}
 .tie.pend{background:#FFE9C7;color:#8A5300;box-shadow:inset 0 0 0 1px #E08A00}
 .tie.ok{background:#E3F4E3;color:#1E6B2E;box-shadow:inset 0 0 0 1px #8CC68C}
-select.tiesel{display:block;margin:4px auto 0;font-size:12px;padding:2px 4px;max-width:190px;font-weight:400}
+select.tiesel{display:inline-block;margin:0 0 0 6px;font-size:12px;padding:1px 4px;max-width:190px;font-weight:400;vertical-align:middle}
+td.tiecell{white-space:nowrap;text-align:left;padding:3px 6px}
 .printonly{display:none}
-@media print{.printonly{display:inline}}
+@media print{.printonly{display:inline}td.tiecell{white-space:normal}}
 @media print{
   section.rep{border:0;padding:0;margin:0;page-break-after:always}
   section.rep textarea{border:0;resize:none;overflow:visible;padding:0}
@@ -561,7 +562,7 @@ function evalBar(extra){
 function viewResumen(g){
   const u = state.ui, filt = curFilt();
   const rows = summary(g, u.period, u.cum, g.proc, filt);
-  const used = usedCriteria(g, u.period, u.cum, filt);
+  const used = usedCriteria(g, u.period, u.cum, filt), anyTie = rows.some(r => r.tie);
   const crits = g.criteria.filter(c => u.showAll || used.has(c.code)).sort((a,b) => critNum(a.code) - critNum(b.code));
   const saName = filt ? (g.sas.find(s => s.id === u.saFilter) || {}).name : '';
   let h = `<div class="printhead"><h2>${esc(g.name)} · ${esc(g.subject||'')} · ${perName(u.period)} evaluación${saName ? ' · ' + esc(saName) : ''}</h2><div class="muted">Procedimiento por criterio: ${PROCS[g.proc]}. Calificación de la evaluación: ${evalText(g)}.</div></div>`;
@@ -581,11 +582,11 @@ function viewResumen(g){
   </div></div></div>`;
   if (!g.students.length) return h + `<div class="card empty">Este grupo no tiene alumnado. Añádelo en la pestaña Alumnado.</div>`;
   if (!crits.length) return h + `<div class="card empty">Aún no hay niveles registrados en esta evaluación. Ve a la pestaña Registro para empezar.</div>`;
-  h += `<div class="scroll"><table><thead><tr><th class="l stick">Alumno/a</th>${crits.map(c => `<th title="${esc(c.desc)}">CE ${esc(c.code)}</th>`).join('')}<th>${g.minEv ? 'Criterios que cuentan' : 'Criterios con nivel'}</th>${LV.map(l => `<th>${l}</th>`).join('')}<th>Calificación</th></tr></thead><tbody>`;
+  h += `<div class="scroll"><table><thead><tr><th class="l stick">Alumno/a</th>${crits.map(c => `<th title="${esc(c.desc)}">CE ${esc(c.code)}</th>`).join('')}<th>${g.minEv ? 'Criterios que cuentan' : 'Criterios con nivel'}</th>${LV.map(l => `<th>${l}</th>`).join('')}<th>Calificación</th>${anyTie ? '<th>Desempate</th>' : ''}</tr></thead><tbody>`;
   rows.forEach(r => {
     h += `<tr><td class="l stick"><a href="#" data-act="detS" data-s="${r.st.id}" style="color:inherit;text-decoration:none;font-weight:700">${esc(r.st.name)}</a></td>`;
     crits.forEach(c => { const pc = r.per[c.code], l = pc.level; const nc = l && !pc.counted; h += `<td class="lvcell ${l?'lv-'+l:''}${nc?' nocount':''}" ${nc?`title="Solo ${pc.evs.length} evidencia: no cuenta para la nota (hacen falta ${g.minEv})" `:pc.np?'title="No presentado: cuenta como IN" ':''}${l?`data-act="det" data-s="${r.st.id}" data-c="${esc(c.code)}"`:''}>${l}${pc.np?'<sup style="font-size:9px;font-weight:600"> NP</sup>':''}${nc?'<sup style="font-size:9px;font-weight:600"> ×</sup>':''}</td>`; });
-    h += `<td>${r.n}</td>${LV.map(l => `<td>${r.counts[l] || ''}</td>`).join('')}<td class="lvcell ${r.final?'lv-'+r.final:''}" style="min-width:120px">${r.final ? LVNAME[r.final] : '—'}${tieBox(r)}</td></tr>`;
+    h += `<td>${r.n}</td>${LV.map(l => `<td>${r.counts[l] || ''}</td>`).join('')}<td class="lvcell ${r.final?'lv-'+r.final:''}" style="min-width:120px">${r.final ? LVNAME[r.final] : '—'}</td>${anyTie ? `<td class="tiecell">${tieBox(r)}</td>` : ''}</tr>`;
   });
   return h + `</tbody></table></div>`;
 }
