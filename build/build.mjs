@@ -37,6 +37,12 @@ const ct = Buffer.concat([cipher.update('ok', 'utf8'), cipher.final(), cipher.ge
 
 rmSync(DIST, { recursive: true, force: true });
 cpSync(SITE, DIST, { recursive: true });
+// Versión de esta publicación: los cursos y el shim se piden con ?v=… para que el navegador no use una copia vieja.
+const BUILD = ((process.env.GITHUB_SHA || '').slice(0, 10) || Date.now().toString(36)).replace(/[^\w]/g, '');
+for (const f of ['index.html', 'cursos/mci.html', 'cursos/mma.html', 'cursos/uec.html']) {
+  const p = join(DIST, f);
+  if (existsSync(p)) writeFileSync(p, readFileSync(p, 'utf8').replaceAll('__BUILD__', BUILD));
+}
 writeFileSync(join(DIST, 'auth.json'), JSON.stringify({ v: 1, iter: ITER, salt: salt.toString('base64'), iv: iv.toString('base64'), ct: ct.toString('base64') }));
 writeFileSync(join(DIST, 'firebase-config.json'), JSON.stringify(fb));
 writeFileSync(join(DIST, '.nojekyll'), '');

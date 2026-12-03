@@ -236,7 +236,7 @@ function abrir(id) {
   const c = CURSOS.find(x => x.id === id) || CURSOS[0];
   if (location.hash.slice(1) !== c.id) history.replaceState(null, '', '#' + c.id);
   $('curso').value = c.id; document.title = 'APP Notas · ' + c.name;
-  const src = 'cursos/' + c.id + '.html';
+  const src = 'cursos/' + c.id + '.html?v=__BUILD__';   // __BUILD__ lo cambia build.mjs en cada publicación: así el navegador no usa una versión vieja
   if ($('frame').getAttribute('src') !== src) $('frame').setAttribute('src', src);
 }
 $('curso').innerHTML = CURSOS.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
