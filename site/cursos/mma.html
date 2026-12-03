@@ -108,6 +108,12 @@ svg{font-family:Arial,Helvetica,sans-serif;font-size:12px}
 .ent-ok{background:#DDF2DD;color:#1E6B2E}.ent-np{background:#DDE1E8;color:#3B4556;box-shadow:inset 0 0 0 1px #9AA3B2}.ent-falta{background:#FDE2E2;color:#9B1C1C}.ent-curso{background:#FFF3C4;color:#7A5B00}.ent-off{background:#F3F5F9;color:#9AA3B2}td.ent{font-weight:700;font-size:12px;min-width:70px}
 .hbtn{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:6px;padding:3px 11px;font-size:17px;line-height:1.2;cursor:pointer}.hbtn:hover:not(:disabled){background:rgba(255,255,255,.32)}.hbtn:disabled{opacity:.35;cursor:default}
 .ind{font-size:13px;opacity:.95}.ind.err{background:#B3261E;padding:2px 9px;border-radius:10px;font-weight:700}
+.tie{display:block;margin:4px auto 0;width:max-content;max-width:100%;font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;line-height:1.4;white-space:normal}
+.tie.pend{background:#FFE9C7;color:#8A5300;box-shadow:inset 0 0 0 1px #E08A00}
+.tie.ok{background:#E3F4E3;color:#1E6B2E;box-shadow:inset 0 0 0 1px #8CC68C}
+select.tiesel{display:block;margin:4px auto 0;font-size:12px;padding:2px 4px;max-width:190px;font-weight:400}
+.printonly{display:none}
+@media print{.printonly{display:inline}}
 .lvcell.lowev{opacity:.45}.lvcell .evn{display:block;font-size:10px;font-weight:400;line-height:1}
 .rcard.sel{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy) inset}
 .rhead{font-size:13px;margin-bottom:5px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -156,7 +162,7 @@ const eff = l => l === 'NP' ? 'IN' : l;           // NP computa como IN en todos
 const CATS = ['Pruebas escritas','Actividades en clase','Cuaderno del profesor','Cuaderno del estudiante','Trabajos de investigación','Classroom'];
 const KEY = 'registroEvaluacionLOMLOE.v2';
 const KEY_OLD = 'registroEvaluacionLOMLOE.v1';
-const CALPROCS = {repetido:'Más repetido entre los criterios (empate: el mayor)', mediana:'Mediana de los criterios (empate entre los dos centrales: el mayor)'};
+const CALPROCS = {repetido:'Más repetido entre los criterios (empate: lo decides tú)', mediana:'Mediana de los criterios (empate entre los dos centrales: el mayor)'};
 const PROCS = {repetido:'Más repetido (empate: el mayor)', mediana:'Mediana (empate entre los dos centrales: el mayor)', ultimo:'Último alcanzado', mayor:'Mayor nivel'};
 const DIVS = ['NEAE','NEE','DEA','TDAH','ACI','ACIS','Altas capacidades','Incorporación tardía','Otra'];
 const RUBI = {IN:0, SU:1, BI:1, NT:2, SB:3};
@@ -381,8 +387,30 @@ function summary(g, period, cum, proc, filt){
       if (l) { nAll++; if (ok) lvls.push(l); }
     });
     const counts = {}; LV.forEach(l => counts[l] = lvls.filter(x => x === l).length);
-    return { st, per, n: lvls.length, nAll, counts, final: g.calProc === 'mediana' ? levelByProc(lvls.map(l => ({ lv: l })), 'mediana') : moda(lvls), insuf: !lvls.length && nAll > 0 };
+    const res = { st, per, n: lvls.length, nAll, counts, final: g.calProc === 'mediana' ? levelByProc(lvls.map(l => ({ lv: l })), 'mediana') : moda(lvls), insuf: !lvls.length && nAll > 0 };
+    return g.calProc === 'mediana' || filt ? res : applyTie(g, period, res);
   });
+}
+/* Desempate manual de la calificación (nivel más repetido): si hay empate lo decide el docente.
+   Mientras no decide, cuenta provisionalmente el mayor. Se guarda en g.tieBreak[alumno][evaluación]. */
+function applyTie(g, period, res){
+  const mx = Math.max(...LV.map(l => res.counts[l]));
+  const tl = mx ? LV.filter(l => res.counts[l] === mx) : [];
+  if (tl.length < 2) return res;
+  const ch = ((g.tieBreak || {})[res.st.id] || {})[period];
+  res.tie = tl; res.tieSel = LV.includes(ch) ? ch : '';   // se puede elegir cualquier nivel, no solo los empatados
+  if (res.tieSel) res.final = res.tieSel;
+  return res;
+}
+function tieBox(r){
+  if (!r.tie) return '';
+  const lst = r.tie.join('/'), top = r.tie[r.tie.length - 1];
+  return `<span class="tie ${r.tieSel ? 'ok' : 'pend'}" title="${r.tieSel ? `Empate entre ${lst}: nivel elegido por el docente` : `Empate entre ${lst}: mientras no elijas, cuenta provisionalmente el mayor (${top})`}">${r.tieSel ? `✓ Empate resuelto<span class="printonly"> por el docente (${lst})</span>` : `⚠ Empate (${lst})<span class="printonly">: provisional el mayor, pendiente de decisión del docente</span>`}</span>`
+    + `<select class="tiesel noprint" data-chg="tieBreak" data-s="${r.st.id}" title="Elige el nivel que mejor refleja su desempeño"><option value="">${r.tieSel ? 'Quitar mi decisión' : `Elegir nivel… (ahora ${top})`}</option>${LV.map(l => `<option value="${l}" ${l === r.tieSel ? 'selected' : ''}>${l} · ${LVNAME[l]}${r.tie.includes(l) ? ' (empatado)' : ''}</option>`).join('')}</select>`;
+}
+function tieTag(r){
+  if (!r.tie) return '';
+  return r.tieSel ? ` <span class="tag">Empate (${r.tie.join('/')}) resuelto por ti</span>` : ` <span class="tag warn">⚠ Empate (${r.tie.join('/')}): elige el nivel en el Resumen</span>`;
 }
 function usedCriteria(g, period, cum, filt){
   const set = new Set();
@@ -562,7 +590,7 @@ function G(){
 }
 function normalizeState(){
   state.groups.forEach(g => {
-    g.proc = g.proc || 'repetido'; if (!state.migRep) g.proc = 'repetido'; g.calProc = g.calProc === 'mediana' ? 'mediana' : 'repetido'; g.minOn = !!g.minOn; g.minN = (+g.minN >= 1 && +g.minN <= 9) ? +g.minN : 2; g.sas = g.sas || []; g.comments = g.comments || {}; g.diary = g.diary || [];
+    g.proc = g.proc || 'repetido'; if (!state.migRep) g.proc = 'repetido'; g.calProc = g.calProc === 'mediana' ? 'mediana' : 'repetido'; g.minOn = !!g.minOn; g.minN = (+g.minN >= 1 && +g.minN <= 9) ? +g.minN : 2; g.sas = g.sas || []; g.comments = g.comments || {}; g.diary = g.diary || []; if (!g.tieBreak || typeof g.tieBreak !== 'object') g.tieBreak = {};
     g.students.forEach(s => { if (s.team == null) s.team = ''; if (s.div == null) s.div = ''; if (s.dnote == null) s.dnote = ''; });
     g.instruments.forEach(i => { i.levels = i.levels || {}; i.notes = i.notes || {}; i.period = i.period || 1; i.ces = i.ces || []; i.parts = i.parts || {}; i.over = i.over || {}; i.nap = i.nap || 0; i.sa = i.sa || ''; i.rg = i.rg || {}; i.rub = i.rub && Array.isArray(i.rub.rows) ? i.rub : null; });
   });
@@ -649,7 +677,7 @@ function viewResumen(g){
   const used = usedCriteria(g, u.period, u.cum, filt);
   const crits = g.criteria.filter(c => u.showAll || used.has(c.code)).sort((a,b) => critNum(a.code) - critNum(b.code));
   const saName = filt ? (g.sas.find(s => s.id === u.saFilter) || {}).name : '';
-  let h = `<div class="printhead"><h2>${esc(g.name)} · ${esc(g.subject||'')} · ${perName(u.period)} evaluación${saName ? ' · ' + esc(saName) : ''}</h2><div class="muted">Procedimiento por criterio: ${PROCS[g.proc]}. Calificación de la evaluación: ${g.calProc === 'mediana' ? 'mediana de los niveles de los criterios (empate entre los dos centrales: el mayor)' : 'nivel que más se repite entre los criterios (empate: el mayor)'}.${g.minOn ? ` Solo cuentan los criterios con al menos ${g.minN} evidencias.` : ''}</div></div>`;
+  let h = `<div class="printhead"><h2>${esc(g.name)} · ${esc(g.subject||'')} · ${perName(u.period)} evaluación${saName ? ' · ' + esc(saName) : ''}</h2><div class="muted">Procedimiento por criterio: ${PROCS[g.proc]}. Calificación de la evaluación: ${g.calProc === 'mediana' ? 'mediana de los niveles de los criterios (empate entre los dos centrales: el mayor)' : 'nivel que más se repite entre los criterios; en caso de empate, el desempate lo decide el docente (mientras no lo decide, se toma provisionalmente el mayor)'}.${g.minOn ? ` Solo cuentan los criterios con al menos ${g.minN} evidencias.` : ''}</div></div>`;
   h += `<div class="noprint"><h2>Resumen de la evaluación</h2><p class="hint">Se calcula solo a partir de los niveles que registras en cada instrumento. Pulsa un nivel para ver sus evidencias, o un nombre para ver todo el alumno/a.</p>
   <div class="card"><div class="row">
    <label class="f">Evaluación<select data-chg="period">${[1,2,3].map(p => `<option value="${p}" ${p===u.period?'selected':''}>${p}.ª evaluación</option>`).join('')}</select></label>
@@ -669,7 +697,7 @@ function viewResumen(g){
   rows.forEach(r => {
     h += `<tr><td class="l stick"><a href="#" data-act="detS" data-s="${r.st.id}" style="color:inherit;text-decoration:none;font-weight:700">${esc(r.st.name)}</a></td>`;
     crits.forEach(c => { const pc = r.per[c.code], l = pc.level, low = l && !pc.ok; h += `<td class="lvcell ${l?'lv-'+l:''} ${low?'lowev':''}" ${l?`data-act="det" data-s="${r.st.id}" data-c="${esc(c.code)}"`:''} ${low?`title="${pc.evs.length}/${g.minN} evidencias: todavía no cuenta para la calificación"`:(pc.np?'title="No presentado: cuenta como IN"':'')}>${l}${pc.np?'<sup style="font-size:9px;font-weight:600"> NP</sup>':''}${low?`<span class="evn">${pc.evs.length}/${g.minN}</span>`:''}</td>`; });
-    h += `<td>${r.n}${g.minOn && r.nAll !== r.n ? `<span class="muted" style="font-size:11px"> de ${r.nAll}</span>` : ''}</td>${LV.map(l => `<td>${r.counts[l] || ''}</td>`).join('')}<td class="lvcell ${r.final?'lv-'+r.final:''}" style="min-width:120px">${r.final ? LVNAME[r.final] : (r.insuf ? '<span class="muted" style="font-size:12px">Sin evidencias suficientes</span>' : '—')}</td></tr>`;
+    h += `<td>${r.n}${g.minOn && r.nAll !== r.n ? `<span class="muted" style="font-size:11px"> de ${r.nAll}</span>` : ''}</td>${LV.map(l => `<td>${r.counts[l] || ''}</td>`).join('')}<td class="lvcell ${r.final?'lv-'+r.final:''}" style="min-width:120px">${r.final ? LVNAME[r.final] : (r.insuf ? '<span class="muted" style="font-size:12px">Sin evidencias suficientes</span>' : '—')}${tieBox(r)}</td></tr>`;
   });
   return h + `</tbody></table></div>`;
 }
@@ -691,7 +719,7 @@ function detailStudent(sid){
   const g = G(), u = state.ui, st = g.students.find(s => s.id === sid);
   const rows = summary(g, u.period, u.cum, g.proc, curFilt()).find(r => r.st.id === sid);
   const crits = [...g.criteria].sort((a,b) => critNum(a.code) - critNum(b.code)).filter(c => rows.per[c.code].evs.length);
-  let h = `<h2>${esc(st.name)}</h2><p><b>Calificación de la evaluación:</b> ${rows.final ? `${chip(rows.final)} ${LVNAME[rows.final]}` : (rows.insuf ? 'Sin evidencias suficientes' : '—')} <span class="muted">· ${rows.n} criterios ${g.minOn ? 'que cuentan' : 'con nivel'}${g.minOn && rows.nAll !== rows.n ? ` (de ${rows.nAll} con nivel)` : ''}</span></p>`;
+  let h = `<h2>${esc(st.name)}</h2><p><b>Calificación de la evaluación:</b> ${rows.final ? `${chip(rows.final)} ${LVNAME[rows.final]}` : (rows.insuf ? 'Sin evidencias suficientes' : '—')}${tieTag(rows)} <span class="muted">· ${rows.n} criterios ${g.minOn ? 'que cuentan' : 'con nivel'}${g.minOn && rows.nAll !== rows.n ? ` (de ${rows.nAll} con nivel)` : ''}</span></p>`;
   if (!crits.length) h += '<p class="muted">Sin evidencias en esta evaluación.</p>';
   else h += `<table style="width:100%"><thead><tr><th>CE</th><th class="l">Evidencias (por fecha)</th><th>Nivel</th></tr></thead><tbody>${crits.map(c => {
     const per = rows.per[c.code], s = sortEv(per.evs);
@@ -1130,7 +1158,7 @@ function viewDatos(g){
   <div class="card"><h3 style="margin-top:0">Cómo calcula este programa</h3>
   <ul><li><b>Nivel de cada criterio:</b> se obtiene con el procedimiento que elijas en el Resumen (mediana, más repetido, último alcanzado o mayor nivel), a partir de todas las evidencias de ese criterio. Debe coincidir con tu programación didáctica.</li>
   <li><b>Apartados:</b> si un instrumento usa 3 ó 5 apartados por criterio, el nivel del criterio en ese instrumento es el más repetido entre los apartados (empate: el mayor). Si hay tres o más niveles distintos y ninguno se repite, lo decides tú con la rúbrica.</li>
-  <li><b>Calificación de la evaluación:</b> ${g.calProc === 'mediana' ? 'la mediana de los niveles de los criterios con nivel; si hay dos centrales distintos, el mayor' : 'el nivel que más se repite entre los criterios con nivel; si hay empate, el mayor'}. Todos los criterios pesan igual.</li>
+  <li><b>Calificación de la evaluación:</b> ${g.calProc === 'mediana' ? 'la mediana de los niveles de los criterios con nivel; si hay dos centrales distintos, el mayor' : 'el nivel que más se repite entre los criterios con nivel; si hay empate, lo decides tú en el Resumen con el desplegable de la columna Calificación (mientras no elijas, cuenta provisionalmente el mayor)'}. Todos los criterios pesan igual.</li>
   <li><b>Acumulativa:</b> la 2.ª evaluación incluye las evidencias de la 1.ª, porque refleja el nivel de logro hasta ese momento. Puedes desactivarlo.</li>
   <li><b>Último alcanzado:</b> cuenta la evidencia de fecha más reciente. Las evidencias sin fecha se consideran las más antiguas.</li>
   <li>No se calcula ninguna media ni se ponderan instrumentos.</li></ul></div>`;
@@ -1425,6 +1453,12 @@ document.addEventListener('change', async e => {
     case 'period': state.ui.period = Number(t.value); save(); render(); break;
     case 'proc': g.proc = t.value; save(); render(); break;
     case 'calProc': g.calProc = t.value === 'mediana' ? 'mediana' : 'repetido'; save(); render(); break;
+    case 'tieBreak': {
+      const sid = t.dataset.s, p = String(state.ui.period), tb = g.tieBreak = g.tieBreak || {};
+      if (LV.includes(t.value)) (tb[sid] = tb[sid] || {})[p] = t.value;
+      else if (tb[sid]) { delete tb[sid][p]; if (!Object.keys(tb[sid]).length) delete tb[sid]; }
+      save(); render(); break;
+    }
     case 'minOn': g.minOn = t.checked; save(); render(); break;
     case 'minN': g.minN = +t.value || 2; save(); render(); break;
     case 'cum': state.ui.cum = t.checked; save(); render(); break;
