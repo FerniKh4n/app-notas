@@ -99,6 +99,7 @@ section.rep textarea{min-height:48px}
 }
 </style>
 <script src="../claude-shim.js?v=__BUILD__"></script>
+<script src="../curriculos.js?v=__BUILD__"></script>
 </head>
 <body>
 <header class="top noprint">
@@ -185,7 +186,15 @@ function applyColors(){
 function uid(){ return Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-3); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function critNum(code){ const p = String(code).split('.').map(Number); return (p[0]||0)*1000 + (p[1]||0); }
-function presetCriteria(){ return CRIT_PRESET.map(([code,desc,full]) => ({code,desc,full})); }
+/* Curso creado desde el selector de cursos: su materia y sus criterios salen de curriculos.js.
+   El currículo se recuerda en state.curId (también viaja en las copias .json). */
+function curDef(){
+  let id = ''; try { id = (state && state.curId) || ''; } catch (e) {}   // state aún no existe al cargar el script
+  id = id || (window.CURSO_INFO && window.CURSO_INFO.cur) || '';
+  return id && window.CURRICULOS ? (window.CURRICULOS.find(x => x.id === id) || null) : null;
+}
+function curLabel(){ const C = curDef(); return C ? C.materia + ' de ' + C.nivel : 'Matemáticas Aplicadas a las Ciencias Sociales I de 1.º Bachillerato'; }
+function presetCriteria(){ const C = curDef(); return C ? C.criterios.map(c => ({ code: c.code, desc: c.desc, full: c.full })) : CRIT_PRESET.map(([code,desc,full]) => ({code,desc,full})); }
 function rubFor(c){ return c && c.rub && c.rub.some(Boolean) ? c.rub : null; }
 function rubText(c, v){ const R = rubFor(c); return R && has(v) && v !== 'NP' ? (R[RUBI(Number(v))] || '') : ''; }
 
@@ -284,10 +293,11 @@ function parseNota(s, dec){
 /* ------------------------ datos iniciales ------------------------ */
 function mkIns(name, cat, date, ces, o){ return Object.assign({ id: uid(), name, cat, date, period: 1, ces, counts: true, nap: 0, levels: {}, notes: {}, parts: {}, over: {} }, o || {}); }
 function baseGroup(){
-  return { id: uid(), name: '1.º Bachillerato ___', subject: 'Matemáticas Aplicadas a las Ciencias Sociales I', proc: 'media', evalProc: 'media', round: 'near', minEv: 0,
+  const C = curDef(), info = window.CURSO_INFO || {};
+  return { id: uid(), name: C ? (info.grupo || C.nivel) : '1.º Bachillerato ___', subject: C ? C.materia : 'Matemáticas Aplicadas a las Ciencias Sociales I', proc: 'media', evalProc: 'media', round: 'near', minEv: 0,
     students: [], criteria: presetCriteria(), comments: {}, notes: [], instruments: [] };
 }
-function seedState(){ const g = baseGroup(); return { version: 2, groups: [g], lastBackup: null, ui: { groupId: g.id, tab: 'alumnado', period: 1, cum: true, showAll: false } }; }
+function seedState(){ const C = curDef(), g = baseGroup(); return Object.assign({ version: 2, groups: [g], lastBackup: null, ui: { groupId: g.id, tab: 'alumnado', period: 1, cum: true, showAll: false } }, C ? { curId: C.id } : {}); }
 
 /* ------------------------ estado y guardado ------------------------ */
 let state, storageOK = true, noDb = false, loadFail = false, blocked = false, allowEmpty = false, hadData = false, dbRef = null, dbBak = null, saveTimer = null, chain = Promise.resolve();
@@ -415,6 +425,7 @@ function modalClose(){ $('modal').innerHTML = ''; }
 
 /* ---------- cabecera y avisos ---------- */
 function renderHeader(){
+  { const C = curDef(), h1 = document.querySelector('h1'); if (C && h1) h1.textContent = 'Registro de evaluación · LOMLOE Canarias · ' + C.materia + ' · ' + C.nivel; }
   $('groupSel').innerHTML = state.groups.map(g => `<option value="${g.id}" ${g.id===state.ui.groupId?'selected':''}>${esc(g.name)}${g.subject?' · '+esc(g.subject):''}</option>`).join('');
   $('tabs').innerHTML = TABS.map(([k,t]) => `<button class="${state.ui.tab===k?'on':''}" data-act="tab" data-v="${k}">${t}</button>`).join('');
 }
@@ -784,7 +795,7 @@ async function instSave(id){
 /* ------------------------ CRITERIOS ------------------------ */
 function viewCriterios(g){
   const crits = [...g.criteria].sort((a,b) => critNum(a.code) - critNum(b.code));
-  let h = `<div class="row"><div><h2>Criterios de evaluación</h2><p class="hint">Vienen cargados los 17 criterios de Matemáticas Aplicadas a las Ciencias Sociales I de 1.º de Bachillerato (Canarias, resumen propio; el texto oficial se ve en «Rúbrica»). En Bachillerato no hay rúbricas oficiales de la Consejería: puedes escribir tus descriptores para cada tramo de nota. Puedes editar los textos, añadir otros criterios o quitar los que no uses.</p></div><div style="flex:1"></div><button class="b" data-act="critNew">+ Añadir criterio</button> <button class="b sec" data-act="critReset">Restaurar los de 1.º Bachillerato</button></div>
+  let h = `<div class="row"><div><h2>Criterios de evaluación</h2><p class="hint">Vienen cargados los criterios de ${esc(curLabel())} (Canarias, resumen propio; el texto oficial se ve en «Rúbrica»). En Bachillerato no hay rúbricas oficiales de la Consejería: puedes escribir tus descriptores para cada tramo de nota. Puedes editar los textos, añadir otros criterios o quitar los que no uses.</p></div><div style="flex:1"></div><button class="b" data-act="critNew">+ Añadir criterio</button> <button class="b sec" data-act="critReset">Restaurar los de ${esc(curDef() ? curDef().materia : '1.º Bachillerato')}</button></div>
   <div class="scroll" style="max-height:none"><table style="width:100%"><thead><tr><th>Código</th><th class="l">Descripción</th><th>Usado en</th><th>Rúbrica</th><th></th></tr></thead><tbody>`;
   crits.forEach(c => {
     const n = g.instruments.filter(i => i.ces.includes(c.code)).length;
@@ -956,7 +967,7 @@ document.addEventListener('click', async e => {
       break;
     }
     case 'critReset':
-      if (await ask('Se sustituirá la lista de criterios por la de Matemáticas Aplicadas a las Ciencias Sociales I de 1.º Bachillerato. Las notas ya registradas se conservan, pero los criterios que no estén en esa lista dejarán de verse. ¿Continuar?')) { g.criteria = presetCriteria(); save(); render(); }
+      if (await ask('Se sustituirá la lista de criterios por la de ' + curLabel() + '. Las notas ya registradas se conservan, pero los criterios que no estén en esa lista dejarán de verse. ¿Continuar?')) { g.criteria = presetCriteria(); save(); render(); }
       break;
     case 'stAdd': {
       const lines = $('pasteStudents').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
@@ -974,7 +985,7 @@ document.addEventListener('click', async e => {
     case 'stSort': g.students.sort((a, b) => a.name.localeCompare(b.name, 'es')); save(); render(); break;
     case 'grpNew': {
       const name = await askText('Nombre del nuevo grupo (por ejemplo 1.º Bachillerato B):'); if (!name || !name.trim()) break;
-      const subject = await askText('Materia:', 'Matemáticas Aplicadas a las Ciencias Sociales I') || '';
+      const subject = await askText('Materia:', curDef() ? curDef().materia : 'Matemáticas Aplicadas a las Ciencias Sociales I') || '';
       const ng = { id: uid(), name: name.trim(), subject, proc: 'media', evalProc: 'media', round: 'near', minEv: 0, students: [], criteria: JSON.parse(JSON.stringify(g.criteria)), comments: {}, notes: [], instruments: [] };
       state.groups.push(ng); state.ui.groupId = ng.id; state.ui.tab = 'alumnado'; save(); render(); break;
     }

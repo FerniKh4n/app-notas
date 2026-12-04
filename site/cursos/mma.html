@@ -24,6 +24,7 @@ main#view{padding:16px 18px 40px;max-width:1500px;margin:0 auto}
 h2{font-size:18px;margin:6px 0 4px;color:var(--navy)}
 h3{font-size:15px;margin:18px 0 6px;color:var(--navy)}
 p.hint{color:var(--mut);margin:2px 0 12px;font-size:13px}
+.offbox{background:#F3F5F9;border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:8px 0;font-size:13px}
 .card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut);font-weight:700}
@@ -129,6 +130,7 @@ button.lv.rsel{outline:3px solid var(--navy);outline-offset:1px}
 }
 </style>
 <script src="../claude-shim.js?v=__BUILD__"></script>
+<script src="../curriculos.js?v=__BUILD__"></script>
 </head>
 <body>
 <header class="top noprint">
@@ -326,8 +328,16 @@ function applyColors(){
 function uid(){ return Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-3); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function critNum(code){ const p = String(code).split('.').map(Number); return (p[0]||0)*1000 + (p[1]||0); }
-function presetCriteria(){ return CRIT_PRESET.map(([code,desc]) => ({code,desc})); }
-function rubFor(c){ if (!c) return null; if (c.rub && c.rub.some(Boolean)) return c.rub; return RUBRICS[c.code] || null; }
+/* Curso creado desde el selector de cursos: su materia y sus criterios salen de curriculos.js.
+   El currículo se recuerda en state.curId (también viaja en las copias .json). */
+function curDef(){
+  let id = ''; try { id = (state && state.curId) || ''; } catch (e) {}   // state aún no existe al cargar el script
+  id = id || (window.CURSO_INFO && window.CURSO_INFO.cur) || '';
+  return id && window.CURRICULOS ? (window.CURRICULOS.find(x => x.id === id) || null) : null;
+}
+function curLabel(){ const C = curDef(); return C ? C.materia + ' de ' + C.nivel : 'Matemáticas A de 4.º ESO'; }
+function presetCriteria(){ const C = curDef(); return C ? C.criterios.map(c => ({ code: c.code, desc: c.desc, full: c.full })) : CRIT_PRESET.map(([code,desc]) => ({code,desc})); }
+function rubFor(c){ if (!c) return null; if (c.rub && c.rub.some(Boolean)) return c.rub; const C = curDef(); return (C ? (C.rubricas || {})[c.code] : RUBRICS[c.code]) || null; }
 function rubText(c, lv){ const R = rubFor(c); return R && lv ? (R[RUBI[lv]] || '') : ''; }
 
 /* Moda de una lista de niveles. En caso de empate, gana el mayor. */
@@ -429,7 +439,8 @@ function curFilt(){ return null; }
 /* ------------------------ datos iniciales ------------------------ */
 function mkIns(name, cat, date, ces, o){ return Object.assign({ id: uid(), name, cat, date, period: 1, ces, counts: true, sa: '', nap: 0, levels: {}, notes: {}, parts: {}, over: {}, rg: {}, rub: null }, o || {}); }
 function baseGroup(names){
-  return { id: uid(), name: '4.º ESO B', subject: 'Matemáticas A', proc: 'repetido',
+  const C = curDef(), info = window.CURSO_INFO || {};
+  return { id: uid(), name: C ? (info.grupo || C.nivel) : '4.º ESO B', subject: C ? C.materia : 'Matemáticas A', proc: 'repetido',
     students: names.map(([name, team]) => ({ id: uid(), name, team, div: '', dnote: '' })),
     criteria: presetCriteria(), sas: [], comments: {}, instruments: [] };
 }
@@ -493,7 +504,7 @@ function seedDemo(){
   g.comments[g.students[0].id] = { 1: 'Ejemplo de comentario para la familia: trabajo constante y buena actitud en las actividades en equipo.' };
   return seedWrap(g, { demo: true });
 }
-function seedState(){ return DEMO ? seedDemo() : seedLocal(); }
+function seedState(){ const C = curDef(); if (C && !DEMO) return seedWrap(baseGroup([]), { curId: C.id }); return DEMO ? seedDemo() : seedLocal(); }
 
 /* ------------------------ estado y guardado ------------------------ */
 let state, storageOK = true, storeInfo = '';
@@ -733,6 +744,7 @@ function rubricModal(code, hl, edit){
   const g = G(), c = g.criteria.find(x => x.code === code); if (!c) return;
   const R = rubFor(c) || ['','','',''], hi = hl ? RUBI[hl] : -1;
   let h = `<h2>CE ${esc(code)} · Rúbrica</h2><p class="hint">${esc(c.desc)}</p>`;
+  if (c.full) h += `<div class="offbox"><b>Texto del criterio (currículo oficial):</b><br>${esc(c.full)}</div>`;
   if (edit) {
     h += `<p class="muted">Edita los descriptores de cada nivel. Si dejas todo vacío se usan los oficiales (cuando existan).</p>` + RUBLAB.map((lab, i) => `<label class="f" style="margin-bottom:8px">${lab}<textarea id="rub${i}" style="min-height:90px">${esc(R[i])}</textarea></label>`).join('') +
       `<div class="row"><button class="b" data-act="rubSave" data-c="${esc(code)}">Guardar descriptores</button>${c.rub ? `<button class="b sec" data-act="rubReset" data-c="${esc(code)}">Volver a los oficiales</button>` : ''}</div>`;
@@ -1121,7 +1133,7 @@ async function instSave(id){
 /* ------------------------ CRITERIOS ------------------------ */
 function viewCriterios(g){
   const crits = [...g.criteria].sort((a,b) => critNum(a.code) - critNum(b.code));
-  let h = `<div class="row"><div><h2>Criterios de evaluación</h2><p class="hint">Vienen cargados los de Matemáticas A de 4.º ESO (resumen propio) con las rúbricas oficiales. Puedes editar los textos y los descriptores de cada nivel, añadir otros criterios o quitar los que no uses.</p></div><div style="flex:1"></div><button class="b" data-act="critNew">+ Añadir criterio</button> <button class="b sec" data-act="critReset">Restaurar los de Matemáticas A 4.º</button></div>
+  let h = `<div class="row"><div><h2>Criterios de evaluación</h2><p class="hint">Vienen cargados los de ${esc(curLabel())} (resumen propio${curDef() && !curDef().rubricas ? '; el texto oficial se ve en «Rúbrica». Las rúbricas de esta materia aún no están cargadas: puedes escribirlas tú' : ' con las rúbricas oficiales'}). Puedes editar los textos y los descriptores de cada nivel, añadir otros criterios o quitar los que no uses.</p></div><div style="flex:1"></div><button class="b" data-act="critNew">+ Añadir criterio</button> <button class="b sec" data-act="critReset">Restaurar los de ${esc(curDef() ? curDef().materia + ' ' + curDef().nivel : 'Matemáticas A 4.º')}</button></div>
   <div class="scroll" style="max-height:none"><table style="width:100%"><thead><tr><th>Código</th><th class="l">Descripción</th><th>Usado en</th><th>Rúbrica</th><th></th></tr></thead><tbody>`;
   crits.forEach(c => {
     const n = g.instruments.filter(i => i.ces.includes(c.code)).length;
@@ -1402,7 +1414,7 @@ document.addEventListener('click', async e => {
       break;
     }
     case 'critReset':
-      if (await ask('Se sustituirá la lista de criterios por la de Matemáticas A de 4.º ESO. Los niveles ya registrados se conservan, pero los criterios que no estén en esa lista dejarán de verse. ¿Continuar?')) { g.criteria = presetCriteria(); save(); render(); }
+      if (await ask('Se sustituirá la lista de criterios por la de ' + curLabel() + '. Los niveles ya registrados se conservan, pero los criterios que no estén en esa lista dejarán de verse. ¿Continuar?')) { g.criteria = presetCriteria(); save(); render(); }
       break;
     case 'stAdd': {
       const lines = $('pasteStudents').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
@@ -1420,7 +1432,7 @@ document.addEventListener('click', async e => {
     case 'stSort': g.students.sort((a, b) => a.name.localeCompare(b.name, 'es')); save(); render(); break;
     case 'grpNew': {
       const name = await askText('Nombre del nuevo grupo (por ejemplo 4.º ESO C):'); if (!name || !name.trim()) break;
-      const subject = await askText('Materia:', 'Matemáticas A') || '';
+      const subject = await askText('Materia:', curDef() ? curDef().materia : 'Matemáticas A') || '';
       const ng = { id: uid(), name: name.trim(), subject, proc: 'repetido', students: [], criteria: JSON.parse(JSON.stringify(g.criteria)), sas: [], comments: {}, instruments: [] };
       state.groups.push(ng); state.ui.groupId = ng.id; state.ui.tab = 'alumnado'; save(); render(); break;
     }

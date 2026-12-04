@@ -39,7 +39,7 @@ rmSync(DIST, { recursive: true, force: true });
 cpSync(SITE, DIST, { recursive: true });
 // Versión de esta publicación: los cursos y el shim se piden con ?v=… para que el navegador no use una copia vieja.
 const BUILD = ((process.env.GITHUB_SHA || '').slice(0, 10) || Date.now().toString(36)).replace(/[^\w]/g, '');
-for (const f of ['index.html', 'cursos/mci.html', 'cursos/mma.html', 'cursos/uec.html']) {
+for (const f of ['index.html', 'cursos/mci.html', 'cursos/mma.html', 'cursos/uec.html', 'sin-conexion.html']) {
   const p = join(DIST, f);
   if (existsSync(p)) writeFileSync(p, readFileSync(p, 'utf8').replaceAll('__BUILD__', BUILD));
 }

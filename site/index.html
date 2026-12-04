@@ -41,7 +41,30 @@ header.bar button{font:inherit;font-size:13px;font-weight:700;background:rgba(25
 header.bar button:hover{background:rgba(255,255,255,.26)}
 iframe{flex:1;width:100%;border:0;background:var(--bg)}
 @media (max-width:560px){ header.bar{flex-wrap:nowrap;padding:6px 10px} header.bar .t,header.bar .sp,header.bar label span{display:none} header.bar label{flex:1;min-width:0} header.bar select{flex:1;min-width:0;width:100%} }
+/* Años escolares y cursos */
+#years{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.card.w{max-width:520px}
+.ylist{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+.ylist button{font:inherit;font-size:16px;font-weight:700;text-align:left;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:8px;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.ylist button:hover{background:#EAF0FA;border-color:var(--navy2)}
+.ylist button small{font-weight:400;color:var(--mut);font-size:12px}
+.box{border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:12px;background:#FAFBFD}
+.box h3{margin:0 0 8px;font-size:14px;color:var(--navy)}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0}
+select.f2,input.f2{font:inherit;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:6px;width:100%;background:#fff;color:var(--txt)}
+.seg{display:flex;gap:6px;margin-bottom:12px}
+.seg button{flex:1;font:inherit;font-weight:700;border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:6px;padding:9px;cursor:pointer}
+.seg button.on{background:var(--navy);color:#fff}
+.hint2{color:var(--mut);font-size:12px;margin:-6px 0 12px}
+#modal{position:fixed;inset:0;background:rgba(20,39,72,.45);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;z-index:10}
+#modal .card{max-width:520px}
+.clist{list-style:none;margin:0;padding:0}
+.clist li{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #E6EAF2;font-size:13px}
+.clist li span{flex:1}
+button.mini{font:inherit;font-size:12px;border:1px solid #D9A3A0;background:#fff;color:var(--err);border-radius:5px;padding:3px 9px;cursor:pointer}
+button.mini.arm{background:var(--err);color:#fff}
 </style>
+<script src="curriculos.js?v=__BUILD__"></script>
 </head>
 <body>
 
@@ -65,18 +88,57 @@ iframe{flex:1;width:100%;border:0;background:var(--bg)}
     <p class="msg" id="msg" role="alert"></p>
     <button class="b" id="go" type="submit">Entrar</button>
     <p class="small">Por seguridad no se guarda nada en este navegador: al recargar o cerrar la página hay que volver a entrar.</p>
+    <p class="small">¿No funciona la conexión con tus datos? <a href="sin-conexion.html">Trabajar sin conexión con tu copia (.json)</a></p>
   </form>
+</section>
+
+<section id="years" hidden>
+  <div class="card w">
+    <div class="brand"><div class="logo">N</div><h1>Elige el año escolar</h1></div>
+    <div class="ylist" id="ylist"></div>
+    <button class="b sec" id="yNewBtn" type="button">+ Nuevo año escolar</button>
+    <div class="box" id="yNew" hidden>
+      <h3>Nuevo año escolar</h3>
+      <label class="f">Nombre<input type="text" id="yName" class="f2" placeholder="Curso 2027/28"></label>
+      <div id="yCopyWrap">
+        <p class="small" style="margin:0 0 6px">Cursos que pasan al año nuevo (con sus criterios, rúbricas y ajustes; <b>sin alumnado ni notas</b>):</p>
+        <div id="yCopy"></div>
+      </div>
+      <p class="msg" id="yMsg" role="alert"></p>
+      <button class="b" id="yCreate" type="button">Crear año escolar</button>
+    </div>
+    <p class="small"><a href="#" id="ySalir">Salir</a></p>
+  </div>
 </section>
 
 <section id="app" hidden>
   <header class="bar">
     <div class="logo">N</div><b class="t">APP Notas</b>
+    <button id="anio" type="button" title="Cambiar de año escolar"></button>
     <label><span>Curso:</span><select id="curso" aria-label="Curso"></select></label>
     <div class="sp"></div>
     <button id="salir" type="button">Salir</button>
   </header>
   <iframe id="frame" title="Registro de evaluación"></iframe>
 </section>
+
+<div id="modal" hidden>
+  <div class="card">
+    <h1 style="margin-bottom:12px">Añadir curso</h1>
+    <div class="seg" id="etapa"><button type="button" data-e="eso" class="on">ESO</button><button type="button" data-e="bach">Bachillerato</button></div>
+    <p class="hint2" id="etapaHint"></p>
+    <label class="f">Materia y nivel<select id="mCur" class="f2"></select></label>
+    <label class="f">Grupo<input type="text" id="mGrupo" class="f2" placeholder="por ejemplo 1.º ESO A"></label>
+    <p class="msg" id="mMsg" role="alert"></p>
+    <button class="b" id="mCreate" type="button">Crear curso</button>
+    <button class="b sec" id="mCancel" type="button">Cancelar</button>
+    <div class="box" id="mListBox">
+      <h3>Cursos de este año</h3>
+      <ul class="clist" id="mList"></ul>
+      <p class="small" style="margin-top:6px">Quitar un curso lo saca de la lista, pero no borra sus datos.</p>
+    </div>
+  </div>
+</div>
 
 <script type="module">
 /* ============================================================
@@ -94,7 +156,7 @@ const CURSOS = [
 ];
 const ITER = 600000, KR_SALT = 'app-notas/llavero/v1';
 const $ = id => document.getElementById(id);
-const show = id => ['loading', 'login', 'app'].forEach(s => $(s).hidden = s !== id);
+const show = id => ['loading', 'login', 'years', 'app'].forEach(s => $(s).hidden = s !== id);
 const enc = new TextEncoder(), dec = new TextDecoder();
 const b64 = buf => { let s = ''; const a = new Uint8Array(buf); for (let i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); };
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -173,9 +235,11 @@ window.notasStore = {
   async set(curso, path, data) {
     if (!session) throw new Error('sin sesión');
     await fsSet(dataPath(curso, path), await seal(session.key, enc.encode(JSON.stringify(data))));
-  }
+  },
+  /* Datos del curso para la app (currículo y grupo de los cursos creados en el selector). */
+  info(curso) { const c = findCourse(curso); return c ? { cur: c.cur || '', grupo: c.grupo || '', name: c.name } : null; }
 };
-async function startSession(secret) { session = { vault: secret.vault, key: await aesKey(unb64(secret.dek)) }; $('pass').value = ''; $('oldPass').value = ''; showApp(); }
+async function startSession(secret) { session = { vault: secret.vault, key: await aesKey(unb64(secret.dek)) }; $('pass').value = ''; $('oldPass').value = ''; await loadIndex(); showYears(); }
 
 /* ---------- formulario ---------- */
 const msg = t => { $('msg').textContent = t || ''; };
@@ -191,7 +255,7 @@ $('loginForm').addEventListener('submit', async e => {
     const kr = await keyring(c), secret = await readKeyring(kr);
     if (secret) { $('noData').hidden = true; await startSession(secret); return; }
     pending = { c, kr }; $('noData').hidden = false; $('oldUser').focus();
-  } catch (err) { msg(err && err.code === 'permission-denied' ? 'La base de datos ha rechazado el acceso: revisa las reglas de Firestore.' : 'No se ha podido conectar con la base de datos. Comprueba la conexión e inténtalo de nuevo.'); console.error(err); }
+  } catch (err) { msg(err && err.code === 'permission-denied' ? 'La base de datos ha rechazado el acceso: revisa las reglas de Firestore.' : 'No se ha podido conectar con la base de datos. Comprueba la conexión e inténtalo de nuevo, o trabaja sin conexión con tu copia (enlace de abajo).'); console.error(err); }
   finally { busy(false); }
 });
 $('btnRecover').addEventListener('click', async () => {
@@ -226,23 +290,148 @@ $('btnCreate').addEventListener('click', async () => {
   finally { busy(false); }
 });
 
+/* ---------- años escolares y cursos ----------
+   Índice cifrado (documento _app__indice): { v, years: [{ id, name, courses: [{ id, engine, name, cur?, grupo? }] }] }.
+   - Los tres cursos de siempre (mci, mma, uec) son el año 2026/27 y conservan sus datos tal cual.
+   - Cursos nuevos: id propio; usan la app de ESO (mma) o la de Bachillerato (mci) con el currículo elegido. */
+const ESC = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+const CURRICULOS = window.CURRICULOS || [];
+const ENGINE = { eso: 'mma', bach: 'mci' };
+const DOC_PATH = { mma: 'data/users/local/registro', uec: 'data/users/local/registro', mci: 'registro/main' };
+let indice = null, yearId = null;
+const newId = p => p + Array.from(crypto.getRandomValues(new Uint8Array(6)), b => b.toString(36).padStart(2, '0')).join('').slice(0, 10);
+const curYear = () => indice && indice.years.find(y => y.id === yearId);
+function findCourse(id) { for (const y of (indice ? indice.years : [])) { const c = y.courses.find(x => x.id === id); if (c) return c; } return null; }
+
+async function loadIndex() {
+  const d = await notasStore.get('_app', 'indice');
+  indice = d.exists ? d.data() : null;
+  if (!indice || !Array.isArray(indice.years)) {   // primera vez: los tres cursos actuales forman el año 2026/27 (no se mueve ningún dato)
+    indice = { v: 1, years: [{ id: '2026-27', name: 'Curso 2026/27', courses: CURSOS.map(c => ({ id: c.id, engine: c.id, name: c.name })) }] };
+    await saveIndex();
+  }
+}
+const saveIndex = () => notasStore.set('_app', 'indice', indice);
+
+function showYears() {
+  yearId = null; history.replaceState(null, '', location.pathname + location.search);
+  $('frame').removeAttribute('src');
+  $('ylist').innerHTML = [...indice.years].reverse().map(y => `<button type="button" data-y="${ESC(y.id)}">${ESC(y.name)}<small>${y.courses.length} curso${y.courses.length === 1 ? '' : 's'}</small></button>`).join('');
+  $('yNew').hidden = true; $('yNewBtn').hidden = false; $('yMsg').textContent = '';
+  show('years');
+}
+$('ylist').addEventListener('click', e => { const b = e.target.closest('button[data-y]'); if (b) openYear(b.dataset.y); });
+$('ySalir').addEventListener('click', e => { e.preventDefault(); logout(); });
+$('yNewBtn').addEventListener('click', () => {
+  const last = indice.years[indice.years.length - 1];
+  const m = last && /(\d{4})\s*\/\s*(\d{2,4})/.exec(last.name);
+  $('yName').value = m ? `Curso ${+m[1] + 1}/${String((+m[1] + 2) % 100).padStart(2, '0')}` : '';
+  $('yCopy').innerHTML = last && last.courses.length
+    ? `<p class="small" style="margin:0 0 4px">De <b>${ESC(last.name)}</b>:</p>` + last.courses.map(c => `<label class="chk"><input type="checkbox" value="${ESC(c.id)}" checked> ${ESC(c.name)}</label>`).join('')
+    : '<p class="small">No hay cursos que copiar.</p>';
+  $('yNew').hidden = false; $('yNewBtn').hidden = true; $('yName').focus();
+});
+/* Copia de un curso para el año nuevo: criterios, rúbricas y ajustes; sin alumnado, instrumentos ni notas. */
+function vaciar(st) {
+  const o = JSON.parse(JSON.stringify(st));
+  o.groups = (o.groups || []).map(g => { const n = {}; for (const [k, v] of Object.entries(g)) n[k] = k === 'criteria' ? v : Array.isArray(v) ? [] : (v && typeof v === 'object') ? {} : v; return n; });
+  o.lastBackup = null; delete o.demo;
+  if (o.ui && o.groups[0]) {
+    Object.assign(o.ui, { groupId: o.groups[0].id, period: 1, instId: '', tab: 'alumnado' });
+    const reset = { chartSid: '', repSid: 'all', rubSid: '', rubIns: '', saView: '', saFilter: 'all' };   // referencias a alumnado o instrumentos que ya no existen
+    for (const k in reset) if (k in o.ui) o.ui[k] = reset[k];
+    if (o.ui.diaryFilter) o.ui.diaryFilter = { ce: 'all', sid: 'all' };
+    if (o.ui.diaryForm) o.ui.diaryForm.sid = '';
+  }
+  return o;
+}
+$('yCreate').addEventListener('click', async () => {
+  const name = $('yName').value.trim(), m = t => { $('yMsg').textContent = t; };
+  if (!name) { m('Escribe el nombre, por ejemplo «Curso 2027/28».'); return; }
+  if (indice.years.some(y => y.name.toLowerCase() === name.toLowerCase())) { m('Ya hay un año escolar con ese nombre.'); return; }
+  const last = indice.years[indice.years.length - 1], ids = [...$('yCopy').querySelectorAll('input:checked')].map(i => i.value);
+  $('yCreate').disabled = true; m('');
+  try {
+    const year = { id: newId('y'), name, courses: [] };
+    for (const id of ids) {
+      const src = last.courses.find(c => c.id === id); if (!src) continue;
+      const c = Object.assign({}, src, { id: newId('c') }), path = DOC_PATH[c.engine];
+      const d = await notasStore.get(src.id, path);
+      if (d.exists && d.data() && d.data().json) await notasStore.set(c.id, path, { json: JSON.stringify(vaciar(JSON.parse(d.data().json))), t: Date.now() });
+      year.courses.push(c);
+    }
+    indice.years.push(year); await saveIndex();
+    openYear(year.id);
+  } catch (err) { console.error(err); m('No se ha podido crear el año escolar. Comprueba la conexión e inténtalo de nuevo.'); }
+  finally { $('yCreate').disabled = false; }
+});
+
+function openYear(id) {
+  const y = indice.years.find(x => x.id === id); if (!y) return;
+  yearId = y.id; $('anio').textContent = y.name + ' ▾';
+  show('app'); fillCursos();
+  const h = location.hash.slice(1);
+  if (y.courses.some(c => c.id === h)) abrir(h); else if (y.courses.length) abrir(y.courses[0].id); else { $('frame').removeAttribute('src'); openModal(); }
+}
+function fillCursos() {
+  const y = curYear();
+  $('curso').innerHTML = y.courses.map(c => `<option value="${ESC(c.id)}">${ESC(c.name)}</option>`).join('') + '<option value="__nuevo">+ Añadir o quitar cursos…</option>';
+}
+$('anio').addEventListener('click', showYears);
+
+/* ---------- añadir / quitar cursos ---------- */
+let etapa = 'eso';
+function fillCur() {
+  document.querySelectorAll('#etapa button').forEach(b => b.classList.toggle('on', b.dataset.e === etapa));
+  $('etapaHint').textContent = etapa === 'eso' ? 'Calificaciones cualitativas (IN, SU, BI, NT, SB) con rúbricas por criterio.' : 'Calificación numérica de 0 a 10 (media de los criterios).';
+  $('mCur').innerHTML = CURRICULOS.filter(c => c.etapa === etapa).map(c => `<option value="${ESC(c.id)}">${ESC(c.nivel)} · ${ESC(c.materia)}</option>`).join('');
+  $('mGrupo').placeholder = 'por ejemplo ' + (etapa === 'eso' ? '1.º ESO A' : '1.º Bachillerato A');
+}
+function fillList() {
+  const y = curYear();
+  $('mList').innerHTML = y.courses.length ? y.courses.map(c => `<li><span>${ESC(c.name)}</span><button type="button" class="mini" data-del="${ESC(c.id)}">Quitar</button></li>`).join('') : '<li><span>Todavía no hay cursos en este año.</span></li>';
+}
+function openModal() { etapa = 'eso'; fillCur(); fillList(); $('mGrupo').value = ''; $('mMsg').textContent = ''; $('mCancel').hidden = !curYear().courses.length; $('modal').hidden = false; }
+function closeModal() { $('modal').hidden = true; const cur = $('frame').dataset.c; if (cur) $('curso').value = cur; }
+$('etapa').addEventListener('click', e => { const b = e.target.closest('button[data-e]'); if (b) { etapa = b.dataset.e; fillCur(); } });
+$('mCancel').addEventListener('click', closeModal);
+$('mCreate').addEventListener('click', async () => {
+  const cur = CURRICULOS.find(c => c.id === $('mCur').value), grupo = $('mGrupo').value.trim();
+  if (!cur) return;
+  if (!grupo) { $('mMsg').textContent = 'Escribe el nombre del grupo, por ejemplo «' + ($('mGrupo').placeholder.replace('por ejemplo ', '')) + '».'; $('mGrupo').focus(); return; }
+  const c = { id: newId('c'), engine: ENGINE[cur.etapa], name: grupo + ' · ' + cur.materia, cur: cur.id, grupo };
+  $('mCreate').disabled = true;
+  try { curYear().courses.push(c); await saveIndex(); $('modal').hidden = true; fillCursos(); abrir(c.id); }
+  catch (err) { curYear().courses.pop(); console.error(err); $('mMsg').textContent = 'No se ha podido guardar. Comprueba la conexión.'; }
+  finally { $('mCreate').disabled = false; }
+});
+$('mList').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-del]'); if (!b) return;
+  if (!b.classList.contains('arm')) { b.classList.add('arm'); b.textContent = 'Confirmar'; return; }   // confirmación dentro de la página
+  const y = curYear(), i = y.courses.findIndex(c => c.id === b.dataset.del); if (i < 0) return;
+  const [quitado] = y.courses.splice(i, 1);
+  try { await saveIndex(); } catch (err) { y.courses.splice(i, 0, quitado); console.error(err); $('mMsg').textContent = 'No se ha podido guardar. Comprueba la conexión.'; return; }
+  fillCursos(); fillList(); $('mCancel').hidden = !y.courses.length;
+  if ($('frame').dataset.c === quitado.id) { if (y.courses.length) abrir(y.courses[0].id); else { $('frame').removeAttribute('src'); delete $('frame').dataset.c; } }
+});
+
 /* ---------- aplicación ---------- */
-function logout() { session = null; pending = null; $('frame').removeAttribute('src'); $('noData').hidden = true; msg(''); show('login'); $('user').focus(); }
+function logout() { session = null; pending = null; indice = null; yearId = null; $('modal').hidden = true; $('frame').removeAttribute('src'); delete $('frame').dataset.c; $('noData').hidden = true; msg(''); show('login'); $('user').focus(); }
 $('salir').addEventListener('click', logout);
 window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.type === 'notas:logout') logout(); });
 
-function cursoActual() { const h = location.hash.slice(1); return CURSOS.some(c => c.id === h) ? h : CURSOS[0].id; }
 function abrir(id) {
-  const c = CURSOS.find(x => x.id === id) || CURSOS[0];
+  const y = curYear(); if (!y) return;
+  const c = y.courses.find(x => x.id === id) || y.courses[0]; if (!c) return;
   if (location.hash.slice(1) !== c.id) history.replaceState(null, '', '#' + c.id);
-  $('curso').value = c.id; document.title = 'APP Notas · ' + c.name;
-  const src = 'cursos/' + c.id + '.html?v=__BUILD__';   // __BUILD__ lo cambia build.mjs en cada publicación: así el navegador no usa una versión vieja
+  $('curso').value = c.id; document.title = 'APP Notas · ' + c.name + ' · ' + y.name;
+  // __BUILD__ lo cambia build.mjs en cada publicación: así el navegador no usa una versión vieja
+  const src = 'cursos/' + c.engine + '.html?v=__BUILD__' + (c.id !== c.engine ? '&c=' + encodeURIComponent(c.id) : '');
   if ($('frame').getAttribute('src') !== src) $('frame').setAttribute('src', src);
+  $('frame').dataset.c = c.id;
 }
-$('curso').innerHTML = CURSOS.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
-$('curso').addEventListener('change', function () { abrir(this.value); });
-window.addEventListener('hashchange', () => { if (!$('app').hidden) abrir(cursoActual()); });
-function showApp() { show('app'); abrir(cursoActual()); }
+$('curso').addEventListener('change', function () { if (this.value === '__nuevo') openModal(); else abrir(this.value); });
+window.addEventListener('hashchange', () => { if (!$('app').hidden && yearId) abrir(location.hash.slice(1)); });
 </script>
 </body>
 </html>

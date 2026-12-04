@@ -4,17 +4,48 @@
      (index.html), que es la que tiene la sesión de Firebase.
    - user: un único usuario (el que ha iniciado sesión).
    - downloads: descarga normal del navegador.
-   No guarda nada en el navegador. Sin sesión, vuelve al login.
+   No guarda nada en el navegador. Sin sesión, vuelve al login
+   (salvo en modo sin conexión: ver más abajo).
    ============================================================ */
 (function () {
   'use strict';
-  var CURSO = (location.pathname.split('/').pop() || 'app').replace(/\.html?$/i, '') || 'app';
+  /* Identificador del curso: ?c=… (cursos creados en el selector) o, si no, el nombre del archivo (mci, mma, uec). */
+  var cParam = /[?&]c=([^&#]+)/.exec(location.search);
+  var CURSO = (cParam ? decodeURIComponent(cParam[1]) : (location.pathname.split('/').pop() || 'app').replace(/\.html?$/i, '')) || 'app';
 
   /* Las apps ya no deben guardar nada en el navegador: se anula la escritura en localStorage/sessionStorage. */
   try { Storage.prototype.setItem = function () {}; } catch (e) {}
 
   var store = null;
   try { if (window.parent !== window && window.parent.notasStore && window.parent.notasStore.ready()) store = window.parent.notasStore; } catch (e) { store = null; }
+  /* Datos del curso (currículo elegido y nombre del grupo) para que la app empiece con sus criterios. */
+  try { window.CURSO_INFO = (store && store.info) ? store.info(CURSO) : null; } catch (e) { window.CURSO_INFO = null; }
+
+  /* Modo sin conexión (?sin-conexion, o abierto como archivo desde el ordenador):
+     los datos solo viven en la memoria de esta página. Se cargan con Ajustes → Restaurar desde copia
+     y se guardan con Ajustes → Descargar copia. Al cerrar o recargar se pierden. */
+  var OFFLINE = !store && (/[?&]sin-conexion\b/.test(location.search) || location.protocol === 'file:');
+  var dirty = false, t0 = Date.now();
+  if (OFFLINE) {
+    var mem = {};
+    store = {
+      ready: function () { return true; },
+      get: function (c, p) { var j = mem[p]; return Promise.resolve(j === undefined ? { exists: false, data: function () { return undefined; } } : { exists: true, data: function () { return JSON.parse(j); } }); },
+      set: function (c, p, d) { mem[p] = JSON.stringify(d); if (!/respaldo/.test(p) && Date.now() - t0 > 3000) dirty = true; return Promise.resolve(); }
+    };
+    window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+    var putBanner = function () {
+      var b = document.createElement('div');
+      b.setAttribute('role', 'note');
+      b.style.cssText = 'background:#FFE9C7;color:#5A3800;border-bottom:2px solid #E08A00;padding:8px 14px;font:13px/1.45 Arial,Helvetica,sans-serif';
+      b.innerHTML = '<b>Modo sin conexión: no se guarda nada.</b> 1) Ajustes → <b>Restaurar desde copia…</b> y elige tu .json de este curso. ' +
+        '2) Trabaja con normalidad. 3) Antes de cerrar, Ajustes → <b>Descargar copia</b>. Cuando vuelva la web, restaura esa copia allí. ' +
+        '<a href="../sin-conexion.html" style="color:#5A3800">Cambiar de curso</a>';
+      document.body.insertBefore(b, document.body.firstChild);
+    };
+    if (document.body) putBanner(); else document.addEventListener('DOMContentLoaded', putBanner);
+  }
+
   if (!store) {
     try { if (window.top !== window.self) window.top.postMessage({ type: 'notas:logout' }, location.origin); else location.replace('../index.html#' + CURSO); }
     catch (e) { location.replace('../index.html#' + CURSO); }
@@ -38,6 +69,7 @@
       a.href = URL.createObjectURL(blob); a.download = o.filename || 'archivo';
       document.body.appendChild(a); a.click();
       setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      if (OFFLINE && /\.json$/i.test(o.filename || '')) dirty = false;   // ya tiene su copia descargada
       return Promise.resolve(true);
     }
   };

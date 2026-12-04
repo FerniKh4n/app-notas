@@ -54,3 +54,20 @@ Dentro de cada curso: **Ajustes → Descargar copia de seguridad (.json)** y **R
 node build/build.mjs
 node build/serve.mjs 8080
 ```
+
+## Modo sin conexión
+
+Si la web o Firestore no funcionan, abre `site/sin-conexion.html` (doble clic desde la carpeta del
+repositorio; no hace falta internet) o `https://fernikh4n.github.io/app-notas/sin-conexion.html`.
+Elige el curso, carga tu copia con Ajustes → Restaurar desde copia, trabaja y, antes de cerrar,
+Ajustes → Descargar copia. No se guarda nada en el navegador: todo vive en la memoria de la página.
+Cuando la web vuelva, restaura allí la copia nueva.
+
+## Años escolares y cursos
+
+Tras entrar se elige el año escolar. Los tres cursos originales (MCI, MMA, UEC) forman el
+«Curso 2026/27» y conservan sus datos tal cual. Desde el selector de cursos («+ Añadir o quitar
+cursos…») se crean cursos nuevos eligiendo ESO o Bachillerato y la materia: se cargan sus criterios
+desde `site/curriculos.js` (generado a partir de los PDF del currículo de Canarias). La ESO usa la app
+de 4.º MMA (IN–SB) y el Bachillerato la de 1.º MCI (0–10). «+ Nuevo año escolar» copia los cursos que
+elijas con sus criterios y ajustes, pero sin alumnado ni notas. Quitar un curso no borra sus datos.
