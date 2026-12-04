@@ -40,7 +40,7 @@ header.bar .sp{flex:1}
 header.bar button{font:inherit;font-size:13px;font-weight:700;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:5px 12px;cursor:pointer}
 header.bar button:hover{background:rgba(255,255,255,.26)}
 iframe{flex:1;width:100%;border:0;background:var(--bg)}
-@media (max-width:560px){ header.bar{flex-wrap:nowrap;padding:6px 10px} header.bar .t,header.bar .sp,header.bar label span{display:none} header.bar label{flex:1;min-width:0} header.bar select{flex:1;min-width:0;width:100%} }
+@media (max-width:560px){ header.bar{padding:6px 10px;gap:8px} header.bar .t,header.bar label span{display:none} header.bar #anio{white-space:nowrap} header.bar label{order:9;flex:1 1 100%;min-width:0} header.bar select{flex:1;min-width:0;width:100%} }
 /* Años escolares y cursos */
 #years{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px 16px}
 .card.w{max-width:520px}
@@ -63,6 +63,44 @@ select.f2,input.f2{font:inherit;font-size:14px;padding:8px;border:1px solid var(
 .clist li span{flex:1}
 button.mini{font:inherit;font-size:12px;border:1px solid #D9A3A0;background:#fff;color:var(--err);border-radius:5px;padding:3px 9px;cursor:pointer}
 button.mini.arm{background:var(--err);color:#fff}
+/* Perfil */
+#perfil{position:fixed;inset:0;background:rgba(20,39,72,.45);display:flex;align-items:flex-start;justify-content:center;padding:30px 16px;overflow:auto;z-index:11}
+#perfil .card{max-width:560px}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+button.x{font:inherit;font-size:18px;line-height:1;border:0;background:none;color:var(--mut);cursor:pointer;padding:4px 8px;border-radius:6px}
+button.x:hover{background:#EAF0FA}
+.lbl{font-size:12px;font-weight:700;color:var(--mut);margin:10px 0 4px}
+#perfil .seg{flex-wrap:wrap;margin-bottom:4px}
+#perfil .seg button{flex:1 1 auto;padding:7px 9px;font-size:13px}
+#perfil label.f{margin-bottom:8px}
+#perfil button.b{width:auto;padding:8px 14px}
+#perfil label.b{display:inline-block;font:inherit;font-weight:700;border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:6px;padding:8px 14px;cursor:pointer;margin-top:6px}
+.two{display:flex;gap:10px;flex-wrap:wrap}.two>*{flex:1 1 180px}
+.okm{min-height:16px;font-size:13px;color:#1E7B34;margin:6px 0 0}
+.uso{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:center;font-size:13px}
+.uso .nm{grid-column:1/-1;margin-top:6px;overflow-wrap:anywhere}
+.uso .yr{grid-column:1/-1;font-weight:700;color:var(--navy);margin-top:6px}
+.uso .bar{height:8px;border-radius:4px;background:#E6EAF2;overflow:hidden}.uso .bar i{display:block;height:100%;background:#4A7BD0}
+.uso .bar.alto i{background:#D9822B}.uso .bar.lleno i{background:var(--err)}
+.uso .n{min-width:56px;text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}
+header.bar,#years .card,#modal .card,#perfil .card{zoom:var(--zoom,1)}
+/* Modo oscuro (página principal; los cursos lo aplican desde claude-shim.js) */
+html.dark{--bg:#10151E;--line:#344157;--txt:#E2E7EF;--mut:#A3AEC0;--err:#FF8A80;color-scheme:dark}
+html.dark .card,html.dark .ylist button,html.dark .seg button,html.dark button.b.sec,html.dark button.mini,html.dark #perfil label.b{background:#1A2130}
+html.dark input[type=text],html.dark input[type=password],html.dark select.f2,html.dark input.f2{background:#121822;color:var(--txt)}
+html.dark .box{background:#151B27}
+html.dark h1,html.dark .box h3,html.dark .ylist button,html.dark .seg button,html.dark button.b.sec,html.dark #perfil label.b,html.dark .uso .yr,html.dark a{color:#AFC6F0}
+html.dark .seg button,html.dark #perfil label.b{border-color:#4A6AA8}
+html.dark .seg button.on{background:#2F4B82;color:#fff}
+html.dark button.b{background:#2F4B82;border-color:#4A6AA8}
+html.dark button.b:hover{background:#3B5C9C}
+html.dark .ylist button:hover,html.dark button.b.sec:hover,html.dark button.x:hover{background:#22304A}
+html.dark .note{background:#3A3016;border-color:#6B5A26}
+html.dark .clist li{border-color:#2A3446}
+html.dark #modal,html.dark #perfil{background:rgba(0,0,0,.6)}
+html.dark .uso .bar{background:#2A3446}
+html.dark .okm{color:#7FD08F}
+html.dark iframe{background:#10141B}
 </style>
 <script src="curriculos.js?v=__BUILD__"></script>
 </head>
@@ -107,7 +145,7 @@ button.mini.arm{background:var(--err);color:#fff}
       <p class="msg" id="yMsg" role="alert"></p>
       <button class="b" id="yCreate" type="button">Crear año escolar</button>
     </div>
-    <p class="small"><a href="#" id="ySalir">Salir</a></p>
+    <p class="small"><a href="#" id="yPerfil">Perfil</a> · <a href="#" id="ySalir">Salir</a></p>
   </div>
 </section>
 
@@ -117,6 +155,7 @@ button.mini.arm{background:var(--err);color:#fff}
     <button id="anio" type="button" title="Cambiar de año escolar"></button>
     <label><span>Curso:</span><select id="curso" aria-label="Curso"></select></label>
     <div class="sp"></div>
+    <button id="perfilBtn" type="button">Perfil</button>
     <button id="salir" type="button">Salir</button>
   </header>
   <iframe id="frame" title="Registro de evaluación"></iframe>
@@ -136,6 +175,69 @@ button.mini.arm{background:var(--err);color:#fff}
       <h3>Cursos de este año</h3>
       <ul class="clist" id="mList"></ul>
       <p class="small" style="margin-top:6px">Quitar un curso lo saca de la lista, pero no borra sus datos.</p>
+    </div>
+  </div>
+</div>
+
+<div id="perfil" hidden role="dialog" aria-modal="true" aria-labelledby="pTitle">
+  <div class="card">
+    <div class="phead"><h1 id="pTitle">Perfil</h1><button type="button" class="x" id="pClose" aria-label="Cerrar">✕</button></div>
+    <p class="small" id="pAcceso" style="margin-top:4px"></p>
+
+    <div class="box">
+      <h3>Tus datos</h3>
+      <p class="small" style="margin:0 0 8px">Salen en la cabecera de los informes para familias y de lo que imprimas.</p>
+      <label class="f">Nombre y apellidos<input type="text" id="pNombre" class="f2" autocomplete="off"></label>
+      <label class="f">Centro<input type="text" id="pCentro" class="f2" autocomplete="off" placeholder="por ejemplo IES …"></label>
+      <div class="two">
+        <label class="f">Departamento<input type="text" id="pDpto" class="f2" autocomplete="off"></label>
+        <label class="f">Especialidad<input type="text" id="pEsp" class="f2" autocomplete="off"></label>
+      </div>
+      <button class="b" id="pSave" type="button">Guardar datos</button>
+      <p class="okm" id="pSaveMsg" role="status"></p>
+    </div>
+
+    <div class="box">
+      <h3>Apariencia</h3>
+      <div class="lbl">Tema</div>
+      <div class="seg" data-pref="tema"><button type="button" data-v="claro">Claro</button><button type="button" data-v="oscuro">Oscuro</button></div>
+      <div class="lbl">Tamaño de letra</div>
+      <div class="seg" data-pref="letra"><button type="button" data-v="100">Normal</button><button type="button" data-v="115">Grande</button><button type="button" data-v="130">Muy grande</button></div>
+      <div class="lbl">Al entrar</div>
+      <div class="seg" data-pref="inicio"><button type="button" data-v="elegir">Elegir el año escolar</button><button type="button" data-v="ultimo">Abrir el último curso usado</button></div>
+    </div>
+
+    <div class="box">
+      <h3>Seguridad</h3>
+      <div class="lbl">Cerrar la sesión si no se usa durante</div>
+      <div class="seg" data-pref="inactiv"><button type="button" data-v="0">Nunca</button><button type="button" data-v="15">15 min</button><button type="button" data-v="30">30 min</button><button type="button" data-v="60">1 hora</button></div>
+      <div class="lbl" style="margin-top:14px">Cambiar la contraseña</div>
+      <form id="pwForm" autocomplete="off">
+        <input type="text" id="pwUser" autocomplete="username" hidden>
+        <label class="f">Contraseña actual<input type="password" id="pwCur" class="f2" autocomplete="current-password"></label>
+        <div class="two">
+          <label class="f">Nueva (12 caracteres o más)<input type="password" id="pwNew" class="f2" autocomplete="new-password"></label>
+          <label class="f">Repite la nueva<input type="password" id="pwNew2" class="f2" autocomplete="new-password"></label>
+        </div>
+        <button class="b" id="pwGo" type="submit">Cambiar la contraseña</button>
+      </form>
+      <p class="msg" id="pwMsg" role="alert" style="margin-top:6px"></p>
+      <p class="small" style="margin-top:4px">El usuario no cambia. La contraseña anterior deja de funcionar en cuanto se cambia. Si olvidas la nueva, tus datos solo se pueden recuperar con una copia .json.</p>
+    </div>
+
+    <div class="box">
+      <h3>Copia de seguridad completa</h3>
+      <p class="small" style="margin:0 0 4px">Todos los años escolares y cursos en un solo archivo .json, más tus datos y preferencias. Guárdalo en el ordenador o en un USB.</p>
+      <button class="b" id="pBackup" type="button">Descargar copia completa</button>
+      <label class="b">Restaurar copia completa…<input type="file" id="pFile" accept=".json,application/json" hidden></label>
+      <div id="pRestore" class="note" style="margin:10px 0 0" hidden></div>
+      <p class="msg" id="pBkMsg" role="alert" style="margin-top:6px"></p>
+    </div>
+
+    <div class="box">
+      <h3>Espacio usado</h3>
+      <div id="pUso" class="uso"></div>
+      <p class="small" style="margin-top:8px">Cada curso puede ocupar hasta 1 MB (unas 1 000 KB). Las copias .json no cuentan.</p>
     </div>
   </div>
 </div>
@@ -237,24 +339,44 @@ window.notasStore = {
     await fsSet(dataPath(curso, path), await seal(session.key, enc.encode(JSON.stringify(data))));
   },
   /* Datos del curso para la app (currículo y grupo de los cursos creados en el selector). */
-  info(curso) { const c = findCourse(curso); return c ? { cur: c.cur || '', grupo: c.grupo || '', name: c.name } : null; }
+  info(curso) { const c = findCourse(curso); return c ? { cur: c.cur || '', grupo: c.grupo || '', name: c.name } : null; },
+  /* Perfil: preferencias de aspecto, datos del docente (informes) y aviso de actividad (cierre por inactividad). */
+  prefs: () => perfil ? perfil.prefs : null,
+  docente: () => perfil ? perfil.docente : null,
+  activity: () => { lastAct = Date.now(); }
 };
-async function startSession(secret) { session = { vault: secret.vault, key: await aesKey(unb64(secret.dek)) }; $('pass').value = ''; $('oldPass').value = ''; await loadIndex(); showYears(); }
+/* user: usuario en minúsculas; kr: llavero con el que se ha entrado (para cambiar la contraseña). */
+async function startSession(secret, user, kr) {
+  session = { vault: secret.vault, key: await aesKey(unb64(secret.dek)), user, krId: kr.id };
+  $('pass').value = ''; $('oldPass').value = ''; lastAct = Date.now();
+  await loadIndex();
+  await loadPerfil();
+  const u = perfil.ultimo, y = u && indice.years.find(x => x.id === u.y);
+  if (perfil.prefs.inicio === 'ultimo' && y) { history.replaceState(null, '', location.pathname + location.search + '#' + u.c); openYear(y.id); }
+  else showYears();
+}
 
 /* ---------- formulario ---------- */
 const msg = t => { $('msg').textContent = t || ''; };
 function busy(on, t) { ['go', 'btnRecover', 'btnCreate'].forEach(i => $(i).disabled = on); $('go').textContent = on ? (t || 'Comprobando…') : 'Entrar'; }
-let pending = null;   // { c, kr } cuando la contraseña es correcta pero no hay llavero
+let pending = null;   // { c, kr, user } cuando la contraseña es correcta pero no hay llavero
+const MOVED = 'Esta contraseña ya no sirve: se cambió desde Perfil. Entra con la contraseña nueva.';
 
+/* La contraseña vale si coincide con auth.json (la de GitHub) o si tiene llavero propio
+   (contraseña cambiada desde Perfil). Una contraseña cambiada deja en su llavero solo la marca «moved». */
 $('loginForm').addEventListener('submit', async e => {
   e.preventDefault(); msg(''); busy(true);
   try {
-    const c = creds($('user').value, $('pass').value);
-    if (!await checkPassword(c)) { msg('Usuario o contraseña incorrectos.'); $('pass').select(); return; }
-    busy(true, 'Abriendo tus datos…');
-    const kr = await keyring(c), secret = await readKeyring(kr);
-    if (secret) { $('noData').hidden = true; await startSession(secret); return; }
-    pending = { c, kr }; $('noData').hidden = false; $('oldUser').focus();
+    const user = $('user').value.trim().toLowerCase(), c = creds(user, $('pass').value);
+    const okAuth = await checkPassword(c);
+    busy(true, okAuth ? 'Abriendo tus datos…' : 'Comprobando…');
+    const kr = await keyring(c);
+    let secret = null;
+    try { secret = await readKeyring(kr); } catch (err) { if (err && (err.code === 'permission-denied' || err.code === 'unavailable')) throw err; secret = null; }   // si no se puede descifrar, no es su llavero
+    if (secret && secret.moved) { msg(MOVED); $('pass').select(); return; }
+    if (secret && secret.vault) { $('noData').hidden = true; await startSession(secret, user, kr); return; }
+    if (!okAuth) { msg('Usuario o contraseña incorrectos.'); $('pass').select(); return; }
+    pending = { c, kr, user }; $('noData').hidden = false; $('oldUser').focus();
   } catch (err) { msg(err && err.code === 'permission-denied' ? 'La base de datos ha rechazado el acceso: revisa las reglas de Firestore.' : 'No se ha podido conectar con la base de datos. Comprueba la conexión e inténtalo de nuevo, o trabaja sin conexión con tu copia (enlace de abajo).'); console.error(err); }
   finally { busy(false); }
 });
@@ -263,10 +385,10 @@ $('btnRecover').addEventListener('click', async () => {
   try {
     const oldKr = await keyring(creds($('oldUser').value, $('oldPass').value));
     const secret = await readKeyring(oldKr).catch(() => null);
-    if (!secret) { msg('No hay datos con ese usuario y contraseña anteriores.'); return; }
+    if (!secret || !secret.vault) { msg('No hay datos con ese usuario y contraseña anteriores.'); return; }
     await writeKeyring(pending.kr, secret);
     try { await fsDel(krPath(oldKr.id)); } catch (e) {}
-    $('noData').hidden = true; await startSession(secret);
+    $('noData').hidden = true; await startSession(secret, pending.user, pending.kr);
   } catch (err) { msg('No se ha podido recuperar. Inténtalo de nuevo.'); console.error(err); }
   finally { busy(false); }
 });
@@ -285,7 +407,7 @@ $('btnCreate').addEventListener('click', async () => {
   try {
     const secret = { vault: hex(crypto.getRandomValues(new Uint8Array(32))), dek: b64(crypto.getRandomValues(new Uint8Array(32))) };
     await writeKeyring(pending.kr, secret);
-    $('noData').hidden = true; await startSession(secret);
+    $('noData').hidden = true; await startSession(secret, pending.user, pending.kr);
   } catch (err) { msg('No se ha podido crear tu espacio. Revisa las reglas de Firestore.'); console.error(err); }
   finally { busy(false); }
 });
@@ -415,9 +537,196 @@ $('mList').addEventListener('click', async e => {
   if ($('frame').dataset.c === quitado.id) { if (y.courses.length) abrir(y.courses[0].id); else { $('frame').removeAttribute('src'); delete $('frame').dataset.c; } }
 });
 
+/* ---------- perfil ----------
+   Documento cifrado _app__perfil: { docente: {nombre, centro, dpto, esp}, prefs: {tema, letra, inicio, inactiv},
+   acceso, accesoPrev, ultimo: {y, c} }. Nada se guarda en el navegador. */
+const PREFS0 = { tema: 'claro', letra: 100, inicio: 'elegir', inactiv: 0 };
+const NUM_PREFS = ['letra', 'inactiv'];
+let perfil = null, lastAct = Date.now(), perfilTimer = null;
+async function loadPerfil() {
+  const d = await notasStore.get('_app', 'perfil');
+  const p = d.exists && d.data() && typeof d.data() === 'object' ? d.data() : {};
+  perfil = Object.assign({}, p);
+  perfil.docente = Object.assign({ nombre: '', centro: '', dpto: '', esp: '' }, p.docente || {});
+  perfil.prefs = Object.assign({}, PREFS0, p.prefs || {});
+  perfil.accesoPrev = p.acceso || null; perfil.acceso = Date.now();
+  applyPrefs();
+  savePerfil().catch(e => console.error(e));
+}
+const savePerfil = () => (perfil && session) ? notasStore.set('_app', 'perfil', perfil) : Promise.resolve();
+const savePerfilSoon = () => { clearTimeout(perfilTimer); perfilTimer = setTimeout(() => savePerfil().catch(e => console.error(e)), 800); };
+function applyPrefs() {
+  const p = perfil ? perfil.prefs : PREFS0, root = document.documentElement;
+  root.classList.toggle('dark', p.tema === 'oscuro');
+  root.style.setProperty('--zoom', String((+p.letra || 100) / 100));
+  try { const w = $('frame').contentWindow; if (w && w.notasApplyPrefs) w.notasApplyPrefs(); } catch (e) {}
+}
+const fmtFecha = t => new Date(t).toLocaleString('es-ES', { dateStyle: 'full', timeStyle: 'short' });
+function markSegs() {
+  document.querySelectorAll('#perfil .seg[data-pref]').forEach(s => s.querySelectorAll('button').forEach(b => b.classList.toggle('on', String(perfil.prefs[s.dataset.pref]) === b.dataset.v)));
+}
+function openPerfil() {
+  if (!perfil || !session) return;
+  const d = perfil.docente;
+  $('pNombre').value = d.nombre; $('pCentro').value = d.centro; $('pDpto').value = d.dpto; $('pEsp').value = d.esp;
+  ['pSaveMsg', 'pwMsg', 'pBkMsg'].forEach(i => $(i).textContent = '');
+  ['pwCur', 'pwNew', 'pwNew2'].forEach(i => $(i).value = '');
+  $('pwUser').value = session.user; $('pRestore').hidden = true; $('pFile').value = ''; restoreData = null;
+  $('pAcceso').textContent = perfil.accesoPrev ? 'Acceso anterior: ' + fmtFecha(perfil.accesoPrev) + '.' : 'Este es tu primer acceso con el perfil.';
+  markSegs(); $('perfil').hidden = false; $('pClose').focus();
+  calcUso();
+}
+const closePerfil = () => { $('perfil').hidden = true; restoreData = null; };
+$('perfilBtn').addEventListener('click', openPerfil);
+$('yPerfil').addEventListener('click', e => { e.preventDefault(); openPerfil(); });
+$('pClose').addEventListener('click', closePerfil);
+$('perfil').addEventListener('click', e => { if (e.target === $('perfil')) closePerfil(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('perfil').hidden) closePerfil(); });
+
+$('pSave').addEventListener('click', async () => {
+  perfil.docente = { nombre: $('pNombre').value.trim(), centro: $('pCentro').value.trim(), dpto: $('pDpto').value.trim(), esp: $('pEsp').value.trim() };
+  $('pSave').disabled = true; $('pSaveMsg').className = 'okm'; $('pSaveMsg').textContent = '';
+  try { await savePerfil(); $('pSaveMsg').textContent = 'Guardado. Saldrá en los informes la próxima vez que los abras.'; }
+  catch (err) { console.error(err); $('pSaveMsg').className = 'msg'; $('pSaveMsg').textContent = 'No se ha podido guardar. Comprueba la conexión.'; }
+  finally { $('pSave').disabled = false; }
+});
+document.querySelectorAll('#perfil .seg[data-pref]').forEach(s => s.addEventListener('click', e => {
+  const b = e.target.closest('button[data-v]'); if (!b) return;
+  const k = s.dataset.pref; perfil.prefs[k] = NUM_PREFS.includes(k) ? +b.dataset.v : b.dataset.v;
+  if (k === 'inactiv') lastAct = Date.now();
+  markSegs(); applyPrefs(); savePerfilSoon();
+}));
+
+/* Cierre de sesión por inactividad (los cursos avisan de su actividad a través de notasStore.activity). */
+['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(ev => window.addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true, capture: true }));
+setInterval(() => {
+  if (!session || !perfil) return;
+  const min = +perfil.prefs.inactiv || 0;
+  if (min && Date.now() - lastAct > min * 60000) logout('Se ha cerrado la sesión tras ' + (min === 60 ? '1 hora' : min + ' minutos') + ' sin usarla.');
+}, 15000);
+
+/* Cambio de contraseña: el mismo cofre y la misma clave de datos pasan a un llavero nuevo;
+   el antiguo se queda solo con la marca «moved». No hay que volver a cifrar las notas. */
+const isNet = err => err && (err.code === 'permission-denied' || err.code === 'unavailable');
+$('pwForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const say = (t, ok) => { $('pwMsg').className = ok ? 'okm' : 'msg'; $('pwMsg').textContent = t; };
+  const cur = $('pwCur').value, n1 = $('pwNew').value, n2 = $('pwNew2').value;
+  if (!cur || !n1) return say('Escribe la contraseña actual y la nueva.');
+  if (n1.length < 12) return say('La contraseña nueva debe tener 12 caracteres o más.');
+  if (n1 !== n2) return say('Las dos contraseñas nuevas no coinciden.');
+  if (n1 === cur) return say('La contraseña nueva es igual que la actual.');
+  $('pwGo').disabled = true; $('pwGo').textContent = 'Cambiando…'; say('');
+  try {
+    const oldKr = await keyring(creds(session.user, cur));
+    if (oldKr.id !== session.krId) return say('La contraseña actual no es correcta.');
+    const s = await readKeyring(oldKr);
+    if (!s || !s.vault) return say('No se ha podido leer tu llavero. Inténtalo de nuevo.');
+    const newKr = await keyring(creds(session.user, n1));
+    const ex = await readKeyring(newKr).catch(err => { if (isNet(err)) throw err; return null; });
+    if (ex && ex.vault && ex.vault !== s.vault) return say('Esa contraseña ya se usa para otro espacio. Elige otra.');
+    await writeKeyring(newKr, { vault: s.vault, dek: s.dek });
+    const chk = await readKeyring(newKr);
+    if (!chk || chk.vault !== s.vault || chk.dek !== s.dek) throw new Error('verificación del llavero nuevo');
+    await writeKeyring(oldKr, { moved: Date.now() });
+    session.krId = newKr.id;
+    ['pwCur', 'pwNew', 'pwNew2'].forEach(i => $(i).value = '');
+    say('Contraseña cambiada. A partir de ahora entra con la nueva; la anterior ya no sirve.', true);
+  } catch (err) { console.error(err); say('No se ha podido cambiar la contraseña. Comprueba la conexión. Tu contraseña actual sigue funcionando.'); }
+  finally { $('pwGo').disabled = false; $('pwGo').textContent = 'Cambiar la contraseña'; }
+});
+
+/* Copia completa: índice de años y cursos, perfil (datos y preferencias) y el registro de cada curso. */
+const sello = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`; };
+function descargar(nombre, texto) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([texto], { type: 'application/json' })); a.download = nombre;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+async function copiaCompleta() {
+  const list = indice.years.flatMap(y => y.courses);
+  const docs = await Promise.all(list.map(c => notasStore.get(c.id, DOC_PATH[c.engine])));
+  const cursos = {};
+  list.forEach((c, i) => { if (docs[i].exists) cursos[c.id] = { engine: c.engine, data: docs[i].data() }; });
+  return { app: 'APP Notas', tipo: 'copia-completa', v: 1, fecha: new Date().toISOString(), indice, perfil: { docente: perfil.docente, prefs: perfil.prefs }, cursos };
+}
+const bkMsg = (t, ok) => { $('pBkMsg').className = ok ? 'okm' : 'msg'; $('pBkMsg').textContent = t; };
+$('pBackup').addEventListener('click', async () => {
+  $('pBackup').disabled = true; bkMsg('');
+  try { descargar(`copia_completa_APP_Notas_${sello()}.json`, JSON.stringify(await copiaCompleta())); bkMsg('Copia descargada (carpeta Descargas).', true); }
+  catch (err) { console.error(err); bkMsg('No se ha podido preparar la copia. Comprueba la conexión.'); }
+  finally { $('pBackup').disabled = false; }
+});
+let restoreData = null;
+function validarCopia(o) {
+  if (!o || o.tipo !== 'copia-completa' || !o.indice || !Array.isArray(o.indice.years) || !o.cursos || typeof o.cursos !== 'object')
+    return 'Este archivo no es una copia completa de APP Notas. Las copias de un solo curso se restauran dentro del curso: Ajustes → Restaurar desde copia.';
+  for (const y of o.indice.years) {
+    if (!y || typeof y.id !== 'string' || typeof y.name !== 'string' || !Array.isArray(y.courses)) return 'La copia está dañada (años escolares).';
+    for (const c of y.courses) if (!c || !/^[\w-]{1,40}$/.test(c.id || '') || !DOC_PATH[c.engine] || typeof c.name !== 'string') return 'La copia está dañada (cursos).';
+  }
+  for (const k in o.cursos) { const e = o.cursos[k]; if (!e || !e.data || typeof e.data.json !== 'string') return 'La copia está dañada (datos de un curso).'; }
+  return '';
+}
+$('pFile').addEventListener('change', async () => {
+  const f = $('pFile').files[0]; $('pFile').value = ''; bkMsg(''); restoreData = null; $('pRestore').hidden = true;
+  if (!f) return;
+  let o; try { o = JSON.parse(await f.text()); } catch (e) { return bkMsg('El archivo no se puede leer como .json.'); }
+  const err = validarCopia(o); if (err) return bkMsg(err);
+  restoreData = o;
+  const nCursos = o.indice.years.reduce((n, y) => n + y.courses.length, 0);
+  $('pRestore').innerHTML = `<b>Copia del ${ESC(fmtFecha(o.fecha))}</b>: ${o.indice.years.length} año${o.indice.years.length === 1 ? '' : 's'} escolar${o.indice.years.length === 1 ? '' : 'es'} y ${nCursos} curso${nCursos === 1 ? '' : 's'} (${o.indice.years.map(y => ESC(y.name)).join(', ')}).<br>` +
+    `Se sustituirán los datos actuales de esos cursos, la lista de años y cursos, tus datos y tus preferencias. Antes se descargará automáticamente una copia de lo que hay ahora.` +
+    `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="b" type="button" id="pRestoreGo">Restaurar esta copia</button><button class="b sec" type="button" id="pRestoreNo">Cancelar</button></div>`;
+  $('pRestore').hidden = false;
+});
+$('pRestore').addEventListener('click', async e => {
+  if (e.target.id === 'pRestoreNo') { restoreData = null; $('pRestore').hidden = true; return; }
+  if (e.target.id !== 'pRestoreGo' || !restoreData) return;
+  const b = e.target;
+  if (!b.classList.contains('arm')) { b.classList.add('arm'); b.textContent = 'Pulsa otra vez para confirmar'; return; }   // confirmación dentro de la página
+  const o = restoreData; b.disabled = true; b.textContent = 'Restaurando…'; bkMsg('');
+  try {
+    descargar(`copia_completa_APP_Notas_antes_de_restaurar_${sello()}.json`, JSON.stringify(await copiaCompleta()));
+    $('frame').removeAttribute('src'); delete $('frame').dataset.c;   // que ningún curso abierto guarde encima
+    for (const y of o.indice.years) for (const c of y.courses) { const d = o.cursos[c.id]; if (d) await notasStore.set(c.id, DOC_PATH[c.engine], d.data); }
+    indice = { v: 1, years: o.indice.years }; await saveIndex();
+    if (o.perfil) {
+      perfil.docente = Object.assign({ nombre: '', centro: '', dpto: '', esp: '' }, o.perfil.docente || {});
+      perfil.prefs = Object.assign({}, PREFS0, o.perfil.prefs || {});
+    }
+    delete perfil.ultimo; await savePerfil(); applyPrefs();
+    closePerfil(); showYears();
+  } catch (err) { console.error(err); bkMsg('No se ha podido terminar la restauración. Comprueba la conexión y vuelve a intentarlo con el mismo archivo.'); b.disabled = false; b.textContent = 'Restaurar esta copia'; b.classList.remove('arm'); }
+});
+
+/* Espacio usado por el registro de cada curso (límite de Firestore: 1 MiB por documento). */
+const LIMITE = 1048576;
+const kb = n => (n / 1024).toLocaleString('es-ES', { maximumFractionDigits: n < 10240 ? 1 : 0 }) + ' KB';
+async function calcUso() {
+  $('pUso').innerHTML = '<span class="small">Calculando…</span>';
+  try {
+    const rows = await Promise.all(indice.years.map(async y => ({ y, cs: await Promise.all(y.courses.map(async c => {
+      const s = await fsGet(dataPath(c.id, DOC_PATH[c.engine]));
+      return { c, n: s ? (s.ct || '').length + (s.iv || '').length + 100 : 0 };
+    })) })));
+    $('pUso').innerHTML = rows.map(({ y, cs }) => `<div class="yr">${ESC(y.name)}</div>` + (cs.length ? cs.map(({ c, n }) => {
+      const pct = Math.min(100, n / LIMITE * 100), cls = pct >= 80 ? 'lleno' : pct >= 50 ? 'alto' : '';
+      return `<span class="nm">${ESC(c.name)}</span><span class="n">${n ? kb(n) : 'vacío'}</span><div class="bar ${cls}" title="${pct.toLocaleString('es-ES', { maximumFractionDigits: 1 })} % de 1 MB"><i style="width:${Math.max(pct, n ? 1 : 0)}%"></i></div>`
+        + (pct >= 80 ? `<span class="msg" style="grid-column:1/-1;margin:0">Este curso está cerca del límite: borra instrumentos o notas antiguas que ya no necesites.</span>` : '');
+    }).join('') : '<span class="small" style="grid-column:1/-1">Sin cursos.</span>')).join('');
+  } catch (err) { console.error(err); $('pUso').innerHTML = '<span class="msg" style="grid-column:1/-1">No se ha podido calcular. Comprueba la conexión.</span>'; }
+}
+
 /* ---------- aplicación ---------- */
-function logout() { session = null; pending = null; indice = null; yearId = null; $('modal').hidden = true; $('frame').removeAttribute('src'); delete $('frame').dataset.c; $('noData').hidden = true; msg(''); show('login'); $('user').focus(); }
-$('salir').addEventListener('click', logout);
+function logout(reason) {
+  session = null; pending = null; indice = null; yearId = null; perfil = null; restoreData = null; clearTimeout(perfilTimer);
+  $('modal').hidden = true; $('perfil').hidden = true; $('frame').removeAttribute('src'); delete $('frame').dataset.c;
+  ['pwCur', 'pwNew', 'pwNew2', 'pNombre', 'pCentro', 'pDpto', 'pEsp'].forEach(i => $(i).value = '');
+  $('pUso').innerHTML = ''; $('pRestore').innerHTML = '';
+  applyPrefs(); $('noData').hidden = true; msg(typeof reason === 'string' ? reason : ''); show('login'); $('user').focus();
+}
+$('salir').addEventListener('click', () => logout());
 window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.type === 'notas:logout') logout(); });
 
 function abrir(id) {
@@ -429,6 +738,7 @@ function abrir(id) {
   const src = 'cursos/' + c.engine + '.html?v=__BUILD__' + (c.id !== c.engine ? '&c=' + encodeURIComponent(c.id) : '');
   if ($('frame').getAttribute('src') !== src) $('frame').setAttribute('src', src);
   $('frame').dataset.c = c.id;
+  if (perfil && (!perfil.ultimo || perfil.ultimo.c !== c.id)) { perfil.ultimo = { y: yearId, c: c.id }; savePerfilSoon(); }
 }
 $('curso').addEventListener('change', function () { if (this.value === '__nuevo') openModal(); else abrir(this.value); });
 window.addEventListener('hashchange', () => { if (!$('app').hidden && yearId) abrir(location.hash.slice(1)); });

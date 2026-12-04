@@ -689,7 +689,7 @@ function viewResumen(g){
   const used = usedCriteria(g, u.period, u.cum, filt), anyTie = rows.some(r => r.tie);
   const crits = g.criteria.filter(c => u.showAll || used.has(c.code)).sort((a,b) => critNum(a.code) - critNum(b.code));
   const saName = filt ? (g.sas.find(s => s.id === u.saFilter) || {}).name : '';
-  let h = `<div class="printhead"><h2>${esc(g.name)} · ${esc(g.subject||'')} · ${perName(u.period)} evaluación${saName ? ' · ' + esc(saName) : ''}</h2><div class="muted">Procedimiento por criterio: ${PROCS[g.proc]}. Calificación de la evaluación: ${g.calProc === 'mediana' ? 'mediana de los niveles de los criterios (empate entre los dos centrales: el mayor)' : 'nivel que más se repite entre los criterios; en caso de empate, el desempate lo decide el docente (mientras no lo decide, se toma provisionalmente el mayor)'}.${g.minOn ? ` Solo cuentan los criterios con al menos ${g.minN} evidencias.` : ''}</div></div>`;
+  let h = `<div class="printhead">${window.DOC_LINE ? DOC_LINE() : ''}<h2>${esc(g.name)} · ${esc(g.subject||'')} · ${perName(u.period)} evaluación${saName ? ' · ' + esc(saName) : ''}</h2><div class="muted">Procedimiento por criterio: ${PROCS[g.proc]}. Calificación de la evaluación: ${g.calProc === 'mediana' ? 'mediana de los niveles de los criterios (empate entre los dos centrales: el mayor)' : 'nivel que más se repite entre los criterios; en caso de empate, el desempate lo decide el docente (mientras no lo decide, se toma provisionalmente el mayor)'}.${g.minOn ? ` Solo cuentan los criterios con al menos ${g.minN} evidencias.` : ''}</div></div>`;
   h += `<div class="noprint"><h2>Resumen de la evaluación</h2><p class="hint">Se calcula solo a partir de los niveles que registras en cada instrumento. Pulsa un nivel para ver sus evidencias, o un nombre para ver todo el alumno/a.</p>
   <div class="card"><div class="row">
    <label class="f">Evaluación<select data-chg="period">${[1,2,3].map(p => `<option value="${p}" ${p===u.period?'selected':''}>${p}.ª evaluación</option>`).join('')}</select></label>
@@ -871,7 +871,7 @@ function critRows(g, r){ return [...g.criteria].sort((a,b) => critNum(a.code) - 
 function commentOf(g, sid, p){ return ((g.comments || {})[sid] || {})[p] || ''; }
 function reportBlock(g, r, opt, file){
   const u = state.ui, cs = critRows(g, r), com = commentOf(g, r.st.id, u.period);
-  let h = `<section class="rep"><h2>${esc(r.st.name)}</h2><div class="muted">${esc(g.name)} · ${esc(g.subject || '')} · ${perName(u.period)} evaluación${u.cum && u.period > 1 ? ' (acumulativa)' : ''}</div>
+  let h = `<section class="rep">${window.DOC_LINE ? DOC_LINE() : ''}<h2>${esc(r.st.name)}</h2><div class="muted">${esc(g.name)} · ${esc(g.subject || '')} · ${perName(u.period)} evaluación${u.cum && u.period > 1 ? ' (acumulativa)' : ''}</div>
   <p style="margin:10px 0"><b>Calificación de la evaluación:</b> ${r.final ? `<span class="chip lv-${r.final}">${r.final}</span> ${LVNAME[r.final]}` : (r.insuf ? '<span class="muted">sin evidencias suficientes todavía</span>' : '<span class="muted">sin calificar todavía</span>')}</p>`;
   if (!cs.length) h += '<p class="muted">Todavía no hay criterios con nivel en esta evaluación.</p>';
   else h += `<table style="width:100%"><thead><tr><th>CE</th><th class="l">Criterio de evaluación</th><th>Nivel</th>${opt ? '<th class="l">Qué significa este nivel</th>' : ''}</tr></thead><tbody>${cs.map(c => {

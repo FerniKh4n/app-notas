@@ -21,6 +21,34 @@
   /* Datos del curso (currículo elegido y nombre del grupo) para que la app empiece con sus criterios. */
   try { window.CURSO_INFO = (store && store.info) ? store.info(CURSO) : null; } catch (e) { window.CURSO_INFO = null; }
 
+  /* Perfil (página principal): tema, tamaño de letra, datos del docente y aviso de actividad. */
+  var DARK = '@media screen{html{background:#10141B!important;filter:invert(.9) hue-rotate(180deg)!important}' +
+    'img,video,picture{filter:invert(1) hue-rotate(180deg)}}';
+  window.notasApplyPrefs = function () {
+    var p = null; try { p = store && store.prefs ? store.prefs() : null; } catch (e) { p = null; }
+    var s = document.getElementById('notas-prefs');
+    if (!s) { s = document.createElement('style'); s.id = 'notas-prefs'; (document.head || document.documentElement).appendChild(s); }
+    var z = p && +p.letra > 100 ? +p.letra / 100 : 1;
+    s.textContent = (z !== 1 ? '@media screen{body{zoom:' + z + '}}' : '') + (p && p.tema === 'oscuro' ? DARK : '');
+  };
+  window.notasApplyPrefs();
+  /* Línea con el centro, el departamento y el docente para la cabecera de informes e impresiones. */
+  window.DOC_LINE = function () {
+    var d = null; try { d = store && store.docente ? store.docente() : null; } catch (e) { d = null; }
+    if (!d) return '';
+    var e = function (x) { return String(x).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); };
+    var parts = [];
+    if (d.centro) parts.push(e(d.centro));
+    if (d.dpto) parts.push('Departamento: ' + e(d.dpto));
+    if (d.nombre) parts.push('Docente: ' + e(d.nombre) + (d.esp ? ' (' + e(d.esp) + ')' : ''));
+    else if (d.esp) parts.push('Especialidad: ' + e(d.esp));
+    return parts.length ? '<div class="docline" style="font-size:12px;color:#5B6678;margin:0 0 4px">' + parts.join(' · ') + '</div>' : '';
+  };
+  if (store && store.activity) {   // para el cierre de sesión por inactividad
+    var lastPing = 0, ping = function () { var n = Date.now(); if (n - lastPing > 5000) { lastPing = n; try { store.activity(); } catch (e) {} } };
+    ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) { window.addEventListener(ev, ping, { passive: true, capture: true }); });
+  }
+
   /* Modo sin conexión (?sin-conexion, o abierto como archivo desde el ordenador):
      los datos solo viven en la memoria de esta página. Se cargan con Ajustes → Restaurar desde copia
      y se guardan con Ajustes → Descargar copia. Al cerrar o recargar se pierden. */

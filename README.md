@@ -32,6 +32,13 @@ gh secret set FIREBASE_CONFIG -R FerniKh4n/app-notas
 
 ## Cambiar la contraseña
 
+**Desde la web:** Perfil → Cambiar la contraseña. La clave de datos pasa a un llavero nuevo (derivado de
+la contraseña nueva) y el llavero antiguo se queda solo con una marca «moved», así que la contraseña
+anterior deja de funcionar aunque siga coincidiendo con `auth.json`. El login acepta una contraseña si
+coincide con `auth.json` **o** si tiene llavero propio. No hace falta tocar GitHub.
+
+**Desde GitHub** (también sirve):
+
 ```powershell
 gh secret set APP_PASSWORD -R FerniKh4n/app-notas
 ```
@@ -46,6 +53,18 @@ Si se olvida la contraseña y no hay copia .json, los datos no se pueden recuper
 ## Copias de seguridad
 
 Dentro de cada curso: **Ajustes → Descargar copia de seguridad (.json)** y **Restaurar desde copia…**.
+
+Todo de una vez: **Perfil → Descargar copia completa** (todos los años y cursos, datos del docente y
+preferencias). **Restaurar copia completa…** descarga antes una copia de lo actual y después sustituye
+los datos. Las copias completas no se abren en el modo sin conexión: allí se usan las de cada curso.
+
+## Perfil
+
+Documento cifrado `_app__perfil`: datos del docente (salen en la cabecera de los informes e impresiones),
+tema claro/oscuro, tamaño de letra, qué se abre al entrar, cierre de sesión por inactividad y fecha del
+acceso anterior. En los cursos, el tema y la letra los aplica `claude-shim.js` (el modo oscuro invierte
+los colores en pantalla; al imprimir se usan los normales). También muestra el espacio usado por cada
+curso frente al límite de 1 MiB por documento de Firestore.
 
 ## Probar en local
 

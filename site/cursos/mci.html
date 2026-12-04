@@ -463,7 +463,7 @@ function viewResumen(g){
   const rows = summary(g, u.period, u.cum, g.proc);
   const used = usedCriteria(g, u.period, u.cum);
   const crits = g.criteria.filter(c => u.showAll || used.has(c.code)).sort((a,b) => critNum(a.code) - critNum(b.code));
-  let h = `<div class="printhead"><h2>${esc(g.name)} · ${esc(g.subject||'')} · ${perName(u.period)} evaluación</h2><div class="muted">Nota de cada criterio: ${PROCS[g.proc]}. Calificación de la evaluación: ${evalText(g)}.</div></div>`;
+  let h = `<div class="printhead">${window.DOC_LINE ? DOC_LINE() : ''}<h2>${esc(g.name)} · ${esc(g.subject||'')} · ${perName(u.period)} evaluación</h2><div class="muted">Nota de cada criterio: ${PROCS[g.proc]}. Calificación de la evaluación: ${evalText(g)}.</div></div>`;
   h += `<div class="noprint"><h2>Resumen de la evaluación</h2><p class="hint">Se calcula solo a partir de las notas que registras en cada instrumento. Pulsa una nota para ver sus evidencias, o un nombre para ver todo el alumno/a.</p>
   <div class="card"><div class="row">
    <label class="f">Evaluación<select data-chg="period">${[1,2,3].map(p => `<option value="${p}" ${p===u.period?'selected':''}>${p}.ª evaluación</option>`).join('')}</select></label>
@@ -716,7 +716,7 @@ function critRows(g, r){ return [...g.criteria].sort((a,b) => critNum(a.code) - 
 function commentOf(g, sid, p){ return ((g.comments || {})[sid] || {})[p] || ''; }
 function reportBlock(g, r, opt, file){
   const u = state.ui, cs = critRows(g, r), com = commentOf(g, r.st.id, u.period);
-  let h = `<section class="rep"><h2>${esc(r.st.name)}</h2><div class="muted">${esc(g.name)} · ${esc(g.subject || '')} · ${perName(u.period)} evaluación${u.cum && u.period > 1 ? ' (acumulativa)' : ''}</div>
+  let h = `<section class="rep">${window.DOC_LINE ? DOC_LINE() : ''}<h2>${esc(r.st.name)}</h2><div class="muted">${esc(g.name)} · ${esc(g.subject || '')} · ${perName(u.period)} evaluación${u.cum && u.period > 1 ? ' (acumulativa)' : ''}</div>
   <p style="margin:10px 0"><b>Calificación de la evaluación:</b> ${has(r.final) ? `<span class="chip lv-${bc(r.final)}" style="font-size:15px">${r.final}</span> <span class="muted">(sobre 10)</span>` : '<span class="muted">sin calificar todavía</span>'}</p>`;
   if (!cs.length) h += '<p class="muted">Todavía no hay criterios con nota en esta evaluación.</p>';
   else h += `<table style="width:100%"><thead><tr><th>CE</th><th class="l">Criterio de evaluación</th><th>Nota</th>${opt ? '<th class="l">Qué significa este tramo</th>' : ''}</tr></thead><tbody>${cs.map(c => {
