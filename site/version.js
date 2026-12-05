@@ -1,0 +1,33 @@
+/* Versión de APP Notas y novedades. Al publicar un cambio: subir el número y añadir una entrada arriba. */
+window.APP_VERSION = {
+  v: '1.5',
+  fecha: '2026-12-05',
+  novedades: [
+    { v: '1.5', fecha: '2026-12-05', cambios: [
+      'Número de versión visible y esta lista de novedades.'
+    ] },
+    { v: '1.4', fecha: '2026-12-05', cambios: [
+      'Informes con el logo del centro arriba a la derecha, el año escolar y la fecha.',
+      'Evolución de la calificación en la 1.ª, 2.ª y 3.ª evaluación.',
+      'Qué tiene que reforzar, con recomendaciones, y entregas pendientes.',
+      'Pie con la atención a familias y la firma del docente (también escaneada).'
+    ] },
+    { v: '1.3', fecha: '2026-12-04', cambios: [
+      'Perfil: tus datos, modo oscuro, tamaño de letra y qué se abre al entrar.',
+      'Cierre de sesión por inactividad y cambio de contraseña desde la web.',
+      'Copia de seguridad completa y espacio usado por cada curso.'
+    ] },
+    { v: '1.2', fecha: '2026-12-04', cambios: [
+      'Años escolares: elegir el año al entrar y crear el siguiente copiando criterios y ajustes.',
+      'Cursos nuevos de ESO o Bachillerato con los criterios de 15 materias del currículo de Canarias.',
+      'Modo sin conexión con tus copias .json e icono de la aplicación.'
+    ] },
+    { v: '1.1', fecha: '2026-12-03', cambios: [
+      'ESO: desempate manual de la calificación de la evaluación, en su propia columna del Resumen.',
+      'El navegador ya no muestra versiones antiguas de los cursos.'
+    ] },
+    { v: '1.0', fecha: '2026-12-01', cambios: [
+      'Una sola web con los tres cursos, login propio y datos cifrados en Firestore.'
+    ] }
+  ]
+};

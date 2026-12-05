@@ -63,6 +63,16 @@ select.f2,input.f2,textarea.f2{font:inherit;font-size:14px;padding:8px;border:1p
 .clist li span{flex:1}
 button.mini{font:inherit;font-size:12px;border:1px solid #D9A3A0;background:#fff;color:var(--err);border-radius:5px;padding:3px 9px;cursor:pointer}
 button.mini.arm{background:var(--err);color:#fff}
+/* Versión y novedades */
+#novedades{position:fixed;inset:0;background:rgba(20,39,72,.45);display:flex;align-items:flex-start;justify-content:center;padding:30px 16px;overflow:auto;z-index:12}
+#novedades .card{max-width:560px;zoom:var(--zoom,1)}
+#novLista h3{font-size:15px;color:var(--navy);margin:14px 0 4px}
+#novLista h3 small{font-weight:400;color:var(--mut);font-size:12px;margin-left:6px}
+#novLista ul{margin:0;padding-left:20px;font-size:13px;line-height:1.5}
+header.bar a.verlink{color:#fff;opacity:.7;font-size:12px;text-decoration:none}
+header.bar a.verlink:hover{opacity:1;text-decoration:underline}
+html.dark #novedades{background:rgba(0,0,0,.6)}
+html.dark #novLista h3{color:#AFC6F0}
 /* Perfil */
 #perfil{position:fixed;inset:0;background:rgba(20,39,72,.45);display:flex;align-items:flex-start;justify-content:center;padding:30px 16px;overflow:auto;z-index:11}
 #perfil .card{max-width:560px}
@@ -107,6 +117,7 @@ html.dark .okm{color:#7FD08F}
 html.dark iframe{background:#10141B}
 </style>
 <script src="curriculos.js?v=__BUILD__"></script>
+<script src="version.js?v=__BUILD__"></script>
 </head>
 <body>
 
@@ -131,6 +142,7 @@ html.dark iframe{background:#10141B}
     <button class="b" id="go" type="submit">Entrar</button>
     <p class="small">Por seguridad no se guarda nada en este navegador: al recargar o cerrar la página hay que volver a entrar.</p>
     <p class="small">¿No funciona la conexión con tus datos? <a href="sin-conexion.html">Trabajar sin conexión con tu copia (.json)</a></p>
+    <p class="small" style="text-align:center"><a href="#" class="verlink"></a></p>
   </form>
 </section>
 
@@ -149,13 +161,13 @@ html.dark iframe{background:#10141B}
       <p class="msg" id="yMsg" role="alert"></p>
       <button class="b" id="yCreate" type="button">Crear año escolar</button>
     </div>
-    <p class="small"><a href="#" id="yPerfil">Perfil</a> · <a href="#" id="ySalir">Salir</a></p>
+    <p class="small"><a href="#" id="yPerfil">Perfil</a> · <a href="#" id="ySalir">Salir</a> · <a href="#" class="verlink"></a></p>
   </div>
 </section>
 
 <section id="app" hidden>
   <header class="bar">
-    <div class="logo">N</div><b class="t">APP Notas</b>
+    <div class="logo">N</div><b class="t">APP Notas</b><a href="#" class="verlink t" data-corto="1"></a>
     <button id="anio" type="button" title="Cambiar de año escolar"></button>
     <label><span>Curso:</span><select id="curso" aria-label="Curso"></select></label>
     <div class="sp"></div>
@@ -258,8 +270,38 @@ html.dark iframe{background:#10141B}
       <div id="pUso" class="uso"></div>
       <p class="small" style="margin-top:8px">Cada curso puede ocupar hasta 1 MB (unas 1 000 KB). Las copias .json no cuentan.</p>
     </div>
+    <p class="small" style="text-align:center"><a href="#" class="verlink"></a></p>
   </div>
 </div>
+
+<div id="novedades" hidden role="dialog" aria-modal="true" aria-labelledby="novTitle">
+  <div class="card">
+    <div class="phead"><h1 id="novTitle">Novedades</h1><button type="button" class="x" id="novClose" aria-label="Cerrar">✕</button></div>
+    <div id="novLista"></div>
+  </div>
+</div>
+<script>
+/* Versión visible (enlaces .verlink) y ventana de novedades. Script normal: funciona aunque falle la conexión. */
+(function () {
+  var V = window.APP_VERSION; if (!V) return;
+  var fmt = function (f) { var p = f.split('-'); return +p[2] + '/' + +p[1] + '/' + p[0]; };
+  var esc = function (x) { return String(x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  document.querySelectorAll('.verlink').forEach(function (a) {
+    a.textContent = (a.dataset.corto ? 'v' : 'Versión ') + V.v + (a.dataset.corto ? '' : ' · ' + fmt(V.fecha));
+    a.title = 'Novedades de APP Notas';
+  });
+  var box = document.getElementById('novedades');
+  document.getElementById('novLista').innerHTML = V.novedades.map(function (n) {
+    return '<h3>Versión ' + esc(n.v) + ' <small>' + fmt(n.fecha) + '</small></h3><ul>' + n.cambios.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>';
+  }).join('');
+  var abrir = function (e) { e.preventDefault(); box.hidden = false; document.getElementById('novClose').focus(); };
+  var cerrar = function () { box.hidden = true; };
+  document.querySelectorAll('.verlink').forEach(function (a) { a.addEventListener('click', abrir); });
+  document.getElementById('novClose').addEventListener('click', cerrar);
+  box.addEventListener('click', function (e) { if (e.target === box) cerrar(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !box.hidden) cerrar(); });
+})();
+</script>
 
 <script type="module">
 /* ============================================================

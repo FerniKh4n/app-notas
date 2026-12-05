@@ -35,6 +35,9 @@ p.small{color:#5B6678;font-size:12px}
   <a class="c" href="cursos/mma.html?sin-conexion&v=__BUILD__">ESO (IN–SB) · incluye 4.º ESO MMA</a>
   <a class="c" href="cursos/uec.html?sin-conexion&v=__BUILD__">1.º ESO · Tecnología y Digitalización (UEC)</a>
   <p class="small">Funciona también sin internet abriendo este archivo (sin-conexion.html) desde la carpeta de la app en tu ordenador. <a href="index.html">Volver al inicio de sesión</a></p>
+  <p class="small" id="ver" style="text-align:center"></p>
 </main>
+<script src="version.js?v=__BUILD__"></script>
+<script>(function(){var V=window.APP_VERSION;if(!V)return;var p=V.fecha.split("-");document.getElementById("ver").textContent="Versión "+V.v+" · "+(+p[2])+"/"+(+p[1])+"/"+p[0];})();</script>
 </body>
 </html>

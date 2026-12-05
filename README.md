@@ -103,3 +103,9 @@ cursos…») se crean cursos nuevos eligiendo ESO o Bachillerato y la materia: s
 desde `site/curriculos.js` (generado a partir de los PDF del currículo de Canarias). La ESO usa la app
 de 4.º MMA (IN–SB) y el Bachillerato la de 1.º MCI (0–10). «+ Nuevo año escolar» copia los cursos que
 elijas con sus criterios y ajustes, pero sin alumnado ni notas. Quitar un curso no borra sus datos.
+
+## Versiones
+
+`site/version.js` guarda el número de versión, la fecha y las novedades. Se ve en el login, en la
+pantalla de años, en la barra superior («v1.5») y al pie de Perfil; al pulsarlo se abre «Novedades».
+**En cada cambio publicado:** subir el número (1.5 → 1.6…) y añadir una entrada arriba de `novedades`.
