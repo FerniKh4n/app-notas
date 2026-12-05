@@ -51,7 +51,7 @@ iframe{flex:1;width:100%;border:0;background:var(--bg)}
 .box{border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:12px;background:#FAFBFD}
 .box h3{margin:0 0 8px;font-size:14px;color:var(--navy)}
 .chk{display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0}
-select.f2,input.f2{font:inherit;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:6px;width:100%;background:#fff;color:var(--txt)}
+select.f2,input.f2,textarea.f2{font:inherit;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:6px;width:100%;background:#fff;color:var(--txt)}
 .seg{display:flex;gap:6px;margin-bottom:12px}
 .seg button{flex:1;font:inherit;font-weight:700;border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:6px;padding:9px;cursor:pointer}
 .seg button.on{background:var(--navy);color:#fff}
@@ -77,6 +77,10 @@ button.x:hover{background:#EAF0FA}
 #perfil label.b{display:inline-block;font:inherit;font-weight:700;border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:6px;padding:8px 14px;cursor:pointer;margin-top:6px}
 .two{display:flex;gap:10px;flex-wrap:wrap}.two>*{flex:1 1 180px}
 .okm{min-height:16px;font-size:13px;color:#1E7B34;margin:6px 0 0}
+.logobox{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 8px}
+.logoprev{width:150px;height:70px;border:1px dashed var(--line);border-radius:6px;background:#fff;display:grid;place-items:center;color:var(--mut);font-size:12px;text-align:center;padding:4px}
+.logoprev img{max-width:100%;max-height:100%}
+#perfil .logobox label.b,#perfil .logobox button.b{margin-top:0}
 .uso{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:center;font-size:13px}
 .uso .nm{grid-column:1/-1;margin-top:6px;overflow-wrap:anywhere}
 .uso .yr{grid-column:1/-1;font-weight:700;color:var(--navy);margin-top:6px}
@@ -87,7 +91,7 @@ header.bar,#years .card,#modal .card,#perfil .card{zoom:var(--zoom,1)}
 /* Modo oscuro (página principal; los cursos lo aplican desde claude-shim.js) */
 html.dark{--bg:#10151E;--line:#344157;--txt:#E2E7EF;--mut:#A3AEC0;--err:#FF8A80;color-scheme:dark}
 html.dark .card,html.dark .ylist button,html.dark .seg button,html.dark button.b.sec,html.dark button.mini,html.dark #perfil label.b{background:#1A2130}
-html.dark input[type=text],html.dark input[type=password],html.dark select.f2,html.dark input.f2{background:#121822;color:var(--txt)}
+html.dark input[type=text],html.dark input[type=password],html.dark select.f2,html.dark input.f2,html.dark textarea.f2{background:#121822;color:var(--txt)}
 html.dark .box{background:#151B27}
 html.dark h1,html.dark .box h3,html.dark .ylist button,html.dark .seg button,html.dark button.b.sec,html.dark #perfil label.b,html.dark .uso .yr,html.dark a{color:#AFC6F0}
 html.dark .seg button,html.dark #perfil label.b{border-color:#4A6AA8}
@@ -193,8 +197,23 @@ html.dark iframe{background:#10141B}
         <label class="f">Departamento<input type="text" id="pDpto" class="f2" autocomplete="off"></label>
         <label class="f">Especialidad<input type="text" id="pEsp" class="f2" autocomplete="off"></label>
       </div>
+      <label class="f">Atención a familias (sale al pie de los informes)<textarea id="pAtencion" class="f2" rows="2" style="resize:vertical;font:inherit"></textarea></label>
       <button class="b" id="pSave" type="button">Guardar datos</button>
       <p class="okm" id="pSaveMsg" role="status"></p>
+      <div class="lbl" style="margin-top:12px">Logo del centro (sale arriba a la derecha en los informes)</div>
+      <div class="logobox">
+        <div class="logoprev" id="pLogoPrev">Sin logo</div>
+        <label class="b">Elegir imagen…<input type="file" id="pLogoFile" accept="image/png,image/jpeg,image/webp" hidden></label>
+        <button class="b sec" id="pLogoDel" type="button">Quitar</button>
+      </div>
+      <p class="okm" id="pLogoMsg" role="status"></p>
+      <div class="lbl" style="margin-top:12px">Firma escaneada (opcional: si no hay, queda un hueco para firmar a mano)</div>
+      <div class="logobox">
+        <div class="logoprev" id="pFirmaPrev">Sin firma</div>
+        <label class="b">Elegir imagen…<input type="file" id="pFirmaFile" accept="image/png,image/jpeg,image/webp" hidden></label>
+        <button class="b sec" id="pFirmaDel" type="button">Quitar</button>
+      </div>
+      <p class="okm" id="pFirmaMsg" role="status"></p>
     </div>
 
     <div class="box">
@@ -339,10 +358,15 @@ window.notasStore = {
     await fsSet(dataPath(curso, path), await seal(session.key, enc.encode(JSON.stringify(data))));
   },
   /* Datos del curso para la app (currículo y grupo de los cursos creados en el selector). */
-  info(curso) { const c = findCourse(curso); return c ? { cur: c.cur || '', grupo: c.grupo || '', name: c.name } : null; },
+  info(curso) {
+    for (const y of (indice ? indice.years : [])) { const c = y.courses.find(x => x.id === curso); if (c) return { cur: c.cur || '', grupo: c.grupo || '', name: c.name, anio: y.name }; }
+    return null;
+  },
   /* Perfil: preferencias de aspecto, datos del docente (informes) y aviso de actividad (cierre por inactividad). */
   prefs: () => perfil ? perfil.prefs : null,
   docente: () => perfil ? perfil.docente : null,
+  logo: () => perfil ? perfil.logo || null : null,
+  firma: () => perfil ? perfil.firma || null : null,
   activity: () => { lastAct = Date.now(); }
 };
 /* user: usuario en minúsculas; kr: llavero con el que se ha entrado (para cambiar la contraseña). */
@@ -540,6 +564,7 @@ $('mList').addEventListener('click', async e => {
 /* ---------- perfil ----------
    Documento cifrado _app__perfil: { docente: {nombre, centro, dpto, esp}, prefs: {tema, letra, inicio, inactiv},
    acceso, accesoPrev, ultimo: {y, c} }. Nada se guarda en el navegador. */
+const ATENCION0 = 'Miércoles de 10:00 a 11:00 y por las tardes de 17:00 a 18:00 (según el horario escolar).';
 const PREFS0 = { tema: 'claro', letra: 100, inicio: 'elegir', inactiv: 0 };
 const NUM_PREFS = ['letra', 'inactiv'];
 let perfil = null, lastAct = Date.now(), perfilTimer = null;
@@ -547,7 +572,7 @@ async function loadPerfil() {
   const d = await notasStore.get('_app', 'perfil');
   const p = d.exists && d.data() && typeof d.data() === 'object' ? d.data() : {};
   perfil = Object.assign({}, p);
-  perfil.docente = Object.assign({ nombre: '', centro: '', dpto: '', esp: '' }, p.docente || {});
+  perfil.docente = Object.assign({ nombre: '', centro: '', dpto: '', esp: '', atencion: ATENCION0 }, p.docente || {});
   perfil.prefs = Object.assign({}, PREFS0, p.prefs || {});
   perfil.accesoPrev = p.acceso || null; perfil.acceso = Date.now();
   applyPrefs();
@@ -568,8 +593,9 @@ function markSegs() {
 function openPerfil() {
   if (!perfil || !session) return;
   const d = perfil.docente;
-  $('pNombre').value = d.nombre; $('pCentro').value = d.centro; $('pDpto').value = d.dpto; $('pEsp').value = d.esp;
-  ['pSaveMsg', 'pwMsg', 'pBkMsg'].forEach(i => $(i).textContent = '');
+  $('pNombre').value = d.nombre; $('pCentro').value = d.centro; $('pDpto').value = d.dpto; $('pEsp').value = d.esp; $('pAtencion').value = d.atencion || '';
+  ['pSaveMsg', 'pwMsg', 'pBkMsg', 'pLogoMsg', 'pFirmaMsg'].forEach(i => $(i).textContent = '');
+  showLogo();
   ['pwCur', 'pwNew', 'pwNew2'].forEach(i => $(i).value = '');
   $('pwUser').value = session.user; $('pRestore').hidden = true; $('pFile').value = ''; restoreData = null;
   $('pAcceso').textContent = perfil.accesoPrev ? 'Acceso anterior: ' + fmtFecha(perfil.accesoPrev) + '.' : 'Este es tu primer acceso con el perfil.';
@@ -584,12 +610,72 @@ $('perfil').addEventListener('click', e => { if (e.target === $('perfil')) close
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('perfil').hidden) closePerfil(); });
 
 $('pSave').addEventListener('click', async () => {
-  perfil.docente = { nombre: $('pNombre').value.trim(), centro: $('pCentro').value.trim(), dpto: $('pDpto').value.trim(), esp: $('pEsp').value.trim() };
+  perfil.docente = { nombre: $('pNombre').value.trim(), centro: $('pCentro').value.trim(), dpto: $('pDpto').value.trim(), esp: $('pEsp').value.trim(), atencion: $('pAtencion').value.trim() };
   $('pSave').disabled = true; $('pSaveMsg').className = 'okm'; $('pSaveMsg').textContent = '';
   try { await savePerfil(); $('pSaveMsg').textContent = 'Guardado. Saldrá en los informes la próxima vez que los abras.'; }
   catch (err) { console.error(err); $('pSaveMsg').className = 'msg'; $('pSaveMsg').textContent = 'No se ha podido guardar. Comprueba la conexión.'; }
   finally { $('pSave').disabled = false; }
 });
+/* Logo del centro y firma escaneada: se recortan los márgenes blancos o transparentes y se reducen
+   (máx. 400 px) antes de guardarlos, cifrados, dentro del perfil. Nunca se suben al repositorio.
+   En la firma, además, el fondo claro del papel se vuelve transparente. */
+const LOGO_RE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/;
+const IMGS = {
+  logo: { prev: 'pLogoPrev', file: 'pLogoFile', del: 'pLogoDel', msg: 'pLogoMsg', vacio: 'Sin logo', alt: 'Logo del centro', ok: 'Logo guardado', fuera: 'Logo quitado.' },
+  firma: { prev: 'pFirmaPrev', file: 'pFirmaFile', del: 'pFirmaDel', msg: 'pFirmaMsg', vacio: 'Sin firma', alt: 'Firma', ok: 'Firma guardada', fuera: 'Firma quitada.', transparente: true }
+};
+function showImg(k) {
+  const o = IMGS[k], l = perfil && perfil[k];
+  $(o.prev).innerHTML = l && LOGO_RE.test(l) ? `<img src="${l}" alt="${o.alt}">` : o.vacio;
+  $(o.del).hidden = !l;
+}
+function showLogo() { showImg('logo'); showImg('firma'); }
+async function prepararLogo(file, transparente) {
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('imagen')); i.src = URL.createObjectURL(file); });
+  const W = img.naturalWidth, H = img.naturalHeight;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0); URL.revokeObjectURL(img.src);
+  const px = x.getImageData(0, 0, W, H).data;
+  let top = H, left = W, right = -1, bottom = -1;
+  for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++) {
+    const k = (yy * W + xx) * 4, a = px[k + 3];
+    if (a > 16 && !(px[k] > 235 && px[k + 1] > 235 && px[k + 2] > 235)) { if (xx < left) left = xx; if (xx > right) right = xx; if (yy < top) top = yy; if (yy > bottom) bottom = yy; }
+  }
+  if (right < 0) throw new Error('vacía');
+  const pad = Math.round(Math.max(right - left, bottom - top) * 0.02);
+  left = Math.max(0, left - pad); top = Math.max(0, top - pad); right = Math.min(W - 1, right + pad); bottom = Math.min(H - 1, bottom + pad);
+  const cw = right - left + 1, ch = bottom - top + 1, k = Math.min(1, 400 / Math.max(cw, ch));
+  const o = document.createElement('canvas'); o.width = Math.round(cw * k); o.height = Math.round(ch * k);
+  const ox = o.getContext('2d'); ox.imageSmoothingQuality = 'high';
+  ox.drawImage(c, left, top, cw, ch, 0, 0, o.width, o.height);
+  if (transparente) {   // fondo del papel → transparente (con borde suave)
+    const d = ox.getImageData(0, 0, o.width, o.height), p = d.data;
+    for (let i = 0; i < p.length; i += 4) {
+      const lum = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2];
+      p[i + 3] = Math.round(p[i + 3] * (lum >= 215 ? 0 : lum <= 150 ? 1 : (215 - lum) / 65));
+    }
+    ox.putImageData(d, 0, 0);
+  }
+  return o.toDataURL('image/png');
+}
+for (const [k, o] of Object.entries(IMGS)) {
+  const m = (t, ok) => { $(o.msg).className = ok ? 'okm' : 'msg'; $(o.msg).textContent = t; };
+  $(o.file).addEventListener('change', async () => {
+    const f = $(o.file).files[0]; $(o.file).value = ''; if (!f) return;
+    if (f.size > 8 * 1024 * 1024) return m('La imagen es demasiado grande (más de 8 MB).');
+    let url; try { url = await prepararLogo(f, o.transparente); } catch (e) { return m('No se ha podido leer la imagen. Usa un PNG o JPG.'); }
+    if (url.length > 300000) return m('La imagen ocupa demasiado incluso reducida. Prueba con una más sencilla.');
+    const prev = perfil[k]; perfil[k] = url;
+    try { await savePerfil(); showImg(k); m(o.ok + '. Saldrá en los informes la próxima vez que los abras.', true); }
+    catch (err) { console.error(err); perfil[k] = prev; showImg(k); m('No se ha podido guardar. Comprueba la conexión.'); }
+  });
+  $(o.del).addEventListener('click', async () => {
+    const prev = perfil[k]; delete perfil[k];
+    try { await savePerfil(); showImg(k); m(o.fuera, true); }
+    catch (err) { console.error(err); perfil[k] = prev; showImg(k); m('No se ha podido guardar. Comprueba la conexión.'); }
+  });
+}
+
 document.querySelectorAll('#perfil .seg[data-pref]').forEach(s => s.addEventListener('click', e => {
   const b = e.target.closest('button[data-v]'); if (!b) return;
   const k = s.dataset.pref; perfil.prefs[k] = NUM_PREFS.includes(k) ? +b.dataset.v : b.dataset.v;
@@ -648,7 +734,7 @@ async function copiaCompleta() {
   const docs = await Promise.all(list.map(c => notasStore.get(c.id, DOC_PATH[c.engine])));
   const cursos = {};
   list.forEach((c, i) => { if (docs[i].exists) cursos[c.id] = { engine: c.engine, data: docs[i].data() }; });
-  return { app: 'APP Notas', tipo: 'copia-completa', v: 1, fecha: new Date().toISOString(), indice, perfil: { docente: perfil.docente, prefs: perfil.prefs }, cursos };
+  return { app: 'APP Notas', tipo: 'copia-completa', v: 1, fecha: new Date().toISOString(), indice, perfil: { docente: perfil.docente, prefs: perfil.prefs, logo: perfil.logo || null, firma: perfil.firma || null }, cursos };
 }
 const bkMsg = (t, ok) => { $('pBkMsg').className = ok ? 'okm' : 'msg'; $('pBkMsg').textContent = t; };
 $('pBackup').addEventListener('click', async () => {
@@ -692,8 +778,9 @@ $('pRestore').addEventListener('click', async e => {
     for (const y of o.indice.years) for (const c of y.courses) { const d = o.cursos[c.id]; if (d) await notasStore.set(c.id, DOC_PATH[c.engine], d.data); }
     indice = { v: 1, years: o.indice.years }; await saveIndex();
     if (o.perfil) {
-      perfil.docente = Object.assign({ nombre: '', centro: '', dpto: '', esp: '' }, o.perfil.docente || {});
+      perfil.docente = Object.assign({ nombre: '', centro: '', dpto: '', esp: '', atencion: '' }, o.perfil.docente || {});
       perfil.prefs = Object.assign({}, PREFS0, o.perfil.prefs || {});
+      for (const k of ['logo', 'firma']) { if (typeof o.perfil[k] === 'string' && LOGO_RE.test(o.perfil[k])) perfil[k] = o.perfil[k]; else delete perfil[k]; }
     }
     delete perfil.ultimo; await savePerfil(); applyPrefs();
     closePerfil(); showYears();
@@ -722,7 +809,8 @@ async function calcUso() {
 function logout(reason) {
   session = null; pending = null; indice = null; yearId = null; perfil = null; restoreData = null; clearTimeout(perfilTimer);
   $('modal').hidden = true; $('perfil').hidden = true; $('frame').removeAttribute('src'); delete $('frame').dataset.c;
-  ['pwCur', 'pwNew', 'pwNew2', 'pNombre', 'pCentro', 'pDpto', 'pEsp'].forEach(i => $(i).value = '');
+  ['pwCur', 'pwNew', 'pwNew2', 'pNombre', 'pCentro', 'pDpto', 'pEsp', 'pAtencion'].forEach(i => $(i).value = '');
+  $('pLogoPrev').innerHTML = ''; $('pFirmaPrev').innerHTML = '';
   $('pUso').innerHTML = ''; $('pRestore').innerHTML = '';
   applyPrefs(); $('noData').hidden = true; msg(typeof reason === 'string' ? reason : ''); show('login'); $('user').focus();
 }

@@ -44,6 +44,29 @@
     else if (d.esp) parts.push('Especialidad: ' + e(d.esp));
     return parts.length ? '<div class="docline" style="font-size:12px;color:#5B6678;margin:0 0 4px">' + parts.join(' · ') + '</div>' : '';
   };
+  /* Logo del centro (Perfil), arriba a la derecha de cada informe. Solo imágenes en data: URL. */
+  window.DOC_LOGO = function () {
+    var l = null; try { l = store && store.logo ? store.logo() : null; } catch (e) { l = null; }
+    if (typeof l !== 'string' || !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(l)) return '';
+    return '<img class="replogo" src="' + l + '" alt="Logo del centro" style="float:right;max-height:64px;max-width:200px;margin:0 0 8px 16px">';
+  };
+  var escH = function (x) { return String(x).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); };
+  var IMG_RE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/;
+  /* Año escolar y fecha del informe. */
+  window.REP_META = function () {
+    var anio = window.CURSO_INFO && window.CURSO_INFO.anio;
+    var f = new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+    return '<div class="muted" style="font-size:12px;margin-top:2px">' + (anio ? escH(anio) + ' · ' : '') + 'Informe del ' + f + '</div>';
+  };
+  /* Pie del informe: atención a familias y firma del docente (con la firma escaneada si la hay). */
+  window.REP_FOOT = function () {
+    var d = null, f = null;
+    try { d = store && store.docente ? store.docente() : null; f = store && store.firma ? store.firma() : null; } catch (e) { d = null; f = null; }
+    var at = d && d.atencion ? '<div style="font-size:12px;flex:1 1 240px"><b>Atención a familias:</b> ' + escH(d.atencion) + '</div>' : '<div style="flex:1 1 240px"></div>';
+    var img = typeof f === 'string' && IMG_RE.test(f) ? '<img class="repfirma" src="' + f + '" alt="Firma" style="max-height:60px;max-width:200px;display:block;margin:0 auto 2px">' : '<div style="height:48px"></div>';
+    return '<div class="repfoot" style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-top:22px;flex-wrap:wrap">' + at +
+      '<div style="flex:0 0 220px;text-align:center;font-size:12px">' + img + '<div style="border-top:1px solid #1B2433;padding-top:3px">Fdo.: ' + escH((d && d.nombre) || '') + '</div></div></div>';
+  };
   if (store && store.activity) {   // para el cierre de sesión por inactividad
     var lastPing = 0, ping = function () { var n = Date.now(); if (n - lastPing > 5000) { lastPing = n; try { store.activity(); } catch (e) {} } };
     ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) { window.addEventListener(ev, ping, { passive: true, capture: true }); });

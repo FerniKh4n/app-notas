@@ -126,6 +126,7 @@ button.lv.rsel{outline:3px solid var(--navy);outline-offset:1px}
   .lvmenu{display:none}
   section.rep{border:0;padding:0;margin:0;page-break-after:always}
   section.rep textarea{border:0;resize:none;overflow:visible;padding:0}
+  section.rep textarea.vacio{display:none}
   @page{size:A4 portrait}
 }
 </style>
@@ -869,19 +870,59 @@ function viewCobertura(g){
 /* ------------------------ INFORMES ------------------------ */
 function critRows(g, r){ return [...g.criteria].sort((a,b) => critNum(a.code) - critNum(b.code)).filter(c => r.per[c.code].level); }
 function commentOf(g, sid, p){ return ((g.comments || {})[sid] || {})[p] || ''; }
+const REP_FMT = f => f ? `<span class="chip lv-${f}">${f}</span>` : '';
+const REP_LOW = l => l === 'IN' || l === 'NP';
+/* Añadidos del informe: evolución por evaluaciones, qué reforzar y entregas pendientes. */
+let REP_CACHE = null;   // se vacía al empezar cada lista de informes
+function repCache(g){
+  const u = state.ui, key = u.period + '|' + u.cum;
+  if (!REP_CACHE || REP_CACHE.g !== g || REP_CACHE.key !== key) REP_CACHE = { g, key, per: {}, act: null };
+  return REP_CACHE;
+}
+function repPer(g, p){ const C = repCache(g); if (!C.per[p]) C.per[p] = new Map(summary(g, p, state.ui.cum, g.proc).map(x => [x.st.id, x])); return C.per[p]; }
+function repActive(g){
+  const C = repCache(g), u = state.ui;
+  if (!C.act) C.act = g.instruments.filter(i => i.counts !== false && (u.cum ? i.period <= u.period : i.period === u.period) && g.students.some(s => entState(i, s.id) !== 'falta'))
+    .sort((a, b) => (a.date || '') < (b.date || '') ? -1 : (a.date || '') > (b.date || '') ? 1 : 0);
+  return C.act;
+}
+function recOf(g, sid, p){ return ((g.recs || {})[sid] || {})[p] || ''; }
+function repExtra(g, r, file){
+  const u = state.ui, sid = r.st.id;
+  let h = `<h3>Evolución durante el curso</h3><table style="width:auto"><thead><tr>${[1,2,3].map(p => `<th>${perName(p)} evaluación</th>`).join('')}</tr></thead><tbody><tr>${[1,2,3].map(p => {
+    const x = p <= u.period ? repPer(g, p).get(sid) : null, v = x ? REP_FMT(x.final) : '';
+    return `<td style="min-width:110px">${v || '<span class="muted">—</span>'}</td>`; }).join('')}</tr></tbody></table>`;
+  const low = critRows(g, r).filter(c => REP_LOW(r.per[c.code].level)), rec = recOf(g, sid, u.period);
+  h += '<h3>Qué tiene que reforzar</h3>';
+  h += low.length ? `<ul style="margin:4px 0 6px;padding-left:20px">${low.map(c => `<li><b>CE ${esc(c.code)}</b> · ${esc(c.desc)}</li>`).join('')}</ul>`
+    : '<p class="muted" style="margin:4px 0">Ningún criterio por debajo del suficiente en esta evaluación.</p>';
+  if (file) { if (rec) h += `<div style="white-space:pre-wrap"><b>Recomendaciones:</b> ${esc(rec)}</div>`; }
+  else if (low.length || rec) h += `<textarea data-chg="repRec" data-s="${sid}" class="${rec ? '' : 'vacio'}" placeholder="Recomendaciones para mejorar (aparecen en el informe)…" rows="${Math.max(2, Math.ceil(rec.length / 100) + 1)}">${esc(rec)}</textarea>`;
+  const act = repActive(g);
+  if (act.length) {
+    const lab = { falta: 'no entregado', np: 'no presentado', curso: 'sin terminar' };
+    const pend = act.map(i => ({ i, e: entState(i, sid) })).filter(x => x.e !== 'ok');
+    h += '<h3>Entregas pendientes</h3>' + (pend.length
+      ? `<ul style="margin:4px 0;padding-left:20px">${pend.map(x => `<li>${esc(x.i.name)}${x.i.date ? ' (' + fmtDate(x.i.date) + ')' : ''}: ${lab[x.e]}</li>`).join('')}</ul>`
+      : `<p class="muted" style="margin:4px 0">Ha entregado todo lo de ${u.cum && u.period > 1 ? 'las evaluaciones hasta ahora' : 'esta evaluación'}.</p>`);
+  }
+  return h;
+}
 function reportBlock(g, r, opt, file){
   const u = state.ui, cs = critRows(g, r), com = commentOf(g, r.st.id, u.period);
-  let h = `<section class="rep">${window.DOC_LINE ? DOC_LINE() : ''}<h2>${esc(r.st.name)}</h2><div class="muted">${esc(g.name)} · ${esc(g.subject || '')} · ${perName(u.period)} evaluación${u.cum && u.period > 1 ? ' (acumulativa)' : ''}</div>
-  <p style="margin:10px 0"><b>Calificación de la evaluación:</b> ${r.final ? `<span class="chip lv-${r.final}">${r.final}</span> ${LVNAME[r.final]}` : (r.insuf ? '<span class="muted">sin evidencias suficientes todavía</span>' : '<span class="muted">sin calificar todavía</span>')}</p>`;
+  let h = `<section class="rep">${window.DOC_LOGO ? DOC_LOGO() : ''}${window.DOC_LINE ? DOC_LINE() : ''}<h2>${esc(r.st.name)}</h2><div class="muted">${esc(g.name)} · ${esc(g.subject || '')} · ${perName(u.period)} evaluación${u.cum && u.period > 1 ? ' (acumulativa)' : ''}</div>
+  ${window.REP_META ? REP_META() : ''}<div style="clear:both"></div><p style="margin:10px 0"><b>Calificación de la evaluación:</b> ${r.final ? `<span class="chip lv-${r.final}">${r.final}</span> ${LVNAME[r.final]}` : (r.insuf ? '<span class="muted">sin evidencias suficientes todavía</span>' : '<span class="muted">sin calificar todavía</span>')}</p>`;
   if (!cs.length) h += '<p class="muted">Todavía no hay criterios con nivel en esta evaluación.</p>';
   else h += `<table style="width:100%"><thead><tr><th>CE</th><th class="l">Criterio de evaluación</th><th>Nivel</th>${opt ? '<th class="l">Qué significa este nivel</th>' : ''}</tr></thead><tbody>${cs.map(c => {
     const l = r.per[c.code].level;
     return `<tr><td><b>${esc(c.code)}</b></td><td class="l">${esc(c.desc)}</td><td class="lvcell lv-${l}">${l}<br><span style="font-size:10px;font-weight:400">${LVNAME[l]}</span></td>${opt ? `<td class="l" style="font-size:11px">${esc(rubText(c, l))}</td>` : ''}</tr>`; }).join('')}</tbody></table>`;
+  h += repExtra(g, r, file);
   if (file) h += com ? `<h3>Observaciones</h3><div style="white-space:pre-wrap">${esc(com)}</div>` : '';
   else h += `<h3>Observaciones</h3><textarea data-chg="repComment" data-s="${r.st.id}" placeholder="Comentario general para esta evaluación (aparece en el informe)…" rows="${Math.max(2, Math.ceil(com.length / 100) + 1)}">${esc(com)}</textarea>`;
-  return h + `</section>`;
+  return h + (window.REP_FOOT ? REP_FOOT() : '') + `</section>`;
 }
 function viewInformes(g){
+  REP_CACHE = null;
   const u = state.ui;
   const rows = summary(g, u.period, u.cum, g.proc);
   const sel = u.repSid !== 'all' && rows.some(r => r.st.id === u.repSid) ? u.repSid : 'all';
@@ -895,6 +936,7 @@ function viewInformes(g){
 }
 const REP_CSS = () => `body{font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#1B2433;margin:20px}h2{color:#1F3864;margin:0 0 2px}h3{color:#1F3864;margin:14px 0 4px;font-size:14px}.muted{color:#5B6678}section.rep{page-break-after:always;margin-bottom:30px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #C9D1E0;padding:5px 8px;text-align:center}th{background:#1F3864;color:#fff}td.l,th.l{text-align:left}.chip{display:inline-block;padding:2px 8px;border-radius:10px;font-weight:700;border:1px solid rgba(0,0,0,.12)}${LV.map(l => `.lv-${l}{background:${state.colors[l]};color:${textFor(state.colors[l])}}`).join('')}.lvcell{font-weight:700}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:14mm}`;
 function reportsFile(){
+  REP_CACHE = null;
   const g = G(), u = state.ui, rows = summary(g, u.period, u.cum, g.proc);
   const sel = u.repSid !== 'all' && rows.some(r => r.st.id === u.repSid) ? u.repSid : 'all';
   const list = sel === 'all' ? rows : rows.filter(r => r.st.id === sel);
@@ -1510,6 +1552,12 @@ document.addEventListener('change', async e => {
     case 'chartSid': state.ui.chartSid = t.value; save(); render(); break;
     case 'copyCrit': state.ui.copy.crit = t.checked; save(); copyOpen(); break;
     case 'copyFmt': state.ui.copy.fmt = t.value; save(); copyOpen(); break;
+    case 'repRec': {
+      g.recs = g.recs || {}; g.recs[t.dataset.s] = g.recs[t.dataset.s] || {};
+      if (t.value.trim()) g.recs[t.dataset.s][state.ui.period] = t.value; else delete g.recs[t.dataset.s][state.ui.period];
+      if (!Object.keys(g.recs[t.dataset.s]).length) delete g.recs[t.dataset.s];
+      t.classList.toggle('vacio', !t.value.trim()); save(); break;
+    }
     case 'repComment': {
       g.comments[t.dataset.s] = g.comments[t.dataset.s] || {};
       if (t.value.trim()) g.comments[t.dataset.s][state.ui.period] = t.value; else delete g.comments[t.dataset.s][state.ui.period];

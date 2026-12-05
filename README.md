@@ -66,6 +66,19 @@ acceso anterior. En los cursos, el tema y la letra los aplica `claude-shim.js` (
 los colores en pantalla; al imprimir se usan los normales). También muestra el espacio usado por cada
 curso frente al límite de 1 MiB por documento de Firestore.
 
+El logo del centro y la firma escaneada se suben en Perfil y se guardan cifrados dentro del perfil
+(nunca en el repositorio): se recortan los márgenes y se reducen a 400 px; en la firma el fondo del papel
+se vuelve transparente.
+
+## Informes para familias
+
+Cada informe lleva: centro, departamento y docente, con el logo arriba a la derecha; alumno/a, grupo,
+materia, evaluación, año escolar y fecha; calificación; nivel o nota de cada criterio (y, si se marca,
+el descriptor de la rúbrica); **evolución** (calificación de la 1.ª, 2.ª y 3.ª evaluación); **qué tiene que
+reforzar** (criterios en IN/NP o por debajo de 5) con recomendaciones opcionales (`g.recs[alumno][evaluación]`);
+**entregas pendientes** (instrumentos que cuentan, con algún registro en el grupo, que el alumno/a no ha
+entregado, tiene en NP o sin terminar); observaciones; y al pie la **atención a familias** y la **firma**.
+
 ## Probar en local
 
 ```powershell
