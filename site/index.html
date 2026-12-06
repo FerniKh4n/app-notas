@@ -40,7 +40,7 @@ header.bar .sp{flex:1}
 header.bar button{font:inherit;font-size:13px;font-weight:700;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:5px 12px;cursor:pointer}
 header.bar button:hover{background:rgba(255,255,255,.26)}
 iframe{flex:1;width:100%;border:0;background:var(--bg)}
-@media (max-width:560px){ header.bar{padding:6px 10px;gap:8px} header.bar .t,header.bar label span{display:none} header.bar #anio{white-space:nowrap} header.bar label{order:9;flex:1 1 100%;min-width:0} header.bar select{flex:1;min-width:0;width:100%} }
+@media (max-width:560px){ header.bar{padding:6px 10px;gap:8px} header.bar .t,header.bar label span{display:none} header.bar label{order:9;flex:1 1 100%;min-width:0} header.bar select{flex:1;min-width:0;width:100%} header.bar label.anio{order:0;flex:0 1 auto;min-width:0} header.bar label.anio select{width:auto;max-width:44vw} }
 /* Años escolares y cursos */
 #years{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px 16px}
 .card.w{max-width:520px}
@@ -168,7 +168,7 @@ html.dark iframe{background:#10141B}
 <section id="app" hidden>
   <header class="bar">
     <div class="logo">N</div><b class="t">APP Notas</b><a href="#" class="verlink t" data-corto="1"></a>
-    <button id="anio" type="button" title="Cambiar de año escolar"></button>
+    <label class="anio"><span>Año:</span><select id="anio" aria-label="Año escolar" title="Cambiar de año escolar"></select></label>
     <label><span>Curso:</span><select id="curso" aria-label="Curso"></select></label>
     <div class="sp"></div>
     <button id="perfilBtn" type="button">Perfil</button>
@@ -556,7 +556,7 @@ $('yCreate').addEventListener('click', async () => {
 
 function openYear(id) {
   const y = indice.years.find(x => x.id === id); if (!y) return;
-  yearId = y.id; $('anio').textContent = y.name + ' ▾';
+  yearId = y.id; fillAnios();
   show('app'); fillCursos();
   const h = location.hash.slice(1);
   if (y.courses.some(c => c.id === h)) abrir(h); else if (y.courses.length) abrir(y.courses[0].id); else { $('frame').removeAttribute('src'); openModal(); }
@@ -565,7 +565,15 @@ function fillCursos() {
   const y = curYear();
   $('curso').innerHTML = y.courses.map(c => `<option value="${ESC(c.id)}">${ESC(c.name)}</option>`).join('') + '<option value="__nuevo">+ Añadir o quitar cursos…</option>';
 }
-$('anio').addEventListener('click', showYears);
+/* Desplegable de años escolares (arriba a la izquierda): cambia de año sin salir; la última opción lleva a la pantalla de años. */
+function fillAnios() {
+  $('anio').innerHTML = [...indice.years].reverse().map(y => `<option value="${ESC(y.id)}" ${y.id === yearId ? 'selected' : ''}>${ESC(y.name)}</option>`).join('')
+    + '<option value="__anios">Gestionar años…</option>';
+}
+$('anio').addEventListener('change', function () {
+  if (this.value === '__anios') { showYears(); return; }
+  if (this.value !== yearId) openYear(this.value);
+});
 
 /* ---------- añadir / quitar cursos ---------- */
 let etapa = 'eso';

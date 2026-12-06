@@ -1,8 +1,12 @@
 /* Versión de APP Notas y novedades. Al publicar un cambio: subir el número y añadir una entrada arriba. */
 window.APP_VERSION = {
-  v: '1.5',
-  fecha: '2026-12-05',
+  v: '1.6',
+  fecha: '2026-12-06',
   novedades: [
+    { v: '1.6', fecha: '2026-12-06', cambios: [
+      'El año escolar (arriba a la izquierda) es ahora un desplegable: cambias de año sin salir.',
+      'Al cambiar de curso se abre siempre la pestaña Resumen.'
+    ] },
     { v: '1.5', fecha: '2026-12-05', cambios: [
       'Número de versión visible y esta lista de novedades.'
     ] },

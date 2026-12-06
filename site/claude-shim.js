@@ -102,9 +102,25 @@
     catch (e) { location.replace('../index.html#' + CURSO); }
   }
 
+  /* Al abrir un curso se empieza siempre en la pestaña Resumen: la primera vez que la app lee su
+     registro principal se cambia la pestaña guardada (los datos no se tocan). */
+  var resumenHecho = false;
+  function abrirEnResumen(path, res) {
+    if (resumenHecho || !/(^|\/)registro(\/main)?$/.test(path)) return res;
+    resumenHecho = true;
+    try {
+      var d = res && res.exists ? res.data() : null;
+      if (!d || typeof d.json !== 'string') return res;
+      var st = JSON.parse(d.json);
+      if (!st || !st.ui || st.ui.tab === 'resumen') return res;
+      st.ui.tab = 'resumen';
+      var nd = {}; for (var k in d) nd[k] = d[k]; nd.json = JSON.stringify(st);
+      return { exists: true, data: function () { return nd; } };
+    } catch (e) { return res; }
+  }
   function docRef(path) {
     return {
-      get: function () { return store.get(CURSO, path); },
+      get: function () { return store.get(CURSO, path).then(function (r) { return abrirEnResumen(path, r); }); },
       set: function (data) { return store.set(CURSO, path, data); }
     };
   }
