@@ -400,7 +400,8 @@ function summary(g, period, cum, proc, filt){
     });
     const counts = {}; LV.forEach(l => counts[l] = lvls.filter(x => x === l).length);
     const res = { st, per, n: lvls.length, nAll, counts, final: g.calProc === 'mediana' ? levelByProc(lvls.map(l => ({ lv: l })), 'mediana') : moda(lvls), insuf: !lvls.length && nAll > 0 };
-    return g.calProc === 'mediana' || filt ? res : applyTie(g, period, res);
+    const out = g.calProc === 'mediana' || filt ? res : applyTie(g, period, res);
+    return filt ? out : aplicarMinimo(g, out);
   });
 }
 /* Desempate manual de la calificación (nivel más repetido): si hay empate lo decide el docente.
@@ -604,6 +605,7 @@ function G(){
 function normalizeState(){
   state.groups.forEach(g => {
     g.proc = g.proc || 'repetido'; if (!state.migRep) g.proc = 'repetido'; g.calProc = g.calProc === 'mediana' ? 'mediana' : 'repetido'; g.minOn = !!g.minOn; g.minN = (+g.minN >= 1 && +g.minN <= 9) ? +g.minN : 2; g.sas = g.sas || []; g.comments = g.comments || {}; g.diary = g.diary || []; if (!g.tieBreak || typeof g.tieBreak !== 'object') g.tieBreak = {};
+    g.minAprob = minAprobOpts().includes(+g.minAprob) ? +g.minAprob : 0;
     g.students.forEach(s => { if (s.team == null) s.team = ''; if (s.div == null) s.div = ''; if (s.dnote == null) s.dnote = ''; });
     g.instruments.forEach(i => { i.levels = i.levels || {}; i.notes = i.notes || {}; i.period = i.period || 1; i.ces = i.ces || []; i.parts = i.parts || {}; i.over = i.over || {}; i.nap = i.nap || 0; i.sa = i.sa || ''; i.rg = i.rg || {}; i.rub = i.rub && Array.isArray(i.rub.rows) ? i.rub : null; });
   });
@@ -684,6 +686,26 @@ function evalBar(extra){
 }
 
 /* ------------------------ RESUMEN ------------------------ */
+/* Mínimo de criterios superados (lo fija la programación): si no se llega, la calificación es IN. */
+function minAprobOpts(){ return [50, 60, 65, 70, 75, 80]; }
+function aplicarMinimo(g, r){
+  r.minFail = false;
+  if (!g.minAprob || !r.n) return r;
+  const ok = r.n - (r.counts.IN || 0), pct = ok / r.n * 100;
+  r.minInfo = { ok, n: r.n, pct: Math.round(pct), need: g.minAprob };
+  if (pct + 1e-9 < g.minAprob) { r.minFail = true; if (r.final && r.final !== 'IN') { r.finalCalc = r.final; r.final = 'IN'; } }
+  return r;
+}
+function minMark(r){
+  if (!r.minFail) return '';
+  const m = r.minInfo;
+  return `<span style="display:block;font-size:10px;font-weight:400" title="Ha superado ${m.ok} de ${m.n} criterios trabajados (${m.pct} %). La programación exige al menos el ${m.need} %.">⚠ ${m.ok}/${m.n} superados (mín. ${m.need} %)</span>`;
+}
+function minNota(r){
+  if (!r.minFail) return '';
+  const m = r.minInfo;
+  return `<p style="margin:8px 0;color:#B3261E"><b>No alcanza el mínimo de criterios superados</b> que fija la programación: ha superado ${m.ok} de ${m.n} criterios trabajados (${m.pct} %) y se exige al menos el ${m.need} %, así que la evaluación queda suspendida.</p>`;
+}
 function viewResumen(g){
   const u = state.ui, filt = curFilt();
   const rows = summary(g, u.period, u.cum, g.proc, filt);
@@ -696,6 +718,7 @@ function viewResumen(g){
    <label class="f">Evaluación<select data-chg="period">${[1,2,3].map(p => `<option value="${p}" ${p===u.period?'selected':''}>${p}.ª evaluación</option>`).join('')}</select></label>
    <label class="f">Procedimiento por criterio<select data-chg="proc">${Object.entries(PROCS).map(([k,t]) => `<option value="${k}" ${k===g.proc?'selected':''}>${t}</option>`).join('')}</select></label>
    <label class="f">Calificación de la evaluación<select data-chg="calProc">${Object.entries(CALPROCS).map(([k,t]) => `<option value="${k}" ${k===g.calProc?'selected':''}>${t}</option>`).join('')}</select></label>
+   <label class="f">Mínimo de criterios superados para aprobar<select data-chg="minAprob"><option value="0">Sin mínimo</option>${minAprobOpts().map(p => `<option value="${p}" ${p===g.minAprob?'selected':''}>${p} % de los trabajados</option>`).join('')}</select></label>
    <label class="f" style="flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--txt)"><input type="checkbox" data-chg="cum" ${u.cum?'checked':''}> Acumulativa (incluye evaluaciones anteriores)</label>
    <label class="f" style="flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--txt)"><input type="checkbox" data-chg="showAll" ${u.showAll?'checked':''}> Mostrar todos los criterios</label>
    <label class="f" style="flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--txt)"><input type="checkbox" data-chg="minOn" ${g.minOn?'checked':''}> Contar solo criterios con al menos <select data-chg="minN" style="width:auto" ${g.minOn?'':'disabled'}>${[2,3,4,5].map(n => `<option value="${n}" ${n===g.minN?'selected':''}>${n}</option>`).join('')}</select> evidencias</label>
@@ -710,7 +733,7 @@ function viewResumen(g){
   rows.forEach(r => {
     h += `<tr><td class="l stick"><a href="#" data-act="detS" data-s="${r.st.id}" style="color:inherit;text-decoration:none;font-weight:700">${esc(r.st.name)}</a></td>`;
     crits.forEach(c => { const pc = r.per[c.code], l = pc.level, low = l && !pc.ok; h += `<td class="lvcell ${l?'lv-'+l:''} ${low?'lowev':''}" ${l?`data-act="det" data-s="${r.st.id}" data-c="${esc(c.code)}"`:''} ${low?`title="${pc.evs.length}/${g.minN} evidencias: todavía no cuenta para la calificación"`:(pc.np?'title="No presentado: cuenta como IN"':'')}>${l}${pc.np?'<sup style="font-size:9px;font-weight:600"> NP</sup>':''}${low?`<span class="evn">${pc.evs.length}/${g.minN}</span>`:''}</td>`; });
-    h += `<td>${r.n}${g.minOn && r.nAll !== r.n ? `<span class="muted" style="font-size:11px"> de ${r.nAll}</span>` : ''}</td>${LV.map(l => `<td>${r.counts[l] || ''}</td>`).join('')}<td class="lvcell ${r.final?'lv-'+r.final:''}" style="min-width:120px">${r.final ? LVNAME[r.final] : (r.insuf ? '<span class="muted" style="font-size:12px">Sin evidencias suficientes</span>' : '—')}</td>${anyTie ? `<td class="tiecell">${tieBox(r)}</td>` : ''}</tr>`;
+    h += `<td>${r.n}${g.minOn && r.nAll !== r.n ? `<span class="muted" style="font-size:11px"> de ${r.nAll}</span>` : ''}</td>${LV.map(l => `<td>${r.counts[l] || ''}</td>`).join('')}<td class="lvcell ${r.final?'lv-'+r.final:''}" style="min-width:120px">${r.final ? LVNAME[r.final] : (r.insuf ? '<span class="muted" style="font-size:12px">Sin evidencias suficientes</span>' : '—')}${minMark(r)}</td>${anyTie ? `<td class="tiecell">${tieBox(r)}</td>` : ''}</tr>`;
   });
   return h + `</tbody></table></div>`;
 }
@@ -889,7 +912,7 @@ function repActive(g){
 function recOf(g, sid, p){ return ((g.recs || {})[sid] || {})[p] || ''; }
 function repExtra(g, r, file){
   const u = state.ui, sid = r.st.id;
-  let h = `<h3>Evolución durante el curso</h3><table style="width:auto"><thead><tr>${[1,2,3].map(p => `<th>${perName(p)} evaluación</th>`).join('')}</tr></thead><tbody><tr>${[1,2,3].map(p => {
+  let h = minNota(r) + `<h3>Evolución durante el curso</h3><table style="width:auto"><thead><tr>${[1,2,3].map(p => `<th>${perName(p)} evaluación</th>`).join('')}</tr></thead><tbody><tr>${[1,2,3].map(p => {
     const x = p <= u.period ? repPer(g, p).get(sid) : null, v = x ? REP_FMT(x.final) : '';
     return `<td style="min-width:110px">${v || '<span class="muted">—</span>'}</td>`; }).join('')}</tr></tbody></table>`;
   const low = critRows(g, r).filter(c => REP_LOW(r.per[c.code].level)), rec = recOf(g, sid, u.period);
@@ -1552,6 +1575,7 @@ document.addEventListener('change', async e => {
     case 'chartSid': state.ui.chartSid = t.value; save(); render(); break;
     case 'copyCrit': state.ui.copy.crit = t.checked; save(); copyOpen(); break;
     case 'copyFmt': state.ui.copy.fmt = t.value; save(); copyOpen(); break;
+    case 'minAprob': g.minAprob = minAprobOpts().includes(+t.value) ? +t.value : 0; save(); render(); break;
     case 'repRec': {
       g.recs = g.recs || {}; g.recs[t.dataset.s] = g.recs[t.dataset.s] || {};
       if (t.value.trim()) g.recs[t.dataset.s][state.ui.period] = t.value; else delete g.recs[t.dataset.s][state.ui.period];

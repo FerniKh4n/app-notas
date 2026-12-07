@@ -1,8 +1,12 @@
 /* Versión de APP Notas y novedades. Al publicar un cambio: subir el número y añadir una entrada arriba. */
 window.APP_VERSION = {
-  v: '1.6',
-  fecha: '2026-12-06',
+  v: '1.7',
+  fecha: '2026-12-07',
   novedades: [
+    { v: '1.7', fecha: '2026-12-07', cambios: [
+      'Resumen: mínimo de criterios superados para aprobar (50 %–80 % de los trabajados, según la programación). Si no se llega, la evaluación queda suspendida y se indica en el Resumen y en el informe.',
+      'Bachillerato: «Redondeo» pasa a llamarse «Aproximación» y se puede elegir redondeo o truncamiento.'
+    ] },
     { v: '1.6', fecha: '2026-12-06', cambios: [
       'El año escolar (arriba a la izquierda) es ahora un desplegable: cambias de año sin salir.',
       'Al cambiar de curso se abre siempre la pestaña Resumen.'
