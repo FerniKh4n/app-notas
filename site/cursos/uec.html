@@ -572,10 +572,11 @@ function aplicarMinimo(g, r){
   if (pct + 1e-9 < g.minAprob) { r.minFail = true; if (r.final && r.final !== 'IN') { r.finalCalc = r.final; r.final = 'IN'; } }
   return r;
 }
-function minMark(r){
-  if (!r.minFail) return '';
+function minCell(r){
   const m = r.minInfo;
-  return `<span style="display:block;font-size:10px;font-weight:400" title="Ha superado ${m.ok} de ${m.n} criterios trabajados (${m.pct} %). La programación exige al menos el ${m.need} %.">⚠ ${m.ok}/${m.n} superados (mín. ${m.need} %)</span>`;
+  if (!m) return '<td><span class="muted">—</span></td>';
+  const t = `Ha superado ${m.ok} de ${m.n} criterios trabajados (${m.pct} %). La programación exige al menos el ${m.need} %.`;
+  return r.minFail ? `<td title="${t}" style="color:#B3261E;font-weight:700;white-space:nowrap">⚠ ${m.ok}/${m.n}</td>` : `<td title="${t}" style="white-space:nowrap">${m.ok}/${m.n}</td>`;
 }
 function minNota(r){
   if (!r.minFail) return '';
@@ -606,11 +607,11 @@ function viewResumen(g){
   </div></div></div>`;
   if (!g.students.length) return h + `<div class="card empty">Este grupo no tiene alumnado. Añádelo en la pestaña Alumnado.</div>`;
   if (!crits.length) return h + `<div class="card empty">Aún no hay niveles registrados en esta evaluación. Ve a la pestaña Registro para empezar.</div>`;
-  h += `<div class="scroll"><table><thead><tr><th class="l stick">Alumno/a</th>${crits.map(c => `<th title="${esc(c.desc)}">CE ${esc(c.code)}</th>`).join('')}<th>${g.minEv ? 'Criterios que cuentan' : 'Criterios con nivel'}</th>${LV.map(l => `<th>${l}</th>`).join('')}<th>Calificación</th>${anyTie ? '<th>Desempate</th>' : ''}</tr></thead><tbody>`;
+  h += `<div class="scroll"><table><thead><tr><th class="l stick">Alumno/a</th>${crits.map(c => `<th title="${esc(c.desc)}">CE ${esc(c.code)}</th>`).join('')}<th>${g.minEv ? 'Criterios que cuentan' : 'Criterios con nivel'}</th>${LV.map(l => `<th>${l}</th>`).join('')}<th>Calificación</th>${g.minAprob ? `<th title="Criterios superados de los trabajados (mínimo ${g.minAprob} %)">Superados<br><span style="font-weight:400;font-size:11px">mín. ${g.minAprob} %</span></th>` : ''}${anyTie ? '<th>Desempate</th>' : ''}</tr></thead><tbody>`;
   rows.forEach(r => {
     h += `<tr><td class="l stick"><a href="#" data-act="detS" data-s="${r.st.id}" style="color:inherit;text-decoration:none;font-weight:700">${esc(r.st.name)}</a></td>`;
     crits.forEach(c => { const pc = r.per[c.code], l = pc.level; const nc = l && !pc.counted; h += `<td class="lvcell ${l?'lv-'+l:''}${nc?' nocount':''}" ${nc?`title="Solo ${pc.evs.length} evidencia: no cuenta para la nota (hacen falta ${g.minEv})" `:pc.np?'title="No presentado: cuenta como IN" ':''}${l?`data-act="det" data-s="${r.st.id}" data-c="${esc(c.code)}"`:''}>${l}${pc.np?'<sup style="font-size:9px;font-weight:600"> NP</sup>':''}${nc?'<sup style="font-size:9px;font-weight:600"> ×</sup>':''}</td>`; });
-    h += `<td>${r.n}</td>${LV.map(l => `<td>${r.counts[l] || ''}</td>`).join('')}<td class="lvcell ${r.final?'lv-'+r.final:''}" style="min-width:120px">${r.final ? LVNAME[r.final] : '—'}${minMark(r)}</td>${anyTie ? `<td class="tiecell">${tieBox(r)}</td>` : ''}</tr>`;
+    h += `<td>${r.n}</td>${LV.map(l => `<td>${r.counts[l] || ''}</td>`).join('')}<td class="lvcell ${r.final?'lv-'+r.final:''}" style="min-width:120px">${r.final ? LVNAME[r.final] : '—'}</td>${g.minAprob ? minCell(r) : ''}${anyTie ? `<td class="tiecell">${tieBox(r)}</td>` : ''}</tr>`;
   });
   return h + `</tbody></table></div>`;
 }

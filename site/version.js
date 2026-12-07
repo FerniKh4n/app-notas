@@ -1,8 +1,11 @@
 /* Versión de APP Notas y novedades. Al publicar un cambio: subir el número y añadir una entrada arriba. */
 window.APP_VERSION = {
-  v: '1.7',
+  v: '1.7.1',
   fecha: '2026-12-07',
   novedades: [
+    { v: '1.7.1', fecha: '2026-12-07', cambios: [
+      'Resumen: los criterios superados frente al mínimo van en su propia columna («Superados»), para que la calificación no ocupe más ancho.'
+    ] },
     { v: '1.7', fecha: '2026-12-07', cambios: [
       'Resumen: mínimo de criterios superados para aprobar (50 %–80 % de los trabajados, según la programación). Si no se llega, la evaluación queda suspendida y se indica en el Resumen y en el informe.',
       'Bachillerato: «Redondeo» pasa a llamarse «Aproximación» y se puede elegir redondeo o truncamiento.'
