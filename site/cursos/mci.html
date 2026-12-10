@@ -133,7 +133,7 @@ const bc = v => !has(v) ? '' : (v === 'NP' ? 'NP' : band(Number(v)));     // cla
 const eff = v => v === 'NP' ? 0 : Number(v);                                // NP computa como 0 en todos los cálculos
 const fmtN = v => v === 'NP' ? 'NP' : String(v).replace('.', ',');           // 6.5 se muestra como 6,5
 const GRADES = [0,1,2,3,4,5,6,7,8,9,10];
-const CATS = ['Pruebas escritas','Actividades en clase','Cuaderno del profesor','Cuaderno del estudiante','Trabajos de investigación','Classroom'];
+const CATS = ['Pruebas escritas','Actividades en clase','Cuaderno del profesor','Cuaderno del estudiante','Trabajos de investigación','Classroom','Recuperación'];
 const KEY = 'registroEvaluacionLOMLOE.mcs1bach.v1';
 const PROCS = {media:'Media (con aproximación)', repetido:'Más repetido (empate: el mayor)', mediana:'Mediana (con dos centrales: su media redondeada)', ultimo:'Último alcanzado', mayor:'Mayor nivel'};
 const EVALPROCS = {media:'Media de los criterios (con aproximación)', repetido:'Nota más repetida entre los criterios (empate: la mayor)', mediana:'Mediana de los criterios'};
@@ -238,7 +238,7 @@ function getEvidences(g, sid, ce, period, cum){
   });
   return out;
 }
-function levelByProc(evs, proc, mode, dec){
+function levelByProc0(evs, proc, mode, dec){
   if (!evs.length) return '';
   const v = evs.map(e => e.lv);
   if (proc === 'mayor') return Math.max(...v);
@@ -246,6 +246,20 @@ function levelByProc(evs, proc, mode, dec){
   if (proc === 'mediana') return mediana(v, mode, dec);
   if (proc === 'repetido') return moda(v);
   return dec ? r2(v.reduce((a, b) => a + b, 0) / v.length) : media(v, mode);
+}
+/* Recuperaciones (categoría «Recuperación»): no entran en el procedimiento del criterio;
+   la mejor nota de recuperación sustituye a la calculada solo si es más alta. */
+function esRecup(ins){ return !!ins && /^recuperaci/i.test(String(ins.cat || '').trim()); }
+function recParts(evs, proc, mode, dec){
+  const rec = evs.filter(e => esRecup(e.ins));
+  const base = levelByProc0(rec.length ? evs.filter(e => !esRecup(e.ins)) : evs, proc, mode, dec);
+  const best = rec.length ? Math.max(...rec.map(e => e.lv)) : '';
+  return { rec: rec.length, base, best, sube: has(best) && (!has(base) || best > base) };
+}
+function levelByProc(evs, proc, mode, dec){ const r = recParts(evs, proc, mode, dec); return r.sube ? r.best : r.base; }
+function recNota(evs, proc, mode, dec){
+  const r = recParts(evs, proc, mode, dec); if (!r.rec) return '';
+  return `<p class="hint" style="margin-top:4px">Recuperación: ${chip(r.best)} · nota calculada sin ella: ${chip(r.base)} → ${r.sube ? 'la recuperación es más alta y sustituye a la nota calculada' : 'no es más alta, así que se mantiene la nota calculada'}.</p>`;
 }
 /* Calificación de la evaluación a partir de las notas de los criterios que cuentan. */
 function evalLevel(lvls, ep, mode){
@@ -523,8 +537,8 @@ function evTable(evs, sid, ce){
 function detailCell(sid, ce){
   const g = G(), u = state.ui, st = g.students.find(s => s.id === sid), c = g.criteria.find(x => x.code === ce);
   const evs = getEvidences(g, sid, ce, u.period, u.cum), l = levelByProc(evs, g.proc, g.round, g.dec);
-  const rt = rubText(c, l);
-  modalOpen(`<h2>${esc(st.name)} · CE ${esc(ce)}</h2><p class="hint">${esc(c ? c.desc : '')}</p>${evTable(evs, sid, ce)}<p><b>Nota del criterio:</b> ${chip(l)} <span class="muted">(${PROCS[g.proc]})</span></p>
+  const rt = rubText(c, l), rn = recNota(evs, g.proc, g.round, g.dec);
+  modalOpen(`<h2>${esc(st.name)} · CE ${esc(ce)}</h2><p class="hint">${esc(c ? c.desc : '')}</p>${evTable(evs, sid, ce)}<p><b>Nota del criterio:</b> ${chip(l)} <span class="muted">(${PROCS[g.proc]})</span></p>${rn}
   ${rt ? `<div class="rubbox lv-${bc(l)}"><b>Descriptor de tu rúbrica (${LVNAME[bc(l)]}):</b><br>${esc(rt)}</div>` : ''}<p><button class="b sec sm" data-act="rub" data-c="${esc(ce)}" data-l="${has(l)?l:''}">Ver rúbrica / texto oficial del criterio</button></p>`);
 }
 function detailStudent(sid){
@@ -837,6 +851,7 @@ function instForm(id){
   <label class="f">Evaluación<select id="f_period">${[1,2,3].map(p => `<option value="${p}" ${p===ins.period?'selected':''}>${p}.ª</option>`).join('')}</select></label>
   <label class="f">Apartados por criterio<select id="f_nap">${[[0,'Nota directa'],[2,'2 apartados'],[3,'3 apartados'],[4,'4 apartados'],[5,'5 apartados']].map(([v,t]) => `<option value="${v}" ${v===(ins.nap||0)?'selected':''}>${t}</option>`).join('')}</select></label></div>
   <label style="display:flex;gap:6px;margin:10px 0"><input type="checkbox" id="f_counts" ${ins.counts!==false?'checked':''}> Cuenta para la calificación (desmárcalo si es solo orientativo, como una pizarra no evaluable)</label>
+  <p class="hint" style="margin:0 0 8px">Categoría <b>«Recuperación»</b>: en cada criterio, la nota de la recuperación solo sustituye a la nota calculada si es más alta; si es igual o más baja, no cambia nada. El procedimiento del grupo (media, moda…) no cambia.</p>
   <h3 style="margin-top:6px">Criterios que evalúa</h3>
   <div class="chk">${crits.map(c => `<label><input type="checkbox" name="f_ce" value="${esc(c.code)}" ${ins.ces.includes(c.code)?'checked':''}><span><b>CE ${esc(c.code)}</b> · ${esc(c.desc)}</span></label>`).join('')}</div>
   <div class="row" style="margin-top:10px"><button class="b" data-act="instSave" data-i="${id || ''}">Guardar</button></div>`);
