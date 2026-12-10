@@ -1,8 +1,11 @@
 /* Versión de APP Notas y novedades. Al publicar un cambio: subir el número y añadir una entrada arriba. */
 window.APP_VERSION = {
-  v: '1.8',
+  v: '1.8.1',
   fecha: '2026-12-10',
   novedades: [
+    { v: '1.8.1', fecha: '2026-12-10', cambios: [
+      'Bachillerato: la categoría del instrumento es ahora un desplegable con todas las opciones (incluida «Recuperación») y «Otra…» para escribir una nueva.'
+    ] },
     { v: '1.8', fecha: '2026-12-10', cambios: [
       'Bachillerato: nueva categoría de instrumento «Recuperación». En cada criterio, su nota solo sustituye a la nota calculada si es más alta; si es igual o más baja, no cambia nada. El procedimiento del grupo (media, moda…) no cambia.'
     ] },

@@ -846,7 +846,8 @@ function instForm(id){
   const crits = [...g.criteria].sort((a,b) => critNum(a.code) - critNum(b.code));
   modalOpen(`<h2>${id ? 'Editar instrumento' : 'Nuevo instrumento'}</h2>
   <div class="row"><label class="f" style="flex:1;min-width:260px">Nombre<input type="text" id="f_name" value="${esc(ins.name)}" placeholder="Ej.: Prueba escrita 2. Funciones"></label>
-  <label class="f">Categoría<input type="text" id="f_cat" list="catlist" value="${esc(ins.cat)}"></label><datalist id="catlist">${CATS.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+  <label class="f">Categoría<select id="f_cat">${[...new Set([...CATS, ...g.instruments.map(i => i.cat), ins.cat].filter(Boolean))].map(c => `<option value="${esc(c)}" ${c === ins.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}<option value="__otra">Otra…</option></select></label>
+  <label class="f" id="f_catOtra" style="display:none">Nueva categoría<input type="text" id="f_catOtraIn" placeholder="Escribe el nombre"></label>
   <label class="f">Fecha<input type="date" id="f_date" value="${esc(ins.date)}"></label>
   <label class="f">Evaluación<select id="f_period">${[1,2,3].map(p => `<option value="${p}" ${p===ins.period?'selected':''}>${p}.ª</option>`).join('')}</select></label>
   <label class="f">Apartados por criterio<select id="f_nap">${[[0,'Nota directa'],[2,'2 apartados'],[3,'3 apartados'],[4,'4 apartados'],[5,'5 apartados']].map(([v,t]) => `<option value="${v}" ${v===(ins.nap||0)?'selected':''}>${t}</option>`).join('')}</select></label></div>
@@ -860,7 +861,7 @@ async function instSave(id){
   const g = G(); const name = $('f_name').value.trim();
   if (!name) { await tell('Escribe un nombre para el instrumento.'); return; }
   const ces = [...document.querySelectorAll('input[name=f_ce]:checked')].map(x => x.value);
-  const data = { name, cat: $('f_cat').value.trim() || 'Sin categoría', date: $('f_date').value, period: Number($('f_period').value), ces, counts: $('f_counts').checked, nap: Number($('f_nap').value) };
+  const data = { name, cat: ($('f_cat').value === '__otra' ? $('f_catOtraIn').value.trim() : $('f_cat').value) || 'Sin categoría', date: $('f_date').value, period: Number($('f_period').value), ces, counts: $('f_counts').checked, nap: Number($('f_nap').value) };
   if (id) {
     const ins = g.instruments.find(i => i.id === id);
     if (ins.nap !== data.nap && Object.keys(ins.parts || {}).length) {
@@ -1091,6 +1092,7 @@ document.addEventListener('click', async e => {
 document.addEventListener('change', async e => {
   const t = e.target;
   if (t.id === 'groupSel') { state.ui.groupId = t.value; save(); render(); return; }
+  if (t.id === 'f_cat') { const o = $('f_catOtra'); if (o) o.style.display = t.value === '__otra' ? '' : 'none'; if (t.value === '__otra') $('f_catOtraIn').focus(); return; }
   const k = t.dataset.chg; if (!k) return;
   const g = G();
   switch (k) {
