@@ -247,19 +247,29 @@ function levelByProc0(evs, proc, mode, dec){
   if (proc === 'repetido') return moda(v);
   return dec ? r2(v.reduce((a, b) => a + b, 0) / v.length) : media(v, mode);
 }
-/* Recuperaciones (categoría «Recuperación»): no entran en el procedimiento del criterio;
-   la mejor nota de recuperación sustituye a la calculada solo si es más alta. */
+/* Recuperaciones (categoría «Recuperación»). Cada recuperación pertenece a la evaluación que recupera:
+   si su nota es más alta que la nota del criterio en esa evaluación (calculada sin ella), sustituye a todas
+   las notas de esa evaluación como una única nota. En las evaluaciones siguientes (acumulativa) cuenta
+   esa única nota junto con las nuevas: p. ej. 4 en la 1.ª, recupera con 5, 7 en la 2.ª → (5 + 7) / 2.
+   Si es igual o más baja, no cambia nada. */
 function esRecup(ins){ return !!ins && /^recuperaci/i.test(String(ins.cat || '').trim()); }
-function recParts(evs, proc, mode, dec){
+const perOf = e => Number(e.ins && e.ins.period) || 1;
+function recAplicar(evs, proc, mode, dec){
   const rec = evs.filter(e => esRecup(e.ins));
-  const base = levelByProc0(rec.length ? evs.filter(e => !esRecup(e.ins)) : evs, proc, mode, dec);
-  const best = rec.length ? Math.max(...rec.map(e => e.lv)) : '';
-  return { rec: rec.length, base, best, sube: has(best) && (!has(base) || best > base) };
+  if (!rec.length) return { evs, info: [] };
+  let out = evs.filter(e => !esRecup(e.ins)); const info = [];
+  [...new Set(rec.map(perOf))].sort((a, b) => a - b).forEach(p => {
+    const best = rec.filter(e => perOf(e) === p).reduce((a, e) => e.lv > a.lv ? e : a);
+    const base = levelByProc0(out.filter(e => perOf(e) === p), proc, mode, dec);
+    const sube = !has(base) || best.lv > base;
+    info.push({ p, best: best.lv, base, sube });
+    if (sube) out = out.filter(e => perOf(e) !== p).concat([best]);
+  });
+  return { evs: out, info };
 }
-function levelByProc(evs, proc, mode, dec){ const r = recParts(evs, proc, mode, dec); return r.sube ? r.best : r.base; }
+function levelByProc(evs, proc, mode, dec){ return levelByProc0(recAplicar(evs, proc, mode, dec).evs, proc, mode, dec); }
 function recNota(evs, proc, mode, dec){
-  const r = recParts(evs, proc, mode, dec); if (!r.rec) return '';
-  return `<p class="hint" style="margin-top:4px">Recuperación: ${chip(r.best)} · nota calculada sin ella: ${chip(r.base)} → ${r.sube ? 'la recuperación es más alta y sustituye a la nota calculada' : 'no es más alta, así que se mantiene la nota calculada'}.</p>`;
+  return recAplicar(evs, proc, mode, dec).info.map(r => `<p class="hint" style="margin-top:4px">Recuperación de la ${r.p}.ª evaluación: ${chip(r.best)} · nota del criterio en la ${r.p}.ª sin ella: ${chip(r.base)} → ${r.sube ? `es más alta: sustituye a las notas de la ${r.p}.ª evaluación (en las siguientes cuenta como una nota más)` : `no es más alta: se mantienen las notas de la ${r.p}.ª evaluación`}.</p>`).join('');
 }
 /* Calificación de la evaluación a partir de las notas de los criterios que cuentan. */
 function evalLevel(lvls, ep, mode){
@@ -852,7 +862,7 @@ function instForm(id){
   <label class="f">Evaluación<select id="f_period">${[1,2,3].map(p => `<option value="${p}" ${p===ins.period?'selected':''}>${p}.ª</option>`).join('')}</select></label>
   <label class="f">Apartados por criterio<select id="f_nap">${[[0,'Nota directa'],[2,'2 apartados'],[3,'3 apartados'],[4,'4 apartados'],[5,'5 apartados']].map(([v,t]) => `<option value="${v}" ${v===(ins.nap||0)?'selected':''}>${t}</option>`).join('')}</select></label></div>
   <label style="display:flex;gap:6px;margin:10px 0"><input type="checkbox" id="f_counts" ${ins.counts!==false?'checked':''}> Cuenta para la calificación (desmárcalo si es solo orientativo, como una pizarra no evaluable)</label>
-  <p class="hint" style="margin:0 0 8px">Categoría <b>«Recuperación»</b>: en cada criterio, la nota de la recuperación solo sustituye a la nota calculada si es más alta; si es igual o más baja, no cambia nada. El procedimiento del grupo (media, moda…) no cambia.</p>
+  <p class="hint" style="margin:0 0 8px">Categoría <b>«Recuperación»</b>: pon en «Evaluación» la que se recupera. En cada criterio, si la nota de la recuperación es más alta que la de esa evaluación, sustituye a las notas de esa evaluación; en las siguientes evaluaciones (acumulativa) cuenta como una nota más junto con las nuevas. Si es igual o más baja, no cambia nada.</p>
   <h3 style="margin-top:6px">Criterios que evalúa</h3>
   <div class="chk">${crits.map(c => `<label><input type="checkbox" name="f_ce" value="${esc(c.code)}" ${ins.ces.includes(c.code)?'checked':''}><span><b>CE ${esc(c.code)}</b> · ${esc(c.desc)}</span></label>`).join('')}</div>
   <div class="row" style="margin-top:10px"><button class="b" data-act="instSave" data-i="${id || ''}">Guardar</button></div>`);
