@@ -1,8 +1,11 @@
 /* Versión de APP Notas y novedades. Al publicar un cambio: subir el número y añadir una entrada arriba. */
 window.APP_VERSION = {
-  v: '1.9',
-  fecha: '2026-12-11',
+  v: '1.9.1',
+  fecha: '2026-12-12',
   novedades: [
+    { v: '1.9.1', fecha: '2026-12-12', cambios: [
+      'Resumen (ESO y Bachillerato): debajo de la tabla, el porcentaje de aprobados y suspensos del grupo en esa evaluación.'
+    ] },
     { v: '1.9', fecha: '2026-12-11', cambios: [
       'Bachillerato: la recuperación pertenece a la evaluación que recupera. Si es más alta, sustituye a las notas de esa evaluación; en las siguientes (acumulativa) cuenta como una nota más junto con las nuevas. Ejemplo: 4 en la 1.ª, recupera con 5 y saca 7 en la 2.ª → (5 + 7) / 2.'
     ] },

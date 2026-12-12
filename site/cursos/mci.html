@@ -505,6 +505,13 @@ function minNota(r){
   const m = r.minInfo;
   return `<p style="margin:8px 0;color:#B3261E"><b>No alcanza el mínimo de criterios superados</b> que fija la programación: ha superado ${m.ok} de ${m.n} criterios trabajados (${m.pct} %) y se exige al menos el ${m.need} %, así que la evaluación queda suspendida.</p>`;
 }
+/* % de aprobados del grupo (alumnado con calificación en esta evaluación). */
+function aprobBox(rows){
+  const con = rows.filter(r => has(r.final) && r.final !== 'NP'), ap = con.filter(r => Number(r.final) >= 5).length, n = con.length, sin = rows.length - n;
+  const pc = x => n ? (x / n * 100).toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' %' : '—';
+  return `<div class="aprobbox" style="display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;margin:8px 0 0;padding:8px 12px;border:1px solid var(--line, #C9D1E0);border-radius:8px;font-size:14px">
+    <span><b>Aprobados:</b> ${ap} de ${n} (<b>${pc(ap)}</b>)</span><span><b>Suspensos:</b> ${n - ap} (${pc(n - ap)})</span>${sin ? `<span class="muted">Sin calificación: ${sin}</span>` : ''}</div>`;
+}
 function viewResumen(g){
   const u = state.ui;
   const rows = summary(g, u.period, u.cum, g.proc);
@@ -535,7 +542,7 @@ function viewResumen(g){
       h += `<td class="lvcell ${hl?'lv-'+bc(l):''}${nc?' nocount':''}" ${nc?`title="Solo ${pc.evs.length} evidencia: no cuenta para la nota (hacen falta ${g.minEv})" `:pc.np?'title="No presentado: cuenta como 0" ':''}${hl?`data-act="det" data-s="${r.st.id}" data-c="${esc(c.code)}"`:''}>${hl?fmtN(l):''}${pc.np?'<sup style="font-size:9px;font-weight:600"> NP</sup>':''}${nc?'<sup style="font-size:9px;font-weight:600"> ×</sup>':''}</td>`; });
     h += `<td>${r.n}</td><td>${r.fail || ''}</td><td>${r.pass || ''}</td><td class="lvcell ${has(r.final)?'lv-'+bc(r.final):''}" style="min-width:90px;font-size:15px">${has(r.final) ? r.final : '—'}</td>${g.minAprob ? minCell(r) : ''}</tr>`;
   });
-  return h + `</tbody></table></div>`;
+  return h + `</tbody></table></div>` + aprobBox(rows);
 }
 function evTable(evs, sid, ce){
   if (!evs.length) return '<p class="muted">Sin evidencias.</p>';
