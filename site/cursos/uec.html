@@ -893,6 +893,11 @@ function repExtra(g, r, file){
   }
   return h;
 }
+/* Desglose en pequeño de cada criterio: nivel de cada instrumento o producto que lo evidencia (de donde sale su nivel). */
+function repDesg(evs){
+  if (!evs || !evs.length) return '';
+  return `<div style="font-size:11px;color:#5B6678;margin-top:3px;line-height:1.35">${sortEv(evs).map(e => `${esc(e.ins.name)}${e.date ? ' (' + fmtDate(e.date) + ')' : ''}: <b>${esc(e.raw)}</b>`).join(' · ')}</div>`;
+}
 function reportBlock(g, r, opt, file){
   const u = state.ui, cs = critRows(g, r), com = commentOf(g, r.st.id, u.period);
   let h = `<section class="rep">${window.DOC_LOGO ? DOC_LOGO() : ''}${window.DOC_LINE ? DOC_LINE() : ''}<h2>${esc(r.st.name)}</h2><div class="muted">${esc(g.name)} · ${esc(g.subject || '')} · ${perName(u.period)} evaluación${u.cum && u.period > 1 ? ' (acumulativa)' : ''}</div>
@@ -900,7 +905,7 @@ function reportBlock(g, r, opt, file){
   if (!cs.length) h += '<p class="muted">Todavía no hay criterios con nivel en esta evaluación.</p>';
   else h += `<table style="width:100%"><thead><tr><th>CE</th><th class="l">Criterio de evaluación</th><th>Nivel</th>${opt ? '<th class="l">Qué significa este nivel</th>' : ''}</tr></thead><tbody>${cs.map(c => {
     const l = r.per[c.code].level;
-    return `<tr><td><b>${esc(c.code)}</b></td><td class="l">${esc(c.desc)}</td><td class="lvcell lv-${l}">${l}<br><span style="font-size:10px;font-weight:400">${LVNAME[l]}</span></td>${opt ? `<td class="l" style="font-size:11px">${esc(rubText(c, l))}</td>` : ''}</tr>`; }).join('')}</tbody></table>`;
+    return `<tr><td><b>${esc(c.code)}</b></td><td class="l">${esc(c.desc)}${repDesg(r.per[c.code].evs)}</td><td class="lvcell lv-${l}">${l}<br><span style="font-size:10px;font-weight:400">${LVNAME[l]}</span></td>${opt ? `<td class="l" style="font-size:11px">${esc(rubText(c, l))}</td>` : ''}</tr>`; }).join('')}</tbody></table>`;
   h += repExtra(g, r, file);
   if (file) h += com ? `<h3>Observaciones</h3><div style="white-space:pre-wrap">${esc(com)}</div>` : '';
   else h += `<h3>Observaciones</h3><textarea data-chg="repComment" data-s="${r.st.id}" placeholder="Comentario general para esta evaluación (aparece en el informe)…" rows="${Math.max(2, Math.ceil(com.length / 100) + 1)}">${esc(com)}</textarea>`;
@@ -921,7 +926,7 @@ function viewInformes(g){
   const sel = u.repSid !== 'all' && rows.some(r => r.st.id === u.repSid) ? u.repSid : 'all';
   const list = sel === 'all' ? rows : rows.filter(r => r.st.id === sel);
   if (u.repTipo === 'rec' && window.RECUP) return RECUP.tipoSel('rec') + RECUP.view(recupCtx(g));
-  let h = (window.RECUP ? RECUP.tipoSel('fam') : '') + `<div class="noprint"><h2>Informes para familias</h2><p class="hint">Un informe por alumno/a con la calificación, el nivel de cada criterio y un comentario. <b>No incluye</b> las notas privadas ni las marcas de atención a la diversidad.</p></div>`;
+  let h = (window.RECUP ? RECUP.tipoSel('fam') : '') + `<div class="noprint"><h2>Informes para familias</h2><p class="hint">Un informe por alumno/a con la calificación, el nivel de cada criterio (con el desglose, en pequeño, del nivel de cada instrumento o producto) y un comentario. <b>No incluye</b> las notas privadas ni las marcas de atención a la diversidad.</p></div>`;
   h += evalBar(`<label class="f">Alumno/a<select data-chg="repSid"><option value="all">Todo el grupo (${rows.length})</option>${rows.map(r => `<option value="${r.st.id}" ${r.st.id===sel?'selected':''}>${esc(r.st.name)}</option>`).join('')}</select></label>
    <label class="f" style="flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--txt)"><input type="checkbox" data-chg="repRub" ${u.repRub?'checked':''}> Incluir el descriptor de la rúbrica</label>
    <div style="flex:1"></div>${CAN_PRINT ? '<button class="b" data-act="print">Imprimir / PDF</button>' : ''}<button class="b sec" data-act="repFile">Descargar informes (.html)</button>`);

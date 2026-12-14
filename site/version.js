@@ -1,8 +1,11 @@
 /* Versión de APP Notas y novedades. Al publicar un cambio: subir el número y añadir una entrada arriba. */
 window.APP_VERSION = {
-  v: '2.0.4',
+  v: '2.0.5',
   fecha: '2026-12-14',
   novedades: [
+    { v: '2.0.5', fecha: '2026-12-14', cambios: [
+      'Informes para familias: debajo de cada criterio sale, en pequeño, la nota de cada instrumento o producto que lo evidencia (con su fecha), para ver de dónde sale la nota del criterio. En los tres cursos.'
+    ] },
     { v: '2.0.4', fecha: '2026-12-14', cambios: [
       'Bachillerato: la calificación de la evaluación es como mínimo un 1, como pide Pincel Ekade. Si sale un 0, en Resumen aparece 1* (al pasar el ratón se ve la nota calculada).',
       'La vista previa del informe de suspenso sale centrada en la pantalla.',
