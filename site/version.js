@@ -1,8 +1,12 @@
 /* Versión de APP Notas y novedades. Al publicar un cambio: subir el número y añadir una entrada arriba. */
 window.APP_VERSION = {
-  v: '2.0.2',
+  v: '2.0.3',
   fecha: '2026-12-14',
   novedades: [
+    { v: '2.0.3', fecha: '2026-12-14', cambios: [
+      'Informe de suspenso: los criterios no superados salen sin la nota entre paréntesis y la calificación de la evaluación sale a secas (por ejemplo, 4 o IN).',
+      'Nueva frase rápida para las observaciones: «Comportamiento infantil».'
+    ] },
     { v: '2.0.2', fecha: '2026-12-14', cambios: [
       'El informe de suspenso y plan de recuperación se descarga directamente en PDF (con el mismo formato que el modelo del centro), además de en .odt editable. Ya no hace falta pasar por el .html.'
     ] },

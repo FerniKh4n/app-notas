@@ -5,7 +5,7 @@
    centro al pie.
    Cada curso le pasa un «ctx» con su alumnado ya calculado:
      { st: state, g: grupo, period, bar: evalBar,
-       rows: [{ sid, name, final, minTxt, fail, crits: [{ code, desc, nota, low }] }] }
+       rows: [{ sid, name, final, fail, crits: [{ code, desc, nota, low }] }] }
    Guarda en el grupo g.recInf = { materia, grupo, tutor, localidad, plan:{p}, fecha:{p}, st:{sid:{p:{obs,brecha,neae}}} }
    y en el curso state.riDesc = { 'CE': 'descriptores operativos' }.
    Salidas: vista en la app, .pdf y .odt editable (Word / LibreOffice).
@@ -45,7 +45,8 @@
     ['Autonomía', 'Debe mejorar su proceso de aprendizaje y su autonomía personal.'],
     ['Esfuerzo', 'Debe mejorar las actitudes de trabajo en el aula y en casa: esfuerzo, perseverancia, flexibilidad y aceptación crítica razonada.'],
     ['Curiosidad', 'Tiene que desarrollar actitudes de curiosidad e indagación, planteándose preguntas y buscando respuestas adecuadas, tanto en el estudio de los conceptos como en la resolución de problemas.'],
-    ['Tareas', 'No entrega las tareas en forma y fecha.']
+    ['Tareas', 'No entrega las tareas en forma y fecha.'],
+    ['Comportamiento infantil', 'Debe mejorar su comportamiento en el aula: muestra actitudes infantiles, impropias de su edad, que dificultan su aprendizaje y el del resto del grupo.']
   ];
 
   /* ---------- datos ---------- */
@@ -85,7 +86,7 @@
       return [...m].map(([ce, cs]) => ({ ce, cs, desc: ctx.st.riDesc[ce] || dopDe(ctx.cur, cs.map(c => c.code)) })); };
     return {
       anio: anioAc(), p, materia: d.materia || ctx.g.subject || '', docente: doc.nombre || '', grupo: d.grupo || ctx.g.name || '', tutor: d.tutor || '',
-      alumno: r.name, final: r.final || '', minTxt: r.minTxt || '', ev: grp(r.crits), ns: grp(r.crits.filter(c => c.low)),
+      alumno: r.name, final: r.final || '', ev: grp(r.crits), ns: grp(r.crits.filter(c => c.low)),
       brecha: s.brecha || '', neae: s.neae || '', obs: s.obs || '', plan: d.plan[p] != null ? d.plan[p] : planDef(p),
       fecha: d.fecha[p] || hoyISO(), localidad: d.localidad || locDef(doc.direccion), dir: doc.direccion || ''
     };
@@ -123,8 +124,8 @@
     const x = datos(ctx, r), sid = r.sid, logo = img('logo'), firma = img('firma');
     const inp = (k, v, ph) => file ? esc(v) : `<input type="text" data-chg="riSt" data-k="${k}" data-s="${esc(sid)}" value="${esc(v)}" placeholder="${esc(ph)}">`;
     const kv = (k, v, bold, ri) => `<tr><td colspan="2" class="k">${k}</td><td${bold ? ' class="b"' : ''}${ri ? ` data-ri="${ri}"` : ''}>${v}</td></tr>`;
-    const ceRows = (h1, h2, h3, list, conNota) => `<tr><td class="k">${h1}</td><td class="k">${h2}</td><td class="k">${h3}</td></tr>` + (list.length ? list.map(e => `<tr><td class="c">${esc(ceLab(e.ce))}</td><td class="c">${
-      e.cs.map(c => esc(crLab(c.code)) + (conNota ? ` <span class="nota">(${esc(c.nota)})</span>` : '')).join(' ; ')
+    const ceRows = (h1, h2, h3, list) => `<tr><td class="k">${h1}</td><td class="k">${h2}</td><td class="k">${h3}</td></tr>` + (list.length ? list.map(e => `<tr><td class="c">${esc(ceLab(e.ce))}</td><td class="c">${
+      e.cs.map(c => esc(crLab(c.code))).join(' ; ')
     }</td><td style="font-size:8pt">${e.desc ? esc(e.desc) : (file ? '' : '<span class="muted">Escríbelos en la pestaña Criterios</span>')}</td></tr>`).join('') : '<tr><td class="c">—</td><td class="c">—</td><td></td></tr>');
     let h = `<section class="rep ri"><div class="ri-cab">${logo ? `<img class="ri-logo" src="${logo}" alt="Logo del centro">` : ''}${gobSrc ? `<img class="ri-gob" src="${gobSrc}" alt="Gobierno de Canarias · Consejería de Educación">` : ''}</div>
 <div class="ri-tit">CURSO ACADÉMICO ${esc(x.anio)}<br>INFORME ALUMNADO SUSPENSO POR MATERIA<br>Y PLAN DE RECUPERACIÓN DE LA ${x.p}ª EVALUACIÓN</div>
@@ -134,9 +135,9 @@
     h += kv('CURSO/GRUPO', esc(x.grupo), true, 'grupo');
     h += kv('TUTOR/A', esc(x.tutor), false, 'tutor');
     h += kv('NOMBRE Y APELLIDOS ALUMNO/A', esc(x.alumno), true);
-    h += kv(`CALIFICACIÓN DE LA ${x.p}ª EVALUACIÓN`, (esc(x.final) || '—') + (x.minTxt ? `<div style="font-size:8pt">${esc(x.minTxt)}</div>` : ''));
-    h += ceRows('COMPETENCIAS ESPECÍFICAS EVALUADAS', 'CRITERIOS DE EVALUACIÓN EVALUADOS', 'DESCRIPTORES OPERATIVOS DE LAS COMPETENCIAS CLAVES EVALUADOS', x.ev, false);
-    h += ceRows('COMPETENCIAS ESPECÍFICAS NO SUPERADAS', 'CRITERIOS DE EVALUACIÓN CORRESPONDIENTES', 'DESCRIPTORES OPERATIVOS DE LAS COMPETENCIAS CLAVES NO SUPERADOS.', x.ns, true);
+    h += kv(`CALIFICACIÓN DE LA ${x.p}ª EVALUACIÓN`, esc(x.final) || '—');
+    h += ceRows('COMPETENCIAS ESPECÍFICAS EVALUADAS', 'CRITERIOS DE EVALUACIÓN EVALUADOS', 'DESCRIPTORES OPERATIVOS DE LAS COMPETENCIAS CLAVES EVALUADOS', x.ev);
+    h += ceRows('COMPETENCIAS ESPECÍFICAS NO SUPERADAS', 'CRITERIOS DE EVALUACIÓN CORRESPONDIENTES', 'DESCRIPTORES OPERATIVOS DE LAS COMPETENCIAS CLAVES NO SUPERADOS.', x.ns);
     h += kv('DIFICULTADES RELEVANTES (BRECHA SOCIAL O DIGITAL)', inp('brecha', x.brecha, 'Si no hay, déjalo en blanco'));
     h += kv('DIFICULTADES RELEVANTES EN LAS ADAPTACIONES DEL ALUMNADO CON NEAE', inp('neae', x.neae, 'Si no hay, déjalo en blanco'));
     h += `<tr><td colspan="2" class="k">FECHA</td><td data-ri="fecha" style="font-size:8pt">${fCorta(x.fecha)}</td></tr>`;
@@ -286,10 +287,10 @@
     }
     const it = (t, size, b, center) => ({ t: t == null ? '' : String(t), size, b: !!b, center: !!center });
     const kv = (k, v, minH) => row([{ span: 2, items: [it(k, 9, true)] }, { items: v }], minH || 0.72 * CM);
-    const ceRows = (h1, h2, h3, grp, conNota) => {
+    const ceRows = (h1, h2, h3, grp) => {
       row([{ items: [it(h1, 9, true)] }, { items: [it(h2, 9, true)] }, { items: [it(h3, 9, true)] }], 0.72 * CM);
       if (!grp.length) { row([{ items: [it('—', 8, 0, 1)] }, { items: [it('—', 8, 0, 1)] }, { items: [] }]); return; }
-      grp.forEach(e => row([{ items: [it(ceLab(e.ce), 8, 0, 1)] }, { items: [it(e.cs.map(c => crLab(c.code) + (conNota ? ' (' + c.nota + ')' : '')).join(' ; '), 8, 0, 1)] }, { items: [it(e.desc, 8)] }]));
+      grp.forEach(e => row([{ items: [it(ceLab(e.ce), 8, 0, 1)] }, { items: [it(e.cs.map(c => crLab(c.code)).join(' ; '), 8, 0, 1)] }, { items: [it(e.desc, 8)] }]));
     };
     list.forEach(r => {
       const x = datos(ctx, r); page();
@@ -298,9 +299,9 @@
       blank(12);
       kv('MATERIA', [it(x.materia, 9, true)]); kv('DOCENTE', [it(x.docente, 9)]); kv('CURSO/GRUPO', [it(x.grupo, 9, true)]); kv('TUTOR/A', [it(x.tutor, 9)]);
       kv('NOMBRE Y APELLIDOS ALUMNO/A', [it(x.alumno, 9, true)]);
-      kv(`CALIFICACIÓN DE LA ${x.p}ª EVALUACIÓN`, [it(x.final || '—', 9)].concat(x.minTxt ? [it(x.minTxt, 8)] : []));
-      ceRows('COMPETENCIAS ESPECÍFICAS EVALUADAS', 'CRITERIOS DE EVALUACIÓN EVALUADOS', 'DESCRIPTORES OPERATIVOS DE LAS COMPETENCIAS CLAVES EVALUADOS', x.ev, false);
-      ceRows('COMPETENCIAS ESPECÍFICAS NO SUPERADAS', 'CRITERIOS DE EVALUACIÓN CORRESPONDIENTES', 'DESCRIPTORES OPERATIVOS DE LAS COMPETENCIAS CLAVES NO SUPERADOS.', x.ns, true);
+      kv(`CALIFICACIÓN DE LA ${x.p}ª EVALUACIÓN`, [it(x.final || '—', 9)]);
+      ceRows('COMPETENCIAS ESPECÍFICAS EVALUADAS', 'CRITERIOS DE EVALUACIÓN EVALUADOS', 'DESCRIPTORES OPERATIVOS DE LAS COMPETENCIAS CLAVES EVALUADOS', x.ev);
+      ceRows('COMPETENCIAS ESPECÍFICAS NO SUPERADAS', 'CRITERIOS DE EVALUACIÓN CORRESPONDIENTES', 'DESCRIPTORES OPERATIVOS DE LAS COMPETENCIAS CLAVES NO SUPERADOS.', x.ns);
       kv('DIFICULTADES RELEVANTES (BRECHA SOCIAL O DIGITAL)', [it(x.brecha, 9)]);
       kv('DIFICULTADES RELEVANTES EN LAS ADAPTACIONES DEL ALUMNADO CON NEAE', [it(x.neae, 9)]);
       kv('FECHA', [it(fCorta(x.fecha), 8)]);
@@ -386,8 +387,8 @@
     const paras = (st, s) => String(s || '').split(/\r?\n/).map(l => P(st, xe(l))).join('') || P(st, '');
     const cell = (inner, opt) => `<table:table-cell table:style-name="Cell" office:value-type="string"${opt && opt.span ? ` table:number-columns-spanned="${opt.span}"` : ''}>${inner}</table:table-cell>${opt && opt.span ? '<table:covered-table-cell/>'.repeat(opt.span - 1) : ''}`;
     const kv = (k, v, cls) => `<table:table-row table:style-name="Row">${cell(P('K', xe(k)), { span: 2 })}${cell(v)}</table:table-row>`;
-    const ceRows = (h1, h2, h3, grp, conNota) => `<table:table-row table:style-name="Row">${cell(P('K', xe(h1)))}${cell(P('K', xe(h2)))}${cell(P('K', xe(h3)))}</table:table-row>` +
-      (grp.length ? grp.map(e => `<table:table-row>${cell(P('C', xe(ceLab(e.ce))))}${cell(P('C', e.cs.map(c => xe(crLab(c.code)) + (conNota ? ' (' + xe(c.nota) + ')' : '')).join(' ; ')))}${cell(P('S', xe(e.desc)))}</table:table-row>`).join('')
+    const ceRows = (h1, h2, h3, grp) => `<table:table-row table:style-name="Row">${cell(P('K', xe(h1)))}${cell(P('K', xe(h2)))}${cell(P('K', xe(h3)))}</table:table-row>` +
+      (grp.length ? grp.map(e => `<table:table-row>${cell(P('C', xe(ceLab(e.ce))))}${cell(P('C', e.cs.map(c => xe(crLab(c.code))).join(' ; ')))}${cell(P('S', xe(e.desc)))}</table:table-row>`).join('')
         : `<table:table-row>${cell(P('C', '—'))}${cell(P('C', '—'))}${cell(P('S', ''))}</table:table-row>`);
     let body = '';
     list.forEach((r, i) => {
@@ -395,9 +396,9 @@
       body += P(i > 0 ? 'SepB' : 'Sep', '') + P('Tit', 'CURSO ACADÉMICO ' + xe(x.anio)) + P('Tit', 'INFORME ALUMNADO SUSPENSO POR MATERIA') + P('Tit', `Y PLAN DE RECUPERACIÓN DE LA ${x.p}ª EVALUACIÓN`) + P('Sep', '');
       body += `<table:table table:name="Tabla${i + 1}" table:style-name="Tab"><table:table-column table:style-name="ColA"/><table:table-column table:style-name="ColB"/><table:table-column table:style-name="ColC"/>`;
       body += kv('MATERIA', P('KV', xe(x.materia))) + kv('DOCENTE', P('V', xe(x.docente))) + kv('CURSO/GRUPO', P('KV', xe(x.grupo))) + kv('TUTOR/A', P('V', xe(x.tutor)))
-        + kv('NOMBRE Y APELLIDOS ALUMNO/A', P('KV', xe(x.alumno))) + kv(`CALIFICACIÓN DE LA ${x.p}ª EVALUACIÓN`, P('V', xe(x.final || '—')) + (x.minTxt ? P('S', xe(x.minTxt)) : ''));
-      body += ceRows('COMPETENCIAS ESPECÍFICAS EVALUADAS', 'CRITERIOS DE EVALUACIÓN EVALUADOS', 'DESCRIPTORES OPERATIVOS DE LAS COMPETENCIAS CLAVES EVALUADOS', x.ev, false);
-      body += ceRows('COMPETENCIAS ESPECÍFICAS NO SUPERADAS', 'CRITERIOS DE EVALUACIÓN CORRESPONDIENTES', 'DESCRIPTORES OPERATIVOS DE LAS COMPETENCIAS CLAVES NO SUPERADOS.', x.ns, true);
+        + kv('NOMBRE Y APELLIDOS ALUMNO/A', P('KV', xe(x.alumno))) + kv(`CALIFICACIÓN DE LA ${x.p}ª EVALUACIÓN`, P('V', xe(x.final || '—')));
+      body += ceRows('COMPETENCIAS ESPECÍFICAS EVALUADAS', 'CRITERIOS DE EVALUACIÓN EVALUADOS', 'DESCRIPTORES OPERATIVOS DE LAS COMPETENCIAS CLAVES EVALUADOS', x.ev);
+      body += ceRows('COMPETENCIAS ESPECÍFICAS NO SUPERADAS', 'CRITERIOS DE EVALUACIÓN CORRESPONDIENTES', 'DESCRIPTORES OPERATIVOS DE LAS COMPETENCIAS CLAVES NO SUPERADOS.', x.ns);
       body += kv('DIFICULTADES RELEVANTES (BRECHA SOCIAL O DIGITAL)', paras('V', x.brecha)) + kv('DIFICULTADES RELEVANTES EN LAS ADAPTACIONES DEL ALUMNADO CON NEAE', paras('V', x.neae));
       body += kv('FECHA', P('S', fCorta(x.fecha)));
       body += `<table:table-row table:style-name="RowF">${cell(P('K', 'FIRMA'), { span: 2 })}${cell(P('V', firma ? frameChar(firma, 'firma' + i) : ''))}</table:table-row></table:table>`;

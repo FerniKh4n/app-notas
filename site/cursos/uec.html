@@ -911,7 +911,7 @@ function recupCur(){ return 'tyd1'; }   // currículo del curso, para los descri
 function recupCtx(g){
   const u = state.ui, rows = summary(g, u.period, u.cum, g.proc);
   return { st: state, g, cur: recupCur(), period: u.period, bar: evalBar, rows: rows.map(r => ({ sid: r.st.id, name: r.st.name,
-    final: r.final ? LVNAME[r.final] + ' (' + r.final + ')' : '', fail: REP_LOW(r.final), minTxt: r.minFail && r.minInfo ? `No alcanza el mínimo de criterios superados: ${r.minInfo.ok} de ${r.minInfo.n} (${r.minInfo.pct} %); se exige al menos el ${r.minInfo.need} %.` : '',
+    final: r.final || '', fail: REP_LOW(r.final), minTxt: r.minFail && r.minInfo ? `No alcanza el mínimo de criterios superados: ${r.minInfo.ok} de ${r.minInfo.n} (${r.minInfo.pct} %); se exige al menos el ${r.minInfo.need} %.` : '',
     crits: critRows(g, r).map(c => { const l = r.per[c.code].level; return { code: c.code, desc: c.desc, nota: l, low: REP_LOW(l) }; }) })) };
 }
 function viewInformes(g){

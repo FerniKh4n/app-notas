@@ -85,7 +85,7 @@ Informes → Tipo de informe → «Suspenso y plan de recuperación» (los tres 
 `site/informe-recup.js`). Copia la estética del modelo del centro (Arial, títulos en negrita subrayados,
 tabla con bordes negros, cabecera con el logo del centro y `site/img/cabecera-gobcan.jpg`, y la dirección
 del centro de Perfil al pie). Contenido: materia, docente, curso/grupo, tutor/a, alumno/a y
-calificación; competencias y criterios **evaluados** y **no superados** (con su nota) y sus **descriptores
+calificación; competencias y criterios **evaluados** y **no superados** y sus **descriptores
 operativos**; dificultades (brecha social o digital, NEAE); fecha y firma; observaciones (con frases rápidas)
 y **plan de recuperación** común al grupo (empieza con el texto modelo). Sale por defecto para el alumnado
 suspenso de la evaluación (IN o menos de 5). Se descarga en PDF (generado en el navegador,
