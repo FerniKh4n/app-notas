@@ -1,8 +1,13 @@
 /* Versión de APP Notas y novedades. Al publicar un cambio: subir el número y añadir una entrada arriba. */
 window.APP_VERSION = {
-  v: '1.9.1',
-  fecha: '2026-12-12',
+  v: '2.0',
+  fecha: '2026-12-14',
   novedades: [
+    { v: '2.0', fecha: '2026-12-14', cambios: [
+      'Informes → «Suspenso y plan de recuperación» (ESO y Bachillerato), según el modelo del centro: competencias y criterios evaluados y no superados con su nota, descriptores operativos, dificultades, observaciones con frases rápidas, plan de recuperación común al grupo, fecha y firma.',
+      'Se descarga editable (.odt, se abre en Word y LibreOffice) o para imprimir o guardar en PDF (.html).',
+      'Criterios: nuevo apartado para escribir una vez los descriptores operativos de cada competencia específica.'
+    ] },
     { v: '1.9.1', fecha: '2026-12-12', cambios: [
       'Resumen (ESO y Bachillerato): debajo de la tabla, el porcentaje de aprobados y suspensos del grupo en esa evaluación.'
     ] },

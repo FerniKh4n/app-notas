@@ -79,6 +79,17 @@ reforzar** (criterios en IN/NP o por debajo de 5) con recomendaciones opcionales
 **entregas pendientes** (instrumentos que cuentan, con algún registro en el grupo, que el alumno/a no ha
 entregado, tiene en NP o sin terminar); observaciones; y al pie la **atención a familias** y la **firma**.
 
+## Informe de suspenso y plan de recuperación
+
+Informes → Tipo de informe → «Suspenso y plan de recuperación» (los tres cursos; lo genera
+`site/informe-recup.js`). Sigue el modelo del centro: materia, docente, curso/grupo, tutor/a, alumno/a y
+calificación; competencias y criterios **evaluados** y **no superados** (con su nota) y sus **descriptores
+operativos**; dificultades (brecha social o digital, NEAE); fecha y firma; observaciones (con frases rápidas)
+y **plan de recuperación** común al grupo (empieza con el texto modelo). Sale por defecto para el alumnado
+suspenso de la evaluación (IN o menos de 5). Se descarga en `.odt` editable (Word / LibreOffice) o en `.html`
+para imprimir o guardar como PDF. Los descriptores operativos se escriben una vez por competencia en la pestaña
+Criterios (`state.riDesc`); el resto se guarda en el grupo (`g.recInf`).
+
 ## Probar en local
 
 ```powershell

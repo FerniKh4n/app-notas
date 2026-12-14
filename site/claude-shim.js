@@ -50,6 +50,16 @@
     if (typeof l !== 'string' || !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(l)) return '';
     return '<img class="replogo" src="' + l + '" alt="Logo del centro" style="float:right;max-height:64px;max-width:200px;margin:0 0 8px 16px">';
   };
+  /* Datos del docente (texto) y logo/firma (data: URL) para el informe de suspenso y plan de recuperación. */
+  window.DOC_INFO = function () {
+    var d = null; try { d = store && store.docente ? store.docente() : null; } catch (e) { d = null; }
+    var s = function (x) { return typeof x === 'string' ? x : ''; };
+    return d ? { nombre: s(d.nombre), centro: s(d.centro), dpto: s(d.dpto), esp: s(d.esp) } : {};
+  };
+  window.DOC_IMG = function (k) {
+    var v = null; try { v = k === 'logo' ? (store && store.logo ? store.logo() : null) : k === 'firma' ? (store && store.firma ? store.firma() : null) : null; } catch (e) { v = null; }
+    return typeof v === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(v) ? v : '';
+  };
   var escH = function (x) { return String(x).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); };
   var IMG_RE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/;
   /* Año escolar y fecha del informe. */

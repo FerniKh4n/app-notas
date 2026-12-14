@@ -131,6 +131,7 @@ button.lv.rsel{outline:3px solid var(--navy);outline-offset:1px}
 }
 </style>
 <script src="../claude-shim.js?v=__BUILD__"></script>
+<script src="../informe-recup.js?v=__BUILD__"></script>
 <script src="../curriculos.js?v=__BUILD__"></script>
 </head>
 <body>
@@ -952,13 +953,21 @@ function reportBlock(g, r, opt, file){
   else h += `<h3>Observaciones</h3><textarea data-chg="repComment" data-s="${r.st.id}" placeholder="Comentario general para esta evaluación (aparece en el informe)…" rows="${Math.max(2, Math.ceil(com.length / 100) + 1)}">${esc(com)}</textarea>`;
   return h + (window.REP_FOOT ? REP_FOOT() : '') + `</section>`;
 }
+/* Informe de suspenso y plan de recuperación (lo genera informe-recup.js). */
+function recupCtx(g){
+  const u = state.ui, rows = summary(g, u.period, u.cum, g.proc);
+  return { st: state, g, period: u.period, bar: evalBar, rows: rows.map(r => ({ sid: r.st.id, name: r.st.name,
+    final: r.final ? LVNAME[r.final] + ' (' + r.final + ')' : '', fail: REP_LOW(r.final), minTxt: r.minFail && r.minInfo ? `No alcanza el mínimo de criterios superados: ${r.minInfo.ok} de ${r.minInfo.n} (${r.minInfo.pct} %); se exige al menos el ${r.minInfo.need} %.` : '',
+    crits: critRows(g, r).map(c => { const l = r.per[c.code].level; return { code: c.code, desc: c.desc, nota: l, low: REP_LOW(l) }; }) })) };
+}
 function viewInformes(g){
   REP_CACHE = null;
   const u = state.ui;
   const rows = summary(g, u.period, u.cum, g.proc);
   const sel = u.repSid !== 'all' && rows.some(r => r.st.id === u.repSid) ? u.repSid : 'all';
   const list = sel === 'all' ? rows : rows.filter(r => r.st.id === sel);
-  let h = `<div class="noprint"><h2>Informes para familias</h2><p class="hint">Un informe por alumno/a con la calificación, el nivel de cada criterio y un comentario. <b>No incluye</b> las notas privadas ni las marcas de atención a la diversidad.</p></div>`;
+  if (u.repTipo === 'rec' && window.RECUP) return RECUP.tipoSel('rec') + RECUP.view(recupCtx(g));
+  let h = (window.RECUP ? RECUP.tipoSel('fam') : '') + `<div class="noprint"><h2>Informes para familias</h2><p class="hint">Un informe por alumno/a con la calificación, el nivel de cada criterio y un comentario. <b>No incluye</b> las notas privadas ni las marcas de atención a la diversidad.</p></div>`;
   h += evalBar(`<label class="f">Alumno/a<select data-chg="repSid"><option value="all">Todo el grupo (${rows.length})</option>${rows.map(r => `<option value="${r.st.id}" ${r.st.id===sel?'selected':''}>${esc(r.st.name)}</option>`).join('')}</select></label>
    <label class="f" style="flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--txt)"><input type="checkbox" data-chg="repRub" ${u.repRub?'checked':''}> Incluir el descriptor de la rúbrica</label>
    <div style="flex:1"></div>${CAN_PRINT ? '<button class="b" data-act="print">Imprimir / PDF</button>' : ''}<button class="b sec" data-act="repFile">Descargar informes (.html)</button>`);
@@ -1212,7 +1221,7 @@ function viewCriterios(g){
     const n = g.instruments.filter(i => i.ces.includes(c.code)).length;
     h += `<tr><td><input type="text" style="width:70px;text-align:center" data-chg="critCode" data-o="${esc(c.code)}" value="${esc(c.code)}"></td><td class="l"><input type="text" style="width:100%" data-chg="critDesc" data-o="${esc(c.code)}" value="${esc(c.desc)}"></td><td>${n} instr.</td><td><button class="b sec sm" data-act="rub" data-c="${esc(c.code)}">${rubFor(c) ? 'Ver' : 'Escribir'}</button></td><td><button class="b dan sm" data-act="critDel" data-c="${esc(c.code)}">Quitar</button></td></tr>`;
   });
-  return h + `</tbody></table></div>`;
+  return h + `</tbody></table></div>` + (window.RECUP ? RECUP.descEditor(state, g) : '');
 }
 
 /* ------------------------ ALUMNADO ------------------------ */
@@ -1352,6 +1361,7 @@ document.addEventListener('click', async e => {
   const t = e.target.closest('[data-act]'); if (!t) return;
   const a = t.dataset.act, g = G();
   if (a === 'detS' || a === 'det') e.preventDefault();
+  if (window.RECUP && a.slice(0, 2) === 'ri') { await RECUP.onAct(a, t, recupCtx(g), { save, render, download, tell }); return; }
   switch (a) {
     case 'theme': state.colors = Object.assign({}, THEMES[Number(t.dataset.i)][1]); save(); render(); break;
     case 'color': state.colors[t.dataset.l] = t.dataset.v; save(); render(); break;
@@ -1534,6 +1544,8 @@ document.addEventListener('change', async e => {
   if (t.id === 'groupSel') { state.ui.groupId = t.value; save(); render(); return; }
   const k = t.dataset.chg; if (!k) return;
   const g = G();
+  if (k === 'repTipo') { state.ui.repTipo = t.value === 'rec' ? 'rec' : 'fam'; save(); render(); return; }
+  if (window.RECUP && k.slice(0, 2) === 'ri') { const rr = RECUP.onChange(state, g, t, state.ui.period); if (rr) { save(); if (rr > 1) render(); } return; }
   switch (k) {
     case 'colorCustom': state.colors[t.dataset.l] = t.value; save(); render(); break;
     case 'period': state.ui.period = Number(t.value); save(); render(); break;
