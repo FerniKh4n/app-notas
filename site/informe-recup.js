@@ -1,5 +1,8 @@
 /* ============================================================
    Informe de alumnado suspenso y plan de recuperación (común a los tres cursos).
+   Copia la estética del modelo del centro: Arial, títulos en negrita subrayados, una tabla con bordes
+   negros (texto de 9 pt), cabecera con el logo del centro y el de la Consejería, y la dirección del
+   centro al pie.
    Cada curso le pasa un «ctx» con su alumnado ya calculado:
      { st: state, g: grupo, period, bar: evalBar,
        rows: [{ sid, name, final, minTxt, fail, crits: [{ code, desc, nota, low }] }] }
@@ -13,6 +16,10 @@
   const xe = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
   const lines = s => String(s || '').split(/\r?\n/).map(x => x.replace(/^\s*[-•>·*]\s*/, '').trim()).filter(Boolean);
   const ceOf = code => String(code).split('.')[0].trim();
+  const ceLab = ce => 'CE' + (/^\d$/.test(ce) ? '0' + ce : ce);          // CE02, como en el modelo
+  const crLab = code => 'CEVA' + code;                                   // CEVA2.1
+  const GOB = '../img/cabecera-gobcan.jpg';                              // Gobierno de Canarias · Consejería de Educación
+  const GOB_W = 9, GOB_H = 1.916;                                        // cm, como en el modelo
 
   const PLAN = [
     'Mejorar su expresión oral y escrita, con fluidez, coherencia y corrección adecuadas a los diferentes contextos sociales y académicos.',
@@ -61,16 +68,26 @@
   const docente = () => { try { return (window.DOC_INFO && window.DOC_INFO()) || {}; } catch (e) { return {}; } };
   const img = k => { try { return (window.DOC_IMG && window.DOC_IMG(k)) || ''; } catch (e) { return ''; } };
   const stD = (d, sid, p) => ((d.st[sid] || {})[p]) || {};
+  // Localidad por defecto: la de la dirección del centro (línea con el código postal).
+  // Descriptores operativos del currículo (descriptores.js): los de cada criterio, juntos y en el orden oficial.
+  const DORD = ['CCL', 'CP', 'STEM', 'CD', 'CPSAA', 'CC', 'CE', 'CCEC'];
+  function dopDe(cur, codes) {
+    const m = (window.DESCRIPTORES || {})[cur] || {}, set = new Set();
+    codes.forEach(c => String(m[c] || '').split(',').map(x => x.trim()).filter(Boolean).forEach(x => set.add(x)));
+    const k = x => { const p = /^([A-Z]+)(\d+)(?:\.(\d+))?/.exec(x) || []; return [DORD.indexOf(p[1]), +p[2] || 0, +p[3] || 0]; };
+    return [...set].sort((a, b) => { const p = k(a), q = k(b); return p[0] - q[0] || p[1] - q[1] || p[2] - q[2]; }).join(', ');
+  }
+  const locDef = dir => { const m = /\b\d{5}\.?\s*([^\n.,]+)/.exec(dir || ''); return m ? m[1].trim() : ''; };
 
   function datos(ctx, r) {
-    const d = D(ctx.st, ctx.g), p = ctx.period, s = stD(d, r.sid, p);
+    const d = D(ctx.st, ctx.g), p = ctx.period, s = stD(d, r.sid, p), doc = docente();
     const grp = list => { const m = new Map(); list.forEach(c => { const ce = ceOf(c.code); if (!m.has(ce)) m.set(ce, []); m.get(ce).push(c); });
-      return [...m].map(([ce, cs]) => ({ ce, cs, desc: ctx.st.riDesc[ce] || '' })); };
+      return [...m].map(([ce, cs]) => ({ ce, cs, desc: ctx.st.riDesc[ce] || dopDe(ctx.cur, cs.map(c => c.code)) })); };
     return {
-      anio: anioAc(), p, materia: d.materia || ctx.g.subject || '', docente: docente().nombre || '', grupo: d.grupo || ctx.g.name || '', tutor: d.tutor || '',
+      anio: anioAc(), p, materia: d.materia || ctx.g.subject || '', docente: doc.nombre || '', grupo: d.grupo || ctx.g.name || '', tutor: d.tutor || '',
       alumno: r.name, final: r.final || '', minTxt: r.minTxt || '', ev: grp(r.crits), ns: grp(r.crits.filter(c => c.low)),
       brecha: s.brecha || '', neae: s.neae || '', obs: s.obs || '', plan: d.plan[p] != null ? d.plan[p] : planDef(p),
-      fecha: d.fecha[p] || hoyISO(), localidad: d.localidad || ''
+      fecha: d.fecha[p] || hoyISO(), localidad: d.localidad || locDef(doc.direccion), dir: doc.direccion || ''
     };
   }
   function lista(ctx) {
@@ -78,81 +95,101 @@
     if (sel !== 'sus') { const r = ctx.rows.find(x => x.sid === sel); if (r) return [r]; }
     return ctx.rows.filter(r => r.fail);
   }
+  const lugarTxt = x => `En ${x.localidad || '__________'} a ${fLarga(x.fecha)}`;
 
   /* ---------- HTML (pantalla y archivo) ---------- */
-  const RI_CSS = `.ri .ri-tit{text-align:center;font-weight:700;color:#1F3864;margin:4px 0 10px;line-height:1.45;font-size:14px}
-.ri table.ritab{border-collapse:collapse;width:100%;margin:8px 0}
-.ri .ritab th,.ri .ritab td{border:1px solid #1B2433;padding:4px 7px;font-size:12px;vertical-align:top;text-align:left;background:#fff;color:#1B2433}
-.ri .ritab th{background:#DCE3EF;font-weight:700}
-.ri .ri-k th{width:36%}
-.ri .ritab td.ce{white-space:nowrap;font-weight:700}
-.ri .nota{color:#B3261E;font-weight:700;white-space:nowrap}
-.ri .pre{white-space:pre-wrap}
-.ri h3{font-size:13px;margin:14px 0 4px;color:#1F3864}
-.ri ul{margin:4px 0 6px;padding-left:22px}
-.ri .ri-logo{float:right;max-height:64px;max-width:200px;margin:0 0 6px 12px}
-.ri .ri-firma img{max-height:60px;max-width:200px;display:block}
-.ri textarea,.ri input[type=text]{width:100%;box-sizing:border-box;font:inherit}
+  const RI_CSS = `.ri{font-family:Arial,Helvetica,sans-serif;color:#000;background:#fff;padding:14px 18px;max-width:20cm}
+.ri .ri-cab{display:flex;align-items:center;gap:0;margin:0 0 44px;min-height:78px}
+.ri .ri-cab .ri-logo{height:76px;max-width:110px;object-fit:contain;margin-left:10px}
+.ri .ri-cab .ri-gob{height:72px;margin-left:auto;margin-right:auto}
+.ri .ri-tit{text-align:center;font-weight:700;font-size:12pt;text-decoration:underline;line-height:1.2;margin:0 0 12px}
+.ri table.ritab{border-collapse:collapse;width:100%;margin:0;table-layout:fixed}
+.ri .ritab td{border:1px solid #000;padding:2px 7px;font-size:9pt;vertical-align:middle;text-align:left;background:#fff;color:#000;height:24px}
+.ri .ritab td.k{font-weight:700}
+.ri .ritab td.b{font-weight:700}
+.ri .ritab td.c{text-align:center;font-size:8pt}
+.ri .ritab .nota{white-space:nowrap}
+.ri .ri-obsh{font-size:9pt;font-weight:700;text-decoration:underline;margin:26px 0 2px}
+.ri .ri-l{font-size:12pt;margin:0;line-height:1.2}
+.ri .ri-plh{text-align:center;font-size:12pt;font-weight:700;text-decoration:underline;margin:18px 0 6px}
+.ri .ri-pl0{font-size:12pt;font-weight:700;margin:0 0 2px}
+.ri .ri-lug{font-size:12pt;margin:16px 0 0}
+.ri .ri-pie{font-size:7pt;margin-top:22px;white-space:pre-line;line-height:1.25}
+.ri .ri-firma img{max-height:56px;max-width:190px;display:block}
+.ri textarea,.ri input[type=text]{width:100%;box-sizing:border-box;font:inherit;font-size:10pt}
 .ri .ri-fr{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}`;
 
-  function bloque(ctx, r, file) {
+  function bloque(ctx, r, file, gobSrc) {
     const x = datos(ctx, r), sid = r.sid, logo = img('logo'), firma = img('firma');
     const inp = (k, v, ph) => file ? esc(v) : `<input type="text" data-chg="riSt" data-k="${k}" data-s="${esc(sid)}" value="${esc(v)}" placeholder="${esc(ph)}">`;
-    const ceTab = (h1, h2, h3, list, conNota) => `<table class="ritab"><thead><tr><th style="width:18%">${h1}</th><th>${h2}</th><th style="width:32%">${h3}</th></tr></thead><tbody>${list.length ? list.map(e => `<tr><td class="ce">CE ${esc(e.ce)}</td><td>${
-      conNota ? e.cs.map(c => `<div><b>${esc(c.code)}</b> · ${esc(c.desc)} <span class="nota">(${esc(c.nota)})</span></div>`).join('') : e.cs.map(c => esc(c.code)).join(' · ')
-    }</td><td>${e.desc ? esc(e.desc) : (file ? '' : '<span class="muted">Escríbelos en la pestaña Criterios</span>')}</td></tr>`).join('') : '<tr><td colspan="3"><span class="muted">Ninguno.</span></td></tr>'}</tbody></table>`;
-    let h = `<section class="rep ri">${logo ? `<img class="ri-logo" src="${logo}" alt="Logo del centro">` : ''}
-<div class="ri-tit">CURSO ACADÉMICO ${esc(x.anio)}<br>INFORME DE ALUMNADO SUSPENSO POR MATERIA<br>Y PLAN DE RECUPERACIÓN DE LA ${x.p}.ª EVALUACIÓN</div><div style="clear:both"></div>
-<table class="ritab ri-k"><tbody>
-<tr><th>MATERIA</th><td data-ri="materia">${esc(x.materia)}</td></tr>
-<tr><th>DOCENTE</th><td>${esc(x.docente) || (file ? '' : '<span class="muted">Escribe tu nombre en Perfil</span>')}</td></tr>
-<tr><th>CURSO / GRUPO</th><td data-ri="grupo">${esc(x.grupo)}</td></tr>
-<tr><th>TUTOR/A</th><td data-ri="tutor">${esc(x.tutor)}</td></tr>
-<tr><th>NOMBRE Y APELLIDOS DEL ALUMNO/A</th><td><b>${esc(x.alumno)}</b></td></tr>
-<tr><th>CALIFICACIÓN DE LA ${x.p}.ª EVALUACIÓN</th><td>${esc(x.final) || '—'}${x.minTxt ? `<div style="font-size:11px">${esc(x.minTxt)}</div>` : ''}</td></tr>
-</tbody></table>`;
-    h += ceTab('COMPETENCIAS ESPECÍFICAS EVALUADAS', 'CRITERIOS DE EVALUACIÓN EVALUADOS', 'DESCRIPTORES OPERATIVOS DE LAS COMPETENCIAS CLAVE EVALUADOS', x.ev, false);
-    h += ceTab('COMPETENCIAS ESPECÍFICAS NO SUPERADAS', 'CRITERIOS DE EVALUACIÓN NO SUPERADOS', 'DESCRIPTORES OPERATIVOS DE LAS COMPETENCIAS CLAVE NO SUPERADOS', x.ns, true);
-    h += `<table class="ritab ri-k"><tbody>
-<tr><th>DIFICULTADES RELEVANTES (BRECHA SOCIAL O DIGITAL)</th><td>${inp('brecha', x.brecha, 'Si no hay, déjalo en blanco')}</td></tr>
-<tr><th>DIFICULTADES RELEVANTES EN LAS ADAPTACIONES DEL ALUMNADO CON NEAE</th><td>${inp('neae', x.neae, 'Si no hay, déjalo en blanco')}</td></tr>
-<tr><th>FECHA</th><td data-ri="fecha">${fCorta(x.fecha)}</td></tr>
-<tr><th>FIRMA</th><td class="ri-firma">${firma ? `<img src="${firma}" alt="Firma">` : ''}</td></tr>
-</tbody></table>`;
-    h += '<h3>OBSERVACIONES</h3>';
-    if (file) { const o = lines(x.obs); h += o.length ? `<ul>${o.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''; }
-    else h += `<textarea data-chg="riSt" data-k="obs" data-s="${esc(sid)}" rows="${Math.max(3, lines(x.obs).length + 1)}" placeholder="Una observación por línea (cada línea sale como un punto)…">${esc(x.obs)}</textarea>
+    const kv = (k, v, bold, ri) => `<tr><td colspan="2" class="k">${k}</td><td${bold ? ' class="b"' : ''}${ri ? ` data-ri="${ri}"` : ''}>${v}</td></tr>`;
+    const ceRows = (h1, h2, h3, list, conNota) => `<tr><td class="k">${h1}</td><td class="k">${h2}</td><td class="k">${h3}</td></tr>` + (list.length ? list.map(e => `<tr><td class="c">${esc(ceLab(e.ce))}</td><td class="c">${
+      e.cs.map(c => esc(crLab(c.code)) + (conNota ? ` <span class="nota">(${esc(c.nota)})</span>` : '')).join(' ; ')
+    }</td><td style="font-size:8pt">${e.desc ? esc(e.desc) : (file ? '' : '<span class="muted">Escríbelos en la pestaña Criterios</span>')}</td></tr>`).join('') : '<tr><td class="c">—</td><td class="c">—</td><td></td></tr>');
+    let h = `<section class="rep ri"><div class="ri-cab">${logo ? `<img class="ri-logo" src="${logo}" alt="Logo del centro">` : ''}${gobSrc ? `<img class="ri-gob" src="${gobSrc}" alt="Gobierno de Canarias · Consejería de Educación">` : ''}</div>
+<div class="ri-tit">CURSO ACADÉMICO ${esc(x.anio)}<br>INFORME ALUMNADO SUSPENSO POR MATERIA<br>Y PLAN DE RECUPERACIÓN DE LA ${x.p}ª EVALUACIÓN</div>
+<table class="ritab"><colgroup><col style="width:22%"><col style="width:23%"><col style="width:55%"></colgroup><tbody>`;
+    h += kv('MATERIA', esc(x.materia), true, 'materia');
+    h += kv('DOCENTE', esc(x.docente) || (file ? '' : '<span class="muted">Escribe tu nombre en Perfil</span>'));
+    h += kv('CURSO/GRUPO', esc(x.grupo), true, 'grupo');
+    h += kv('TUTOR/A', esc(x.tutor), false, 'tutor');
+    h += kv('NOMBRE Y APELLIDOS ALUMNO/A', esc(x.alumno), true);
+    h += kv(`CALIFICACIÓN DE LA ${x.p}ª EVALUACIÓN`, (esc(x.final) || '—') + (x.minTxt ? `<div style="font-size:8pt">${esc(x.minTxt)}</div>` : ''));
+    h += ceRows('COMPETENCIAS ESPECÍFICAS EVALUADAS', 'CRITERIOS DE EVALUACIÓN EVALUADOS', 'DESCRIPTORES OPERATIVOS DE LAS COMPETENCIAS CLAVES EVALUADOS', x.ev, false);
+    h += ceRows('COMPETENCIAS ESPECÍFICAS NO SUPERADAS', 'CRITERIOS DE EVALUACIÓN CORRESPONDIENTES', 'DESCRIPTORES OPERATIVOS DE LAS COMPETENCIAS CLAVES NO SUPERADOS.', x.ns, true);
+    h += kv('DIFICULTADES RELEVANTES (BRECHA SOCIAL O DIGITAL)', inp('brecha', x.brecha, 'Si no hay, déjalo en blanco'));
+    h += kv('DIFICULTADES RELEVANTES EN LAS ADAPTACIONES DEL ALUMNADO CON NEAE', inp('neae', x.neae, 'Si no hay, déjalo en blanco'));
+    h += `<tr><td colspan="2" class="k">FECHA</td><td data-ri="fecha" style="font-size:8pt">${fCorta(x.fecha)}</td></tr>`;
+    h += `<tr><td colspan="2" class="k" style="height:44px">FIRMA</td><td class="ri-firma">${firma ? `<img src="${firma}" alt="Firma">` : ''}</td></tr></tbody></table>`;
+    h += '<div class="ri-obsh">OBSERVACIONES</div>';
+    if (file) h += lines(x.obs).map(l => `<p class="ri-l">&gt; ${esc(l)}</p>`).join('');
+    else h += `<textarea data-chg="riSt" data-k="obs" data-s="${esc(sid)}" rows="${Math.max(3, lines(x.obs).length + 1)}" placeholder="Una observación por línea (cada línea sale con «>» delante)…">${esc(x.obs)}</textarea>
 <div class="ri-fr noprint"><span class="muted" style="font-size:12px">Añadir frase:</span>${FRASES.map((f, i) => `<button class="b sec sm" data-act="riFrase" data-s="${esc(sid)}" data-i="${i}" title="${esc(f[1])}">${esc(f[0])}</button>`).join('')}</div>`;
-    h += `<h3>PLAN DE RECUPERACIÓN</h3><p style="margin:4px 0">Para adquirir las competencias no superadas, el alumno/a debe:</p><ul data-ri="plan">${lines(x.plan).map(l => `<li>${esc(l)}</li>`).join('')}</ul>`;
-    h += `<p style="margin-top:14px" data-ri="lugar">En ${esc(x.localidad || '__________')}, a ${esc(fLarga(x.fecha))}.</p><p>Fdo.: ${esc(x.docente)}</p></section>`;
-    return h;
+    h += `<div class="ri-plh">PLAN DE RECUPERACIÓN</div><p class="ri-pl0">Para adquirir las competencias no superadas el alumno/a debe:</p><div data-ri="plan">${lines(x.plan).map(l => `<p class="ri-l">- ${esc(l)}</p>`).join('')}</div>`;
+    h += `<p class="ri-lug" data-ri="lugar">${esc(lugarTxt(x))}</p><p class="ri-l" style="margin-top:6px">Fdo.: ${esc(x.docente)}.</p>`;
+    if (x.dir) h += `<div class="ri-pie">${esc(x.dir)}</div>`;
+    return h + '</section>';
   }
 
   function view(ctx) {
-    const d = D(ctx.st, ctx.g), p = ctx.period, u = ctx.st.ui, sus = ctx.rows.filter(r => r.fail);
+    const d = D(ctx.st, ctx.g), p = ctx.period, u = ctx.st.ui, sus = ctx.rows.filter(r => r.fail), doc = docente();
     const sel = u.riSid && u.riSid !== 'sus' && ctx.rows.some(r => r.sid === u.riSid) ? u.riSid : 'sus';
     const list = lista(ctx);
-    let h = `<style>${RI_CSS}</style><div class="noprint"><h2>Informe de suspenso y plan de recuperación</h2><p class="hint">Para el alumnado que suspende la evaluación: competencias y criterios evaluados y no superados (con su nota), observaciones y plan de recuperación. Los <b>descriptores operativos</b> se escriben una sola vez en la pestaña <b>Criterios</b>.</p></div>`;
+    let h = `<style>${RI_CSS}</style><div class="noprint"><h2>Informe de suspenso y plan de recuperación</h2><p class="hint">Con el formato del modelo del centro: competencias y criterios evaluados y no superados (con su nota), descriptores operativos, observaciones y plan de recuperación. Los <b>descriptores operativos</b> salen del currículo (los de cada criterio; en la fila de no superadas, solo los de los criterios suspendidos) y se pueden cambiar en la pestaña <b>Criterios</b>; la <b>dirección del centro</b> del pie, en <b>Perfil</b>.</p></div>`;
     h += ctx.bar(`<label class="f">Alumno/a<select data-chg="riSid"><option value="sus">Alumnado suspenso (${sus.length})</option>${ctx.rows.map(r => `<option value="${esc(r.sid)}" ${r.sid === sel ? 'selected' : ''}>${esc(r.name)}${r.fail ? ' · suspenso' : ''}</option>`).join('')}</select></label>
    <div style="flex:1"></div><button class="b" data-act="riOdt">Descargar editable (.odt)</button><button class="b sec" data-act="riHtml">Descargar para imprimir o PDF (.html)</button>`);
     h += `<div class="card noprint"><div class="row" style="flex-wrap:wrap">
    <label class="f" style="flex:1;min-width:220px">Materia<input type="text" data-chg="riG" data-k="materia" value="${esc(d.materia || '')}" placeholder="${esc(ctx.g.subject || '')}"></label>
    <label class="f" style="min-width:160px">Curso / grupo<input type="text" data-chg="riG" data-k="grupo" value="${esc(d.grupo || '')}" placeholder="${esc(ctx.g.name || '')}"></label>
    <label class="f" style="min-width:200px">Tutor/a<input type="text" data-chg="riG" data-k="tutor" value="${esc(d.tutor || '')}"></label>
-   <label class="f" style="min-width:160px">Localidad (para la firma)<input type="text" data-chg="riG" data-k="localidad" value="${esc(d.localidad || '')}"></label>
+   <label class="f" style="min-width:160px">Localidad (para la firma)<input type="text" data-chg="riG" data-k="localidad" value="${esc(d.localidad || '')}" placeholder="${esc(locDef(doc.direccion))}"></label>
    <label class="f">Fecha del informe<input type="date" data-chg="riFecha" value="${esc(d.fecha[p] || hoyISO())}"></label></div>
    <label class="f" style="margin-top:8px">Plan de recuperación de la ${p}.ª evaluación (común a todo el grupo; una línea por punto)<textarea data-chg="riPlan" rows="8">${esc(d.plan[p] != null ? d.plan[p] : planDef(p))}</textarea></label>
    <div class="row" style="margin-top:6px"><button class="b sec sm" data-act="riPlanReset">Volver al texto modelo</button></div></div>`;
-    const faltan = [...new Set(list.flatMap(r => r.crits.map(c => ceOf(c.code))))].filter(ce => !ctx.st.riDesc[ce]);
-    if (list.length && faltan.length) h += `<p class="hint noprint" style="color:#8A5A00">Faltan los descriptores operativos de ${faltan.map(c => 'CE ' + esc(c)).join(', ')}: escríbelos en la pestaña Criterios.</p>`;
+    const faltan = [...new Set(list.flatMap(r => r.crits.filter(c => !ctx.st.riDesc[ceOf(c.code)] && !dopDe(ctx.cur, [c.code])).map(c => ceOf(c.code))))];
+    if (list.length && faltan.length) h += `<p class="hint noprint" style="color:#8A5A00">Faltan los descriptores operativos de ${faltan.map(c => esc(ceLab(c))).join(', ')}: escríbelos en la pestaña Criterios.</p>`;
+    if (list.length && !doc.direccion) h += `<p class="hint noprint" style="color:#8A5A00">Escribe la dirección del centro en Perfil para que salga al pie, como en el modelo.</p>`;
     if (!list.length) return h + `<div class="card empty">${sel === 'sus' ? `Nadie ha suspendido la ${p}.ª evaluación.` : 'Sin alumnado.'}</div>`;
-    return h + list.map(r => bloque(ctx, r, false)).join('');
+    return h + list.map(r => bloque(ctx, r, false, GOB)).join('');
   }
 
-  function htmlFile(ctx) {
-    const list = lista(ctx);
+  /* Imagen de la Consejería como data: URL (para el .html y el .odt, que deben llevarla dentro). */
+  let GOB_CACHE = null;
+  async function gobData() {
+    if (GOB_CACHE !== null) return GOB_CACHE;
+    try {
+      const res = await fetch(GOB); if (!res.ok) throw new Error('sin imagen');
+      const b = new Blob([await res.arrayBuffer()], { type: 'image/jpeg' });   // el tipo no depende del servidor
+      GOB_CACHE = await new Promise((ok, ko) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result)); fr.onerror = ko; fr.readAsDataURL(b); });
+      if (!/^data:image\/jpeg;base64,\/9j\//.test(GOB_CACHE)) GOB_CACHE = '';   // JPEG de verdad (empieza por FF D8)
+    } catch (e) { GOB_CACHE = ''; }
+    return GOB_CACHE;
+  }
+
+  async function htmlFile(ctx) {
+    const list = lista(ctx), gob = await gobData();
     return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Informes de suspenso y plan de recuperación · ${esc(ctx.g.name)} · ${ctx.period}.ª evaluación</title>
-<style>body{font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#1B2433;margin:20px}.muted{color:#5B6678}section.rep{page-break-after:always;margin-bottom:30px}section.rep:last-child{page-break-after:auto}${RI_CSS}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:14mm}</style></head><body>${list.map(r => bloque(ctx, r, true)).join('')}</body></html>`;
+<style>body{margin:0;background:#fff}.muted{color:#5B6678}section.rep{page-break-after:always;margin:0 auto 30px}section.rep:last-child{page-break-after:auto}${RI_CSS}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:12.7mm}@media print{.ri{padding:0;max-width:none}}</style></head><body>${list.map(r => bloque(ctx, r, true, gob)).join('')}</body></html>`;
   }
 
   /* ---------- ODT (zip sin comprimir) ---------- */
@@ -187,68 +224,82 @@
     const bin = atob(b64), data = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) data[i] = bin.charCodeAt(i);
     const r = Math.min(maxW / im.naturalWidth, maxH / im.naturalHeight);
     const path = 'Pictures/' + name + (mime === 'image/png' ? '.png' : '.jpg');
-    return { path, mime, data, w: (im.naturalWidth * r).toFixed(2), h: (im.naturalHeight * r).toFixed(2) };
+    return { path, mime, data, w: +(im.naturalWidth * r).toFixed(3), h: +(im.naturalHeight * r).toFixed(3) };
   }
-  const frame = (im, nm) => `<draw:frame draw:style-name="fr1" draw:name="${nm}" text:anchor-type="as-char" svg:width="${im.w}cm" svg:height="${im.h}cm" draw:z-index="0"><draw:image xlink:href="${im.path}" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/></draw:frame>`;
+  const frameChar = (im, nm) => `<draw:frame draw:style-name="frc" draw:name="${nm}" text:anchor-type="as-char" svg:width="${im.w}cm" svg:height="${im.h}cm" draw:z-index="0"><draw:image xlink:href="${im.path}" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/></draw:frame>`;
+  const frameAt = (im, nm, x, y) => `<draw:frame draw:style-name="Mfr1" draw:name="${nm}" text:anchor-type="char" svg:x="${x}cm" svg:y="${y}cm" svg:width="${im.w}cm" svg:height="${im.h}cm" draw:z-index="1"><draw:image xlink:href="${im.path}" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/></draw:frame>`;
 
   async function odt(ctx) {
     const list = lista(ctx);
-    const logo = await imgODT(img('logo'), 'logo', 5, 1.7), firma = await imgODT(img('firma'), 'firma', 5, 1.6);
+    const logo = await imgODT(img('logo'), 'logo', 2.6, 2.05), firma = await imgODT(img('firma'), 'firma', 5, 1.4);
+    const gob0 = await imgODT(await gobData(), 'gobcan', GOB_W, GOB_H);
     const P = (st, t) => `<text:p text:style-name="${st}">${t}</text:p>`;
     const paras = (st, s) => String(s || '').split(/\r?\n/).map(l => P(st, xe(l))).join('') || P(st, '');
-    const cell = (inner, st) => `<table:table-cell table:style-name="${st || 'Cell'}" office:value-type="string">${inner}</table:table-cell>`;
-    const tKey = rows => `<table:table table:name="T${Math.random().toString(36).slice(2, 8)}" table:style-name="Tab"><table:table-column table:style-name="ColK"/><table:table-column table:style-name="ColV"/>${rows.map(([k, v]) => `<table:table-row>${cell(P('B', xe(k)), 'CellH')}${cell(v)}</table:table-row>`).join('')}</table:table>`;
-    const tCE = (h1, h2, h3, grp, conNota) => `<table:table table:name="T${Math.random().toString(36).slice(2, 8)}" table:style-name="Tab"><table:table-column table:style-name="Col1"/><table:table-column table:style-name="Col2"/><table:table-column table:style-name="Col3"/>
-<table:table-row>${cell(P('B', xe(h1)), 'CellH')}${cell(P('B', xe(h2)), 'CellH')}${cell(P('B', xe(h3)), 'CellH')}</table:table-row>${grp.length ? grp.map(e => `<table:table-row>${cell(P('B', 'CE ' + xe(e.ce)))}${cell(conNota
-      ? e.cs.map(c => P('N', `<text:span text:style-name="Bs">${xe(c.code)}</text:span> · ${xe(c.desc)} <text:span text:style-name="Rs">(${xe(c.nota)})</text:span>`)).join('')
-      : P('N', e.cs.map(c => xe(c.code)).join(' · ')))}${cell(P('N', xe(e.desc)))}</table:table-row>`).join('')
-      : `<table:table-row>${cell(P('N', 'Ninguno.'))}${cell(P('N', ''))}${cell(P('N', ''))}</table:table-row>`}</table:table>`;
+    const cell = (inner, opt) => `<table:table-cell table:style-name="Cell" office:value-type="string"${opt && opt.span ? ` table:number-columns-spanned="${opt.span}"` : ''}>${inner}</table:table-cell>${opt && opt.span ? '<table:covered-table-cell/>'.repeat(opt.span - 1) : ''}`;
+    const kv = (k, v, cls) => `<table:table-row table:style-name="Row">${cell(P('K', xe(k)), { span: 2 })}${cell(v)}</table:table-row>`;
+    const ceRows = (h1, h2, h3, grp, conNota) => `<table:table-row table:style-name="Row">${cell(P('K', xe(h1)))}${cell(P('K', xe(h2)))}${cell(P('K', xe(h3)))}</table:table-row>` +
+      (grp.length ? grp.map(e => `<table:table-row>${cell(P('C', xe(ceLab(e.ce))))}${cell(P('C', e.cs.map(c => xe(crLab(c.code)) + (conNota ? ' (' + xe(c.nota) + ')' : '')).join(' ; ')))}${cell(P('S', xe(e.desc)))}</table:table-row>`).join('')
+        : `<table:table-row>${cell(P('C', '—'))}${cell(P('C', '—'))}${cell(P('S', ''))}</table:table-row>`);
     let body = '';
     list.forEach((r, i) => {
-      const x = datos(ctx, r), br = i > 0 ? 'B' : '';
-      body += logo ? P('Der' + br, frame(logo, 'logo' + i)) + P('Tit', 'CURSO ACADÉMICO ' + xe(x.anio)) : P('Tit' + br, 'CURSO ACADÉMICO ' + xe(x.anio));
-      body += P('Tit', 'INFORME DE ALUMNADO SUSPENSO POR MATERIA') + P('Tit', `Y PLAN DE RECUPERACIÓN DE LA ${x.p}.ª EVALUACIÓN`);
-      body += tKey([['MATERIA', P('N', xe(x.materia))], ['DOCENTE', P('N', xe(x.docente))], ['CURSO / GRUPO', P('N', xe(x.grupo))], ['TUTOR/A', P('N', xe(x.tutor))],
-        ['NOMBRE Y APELLIDOS DEL ALUMNO/A', P('B', xe(x.alumno))], [`CALIFICACIÓN DE LA ${x.p}.ª EVALUACIÓN`, P('N', xe(x.final || '—')) + (x.minTxt ? P('N', xe(x.minTxt)) : '')]]);
-      body += tCE('COMPETENCIAS ESPECÍFICAS EVALUADAS', 'CRITERIOS DE EVALUACIÓN EVALUADOS', 'DESCRIPTORES OPERATIVOS DE LAS COMPETENCIAS CLAVE EVALUADOS', x.ev, false);
-      body += tCE('COMPETENCIAS ESPECÍFICAS NO SUPERADAS', 'CRITERIOS DE EVALUACIÓN NO SUPERADOS', 'DESCRIPTORES OPERATIVOS DE LAS COMPETENCIAS CLAVE NO SUPERADOS', x.ns, true);
-      body += tKey([['DIFICULTADES RELEVANTES (BRECHA SOCIAL O DIGITAL)', paras('N', x.brecha)], ['DIFICULTADES RELEVANTES EN LAS ADAPTACIONES DEL ALUMNADO CON NEAE', paras('N', x.neae)],
-        ['FECHA', P('N', fCorta(x.fecha))], ['FIRMA', P('N', firma ? frame(firma, 'firma' + i) : '')]]);
-      body += P('H', 'OBSERVACIONES') + (lines(x.obs).map(l => P('Li', '• ' + xe(l))).join('') || P('N', ''));
-      body += P('H', 'PLAN DE RECUPERACIÓN') + P('N', 'Para adquirir las competencias no superadas, el alumno/a debe:') + lines(x.plan).map(l => P('Li', '- ' + xe(l))).join('');
-      body += P('Sp', `En ${xe(x.localidad || '__________')}, a ${xe(fLarga(x.fecha))}.`) + P('N', 'Fdo.: ' + xe(x.docente));
+      const x = datos(ctx, r);
+      body += P(i > 0 ? 'SepB' : 'Sep', '') + P('Tit', 'CURSO ACADÉMICO ' + xe(x.anio)) + P('Tit', 'INFORME ALUMNADO SUSPENSO POR MATERIA') + P('Tit', `Y PLAN DE RECUPERACIÓN DE LA ${x.p}ª EVALUACIÓN`) + P('Sep', '');
+      body += `<table:table table:name="Tabla${i + 1}" table:style-name="Tab"><table:table-column table:style-name="ColA"/><table:table-column table:style-name="ColB"/><table:table-column table:style-name="ColC"/>`;
+      body += kv('MATERIA', P('KV', xe(x.materia))) + kv('DOCENTE', P('V', xe(x.docente))) + kv('CURSO/GRUPO', P('KV', xe(x.grupo))) + kv('TUTOR/A', P('V', xe(x.tutor)))
+        + kv('NOMBRE Y APELLIDOS ALUMNO/A', P('KV', xe(x.alumno))) + kv(`CALIFICACIÓN DE LA ${x.p}ª EVALUACIÓN`, P('V', xe(x.final || '—')) + (x.minTxt ? P('S', xe(x.minTxt)) : ''));
+      body += ceRows('COMPETENCIAS ESPECÍFICAS EVALUADAS', 'CRITERIOS DE EVALUACIÓN EVALUADOS', 'DESCRIPTORES OPERATIVOS DE LAS COMPETENCIAS CLAVES EVALUADOS', x.ev, false);
+      body += ceRows('COMPETENCIAS ESPECÍFICAS NO SUPERADAS', 'CRITERIOS DE EVALUACIÓN CORRESPONDIENTES', 'DESCRIPTORES OPERATIVOS DE LAS COMPETENCIAS CLAVES NO SUPERADOS.', x.ns, true);
+      body += kv('DIFICULTADES RELEVANTES (BRECHA SOCIAL O DIGITAL)', paras('V', x.brecha)) + kv('DIFICULTADES RELEVANTES EN LAS ADAPTACIONES DEL ALUMNADO CON NEAE', paras('V', x.neae));
+      body += kv('FECHA', P('S', fCorta(x.fecha)));
+      body += `<table:table-row table:style-name="RowF">${cell(P('K', 'FIRMA'), { span: 2 })}${cell(P('V', firma ? frameChar(firma, 'firma' + i) : ''))}</table:table-row></table:table>`;
+      body += P('Sep', '') + P('Sep', '') + P('ObsH', 'OBSERVACIONES') + (lines(x.obs).map(l => P('L', '&gt; ' + xe(l))).join('') || P('L', ''));
+      body += P('Sep', '') + P('PlH', 'PLAN DE RECUPERACIÓN') + P('Sep', '') + P('LB', 'Para adquirir las competencias no superadas el alumno/a debe:') + lines(x.plan).map(l => P('L', '- ' + xe(l))).join('');
+      body += P('Sep', '') + P('L', xe(lugarTxt(x))) + P('Sep', '') + P('L', 'Fdo.: ' + xe(x.docente) + '.');
     });
-    if (!list.length) body = P('N', 'Sin alumnado.');
+    if (!list.length) body = P('L', 'Sin alumnado.');
+    const dir = docente().direccion || '';
     const NS = 'xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" office:version="1.3"';
-    const ps = (n, pp, tp) => `<style:style style:name="${n}" style:family="paragraph"><style:paragraph-properties ${pp || ''}/><style:text-properties ${tp || ''}/></style:style>`;
+    const FONTS = '<office:font-face-decls><style:font-face style:name="Arial" svg:font-family="Arial" style:font-family-generic="swiss" style:font-pitch="variable"/></office:font-face-decls>';
+    const ps = (n, pp, tp) => `<style:style style:name="${n}" style:family="paragraph"><style:paragraph-properties ${pp || ''}/><style:text-properties style:font-name="Arial" ${tp || ''}/></style:style>`;
+    const UL = 'style:text-underline-style="solid" style:text-underline-width="auto" style:text-underline-color="font-color"';
     const content = `<?xml version="1.0" encoding="UTF-8"?>
-<office:document-content ${NS}><office:automatic-styles>
-<style:style style:name="Tab" style:family="table"><style:table-properties style:width="18cm" table:align="margins" fo:margin-top="0.12cm" fo:margin-bottom="0.12cm"/></style:style>
-<style:style style:name="ColK" style:family="table-column"><style:table-column-properties style:column-width="6.5cm"/></style:style>
-<style:style style:name="ColV" style:family="table-column"><style:table-column-properties style:column-width="11.5cm"/></style:style>
-<style:style style:name="Col1" style:family="table-column"><style:table-column-properties style:column-width="3.6cm"/></style:style>
-<style:style style:name="Col2" style:family="table-column"><style:table-column-properties style:column-width="8.6cm"/></style:style>
-<style:style style:name="Col3" style:family="table-column"><style:table-column-properties style:column-width="5.8cm"/></style:style>
-<style:style style:name="Cell" style:family="table-cell"><style:table-cell-properties fo:padding="0.08cm" fo:border="0.5pt solid #000000"/></style:style>
-<style:style style:name="CellH" style:family="table-cell"><style:table-cell-properties fo:padding="0.08cm" fo:border="0.5pt solid #000000" fo:background-color="#dce3ef"/></style:style>
-${ps('Tit', 'fo:text-align="center"', 'fo:font-weight="bold" fo:font-size="11pt" fo:color="#1f3864"')}
-${ps('TitB', 'fo:text-align="center" fo:break-before="page"', 'fo:font-weight="bold" fo:font-size="11pt" fo:color="#1f3864"')}
-${ps('Der', 'fo:text-align="end"', '')}
-${ps('DerB', 'fo:text-align="end" fo:break-before="page"', '')}
-${ps('B', '', 'fo:font-weight="bold" fo:font-size="9pt"')}
-${ps('N', '', 'fo:font-size="9pt"')}
-${ps('Li', 'fo:margin-left="0.4cm" fo:text-indent="-0.3cm"', 'fo:font-size="10pt"')}
-${ps('H', 'fo:margin-top="0.3cm" fo:margin-bottom="0.1cm"', 'fo:font-weight="bold" fo:font-size="11pt" fo:color="#1f3864"')}
-${ps('Sp', 'fo:margin-top="0.4cm"', '')}
-<style:style style:name="Bs" style:family="text"><style:text-properties fo:font-weight="bold"/></style:style>
-<style:style style:name="Rs" style:family="text"><style:text-properties fo:font-weight="bold" fo:color="#b3261e"/></style:style>
-<style:style style:name="fr1" style:family="graphic"><style:graphic-properties style:wrap="none" style:vertical-pos="top" style:vertical-rel="baseline" fo:border="none"/></style:style>
+<office:document-content ${NS}>${FONTS}<office:automatic-styles>
+<style:style style:name="Tab" style:family="table"><style:table-properties style:width="18.4cm" table:align="left" fo:margin-left="0cm"/></style:style>
+<style:style style:name="ColA" style:family="table-column"><style:table-column-properties style:column-width="4cm"/></style:style>
+<style:style style:name="ColB" style:family="table-column"><style:table-column-properties style:column-width="4.2cm"/></style:style>
+<style:style style:name="ColC" style:family="table-column"><style:table-column-properties style:column-width="10.2cm"/></style:style>
+<style:style style:name="Row" style:family="table-row"><style:table-row-properties style:min-row-height="0.72cm"/></style:style>
+<style:style style:name="RowF" style:family="table-row"><style:table-row-properties style:min-row-height="1.6cm"/></style:style>
+<style:style style:name="Cell" style:family="table-cell"><style:table-cell-properties style:vertical-align="middle" fo:padding-left="0.191cm" fo:padding-right="0.191cm" fo:padding-top="0.03cm" fo:padding-bottom="0.03cm" fo:border="0.5pt solid #000000"/></style:style>
+${ps('Tit', 'fo:text-align="center"', `fo:font-size="12pt" fo:font-weight="bold" ${UL}`)}
+${ps('SepB', 'fo:break-before="page"', 'fo:font-size="12pt"')}
+${ps('Sep', '', 'fo:font-size="12pt"')}
+${ps('K', '', 'fo:font-size="9pt" fo:font-weight="bold"')}
+${ps('KV', '', 'fo:font-size="9pt" fo:font-weight="bold"')}
+${ps('V', '', 'fo:font-size="9pt"')}
+${ps('C', 'fo:text-align="center"', 'fo:font-size="8pt"')}
+${ps('S', '', 'fo:font-size="8pt"')}
+${ps('ObsH', '', `fo:font-size="9pt" fo:font-weight="bold" ${UL}`)}
+${ps('PlH', 'fo:text-align="center"', `fo:font-size="12pt" fo:font-weight="bold" ${UL}`)}
+${ps('LB', '', 'fo:font-size="12pt" fo:font-weight="bold"')}
+${ps('L', '', 'fo:font-size="12pt"')}
+<style:style style:name="frc" style:family="graphic"><style:graphic-properties style:wrap="none" style:vertical-pos="top" style:vertical-rel="baseline" fo:border="none"/></style:style>
 </office:automatic-styles><office:body><office:text>${body}</office:text></office:body></office:document-content>`;
+    // Cabecera (logo del centro a la izquierda y Consejería en el centro, como el modelo) y pie con la dirección del centro.
+    const cab = (logo ? frameAt(logo, 'LogoCentro', 1.524, 0.229) : '') + (gob0 ? frameAt(gob0, 'Consejeria', 6.523, 0.316) : '');
+    const pie = dir ? String(dir).split(/\r?\n/).map(l => `<text:p text:style-name="Pie">${xe(l)}</text:p>`).join('') : '<text:p text:style-name="Pie"/>';
     const styles = `<?xml version="1.0" encoding="UTF-8"?>
-<office:document-styles ${NS}><office:styles><style:default-style style:family="paragraph"><style:paragraph-properties fo:margin-top="0cm" fo:margin-bottom="0.06cm"/><style:text-properties fo:font-family="Arial" fo:font-size="10pt" fo:language="es" fo:country="ES"/></style:default-style></office:styles>
-<office:automatic-styles><style:page-layout style:name="pm1"><style:page-layout-properties fo:page-width="21cm" fo:page-height="29.7cm" style:print-orientation="portrait" fo:margin-top="1.5cm" fo:margin-bottom="1.5cm" fo:margin-left="1.5cm" fo:margin-right="1.5cm"/></style:page-layout></office:automatic-styles>
-<office:master-styles><style:master-page style:name="Standard" style:page-layout-name="pm1"/></office:master-styles></office:document-styles>`;
-    const pics = [logo, firma].filter(Boolean);
+<office:document-styles ${NS}>${FONTS}<office:styles><style:default-style style:family="paragraph"><style:paragraph-properties fo:margin-top="0cm" fo:margin-bottom="0cm"/><style:text-properties style:font-name="Arial" fo:font-size="12pt" fo:language="es" fo:country="ES"/></style:default-style></office:styles>
+<office:automatic-styles>
+<style:page-layout style:name="pm1"><style:page-layout-properties fo:page-width="21.001cm" fo:page-height="29.7cm" style:print-orientation="portrait" fo:margin-top="1.27cm" fo:margin-bottom="1.4cm" fo:margin-left="1.27cm" fo:margin-right="1.27cm"/>
+<style:header-style><style:header-footer-properties fo:min-height="2.3cm" fo:margin-bottom="1.3cm"/></style:header-style>
+<style:footer-style><style:header-footer-properties fo:min-height="0.8cm" fo:margin-top="0.3cm"/></style:footer-style></style:page-layout>
+<style:style style:name="Mfr1" style:family="graphic"><style:graphic-properties style:wrap="run-through" style:run-through="foreground" style:vertical-pos="from-top" style:vertical-rel="paragraph" style:horizontal-pos="from-left" style:horizontal-rel="paragraph" fo:border="none"/></style:style>
+<style:style style:name="Cab" style:family="paragraph"><style:text-properties style:font-name="Arial" fo:font-size="10pt"/></style:style>
+<style:style style:name="Pie" style:family="paragraph"><style:text-properties style:font-name="Arial" fo:font-size="7pt"/></style:style>
+</office:automatic-styles>
+<office:master-styles><style:master-page style:name="Standard" style:page-layout-name="pm1"><style:header><text:p text:style-name="Cab">${cab}</text:p></style:header><style:footer>${pie}</style:footer></style:master-page></office:master-styles></office:document-styles>`;
+    const pics = [logo, firma, gob0].filter(Boolean);
     const manifest = `<?xml version="1.0" encoding="UTF-8"?>
 <manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.3">
 <manifest:file-entry manifest:full-path="/" manifest:version="1.3" manifest:media-type="application/vnd.oasis.opendocument.text"/>
@@ -273,12 +324,12 @@ ${pics.map(p => `<manifest:file-entry manifest:full-path="${p.path}" manifest:me
       case 'riG': {
         const f = t.dataset.k; if (!['materia', 'grupo', 'tutor', 'localidad'].includes(f)) return 0;
         if (v.trim()) d[f] = v.trim(); else delete d[f];
-        if (f === 'localidad') put('[data-ri="lugar"]', `En ${esc(d.localidad || '__________')}, a ${esc(fLarga(d.fecha[p] || hoyISO()))}.`);
+        if (f === 'localidad') put('[data-ri="lugar"]', esc(lugarTxt({ localidad: d.localidad || locDef(docente().direccion), fecha: d.fecha[p] || hoyISO() })));
         else put(`[data-ri="${f}"]`, esc(d[f] || (f === 'materia' ? g.subject : f === 'grupo' ? g.name : '') || ''));
         return 1;
       }
       case 'riFecha': if (/^\d{4}-\d{2}-\d{2}$/.test(v)) d.fecha[p] = v; else delete d.fecha[p]; return 2;
-      case 'riPlan': d.plan[p] = v; put('[data-ri="plan"]', lines(v).map(l => `<li>${esc(l)}</li>`).join('')); return 1;
+      case 'riPlan': d.plan[p] = v; put('[data-ri="plan"]', lines(v).map(l => `<p class="ri-l">- ${esc(l)}</p>`).join('')); return 1;
       case 'riSt': {
         const f = t.dataset.k, sid = t.dataset.s; if (!['obs', 'brecha', 'neae'].includes(f) || !sid) return 0;
         const s = (d.st[sid] = d.st[sid] || {}), e = (s[p] = s[p] || {});
@@ -305,19 +356,22 @@ ${pics.map(p => `<manifest:file-entry manifest:full-path="${p.path}" manifest:me
         api.save(); return;
       }
       case 'riPlanReset': delete d.plan[p]; api.save(); api.render(); return;
-      case 'riHtml': await api.download(`informes_suspenso_${nm}_${p}evaluacion.html`, htmlFile(ctx), 'text/html;charset=utf-8'); return;
+      case 'riHtml': {
+        if (!lista(ctx).length) { await api.tell('No hay alumnado para el informe.'); return; }
+        await api.download(`informes_suspenso_${nm}_${p}evaluacion.html`, await htmlFile(ctx), 'text/html;charset=utf-8'); return;
+      }
       case 'riOdt': {
         if (!lista(ctx).length) { await api.tell('No hay alumnado para el informe.'); return; }
         await api.download(`informes_suspenso_${nm}_${p}evaluacion.odt`, await odt(ctx), 'application/vnd.oasis.opendocument.text'); return;
       }
     }
   }
-  function descEditor(st, g) {
+  function descEditor(st, g, cur) {
     D(st, g);
     const ces = [...new Set(g.criteria.map(c => ceOf(c.code)))].sort((a, b) => (Number(a) - Number(b)) || String(a).localeCompare(String(b)));
     if (!ces.length) return '';
-    return `<h3 style="margin-top:18px">Descriptores operativos de cada competencia específica</h3><p class="hint">Se usan en el informe de suspenso y plan de recuperación (pestaña Informes). Cópialos de tu programación una sola vez, por ejemplo: CCL1, STEM2, CD3, CPSAA4.</p>
-<div class="scroll" style="max-height:none"><table style="width:100%"><thead><tr><th>Competencia</th><th class="l">Criterios</th><th class="l">Descriptores operativos</th></tr></thead><tbody>${ces.map(ce => `<tr><td><b>CE ${esc(ce)}</b></td><td class="l">${g.criteria.filter(c => ceOf(c.code) === ce).map(c => esc(c.code)).join(' · ')}</td><td class="l"><input type="text" style="width:100%;min-width:260px" data-chg="riDesc" data-ce="${esc(ce)}" value="${esc(st.riDesc[ce] || '')}" placeholder="CCL1, STEM1, CD2…"></td></tr>`).join('')}</tbody></table></div>`;
+    return `<h3 style="margin-top:18px">Descriptores operativos de cada competencia específica</h3><p class="hint">Se usan en el informe de suspenso y plan de recuperación (pestaña Informes). Ya vienen del currículo, criterio a criterio (en gris). Escribe aquí solo si quieres cambiar los de una competencia: lo que escribas sustituye a los del currículo.</p>
+<div class="scroll" style="max-height:none"><table style="width:100%"><thead><tr><th>Competencia</th><th class="l">Criterios</th><th class="l">Descriptores operativos</th></tr></thead><tbody>${ces.map(ce => `<tr><td><b>CE ${esc(ce)}</b></td><td class="l">${g.criteria.filter(c => ceOf(c.code) === ce).map(c => esc(c.code)).join(' · ')}</td><td class="l"><input type="text" style="width:100%;min-width:260px" data-chg="riDesc" data-ce="${esc(ce)}" value="${esc(st.riDesc[ce] || '')}" placeholder="${esc(dopDe(cur, g.criteria.filter(c => ceOf(c.code) === ce).map(c => c.code)) || 'CCL1, STEM1, CD2…')}" title="Vacío = los del currículo"></td></tr>`).join('')}</tbody></table></div>`;
   }
   function tipoSel(v) {
     return `<div class="card noprint" style="padding:10px 16px"><label class="f" style="flex-direction:row;align-items:center;gap:8px">Tipo de informe<select data-chg="repTipo"><option value="fam" ${v !== 'rec' ? 'selected' : ''}>Para familias</option><option value="rec" ${v === 'rec' ? 'selected' : ''}>Suspenso y plan de recuperación</option></select></label></div>`;

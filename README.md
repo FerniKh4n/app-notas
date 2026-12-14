@@ -82,13 +82,16 @@ entregado, tiene en NP o sin terminar); observaciones; y al pie la **atención a
 ## Informe de suspenso y plan de recuperación
 
 Informes → Tipo de informe → «Suspenso y plan de recuperación» (los tres cursos; lo genera
-`site/informe-recup.js`). Sigue el modelo del centro: materia, docente, curso/grupo, tutor/a, alumno/a y
+`site/informe-recup.js`). Copia la estética del modelo del centro (Arial, títulos en negrita subrayados,
+tabla con bordes negros, cabecera con el logo del centro y `site/img/cabecera-gobcan.jpg`, y la dirección
+del centro de Perfil al pie). Contenido: materia, docente, curso/grupo, tutor/a, alumno/a y
 calificación; competencias y criterios **evaluados** y **no superados** (con su nota) y sus **descriptores
 operativos**; dificultades (brecha social o digital, NEAE); fecha y firma; observaciones (con frases rápidas)
 y **plan de recuperación** común al grupo (empieza con el texto modelo). Sale por defecto para el alumnado
 suspenso de la evaluación (IN o menos de 5). Se descarga en `.odt` editable (Word / LibreOffice) o en `.html`
-para imprimir o guardar como PDF. Los descriptores operativos se escriben una vez por competencia en la pestaña
-Criterios (`state.riDesc`); el resto se guarda en el grupo (`g.recInf`).
+para imprimir o guardar como PDF. Los descriptores operativos salen de `site/descriptores.js` (los de cada
+criterio en los currículos de Canarias; en «no superados», solo los de los criterios suspendidos). En la pestaña
+Criterios se pueden sustituir por competencia (`state.riDesc`); el resto se guarda en el grupo (`g.recInf`).
 
 ## Probar en local
 

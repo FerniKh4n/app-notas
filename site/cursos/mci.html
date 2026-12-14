@@ -100,6 +100,7 @@ section.rep textarea{min-height:48px}
 }
 </style>
 <script src="../claude-shim.js?v=__BUILD__"></script>
+<script src="../descriptores.js?v=__BUILD__"></script>
 <script src="../informe-recup.js?v=__BUILD__"></script>
 <script src="../curriculos.js?v=__BUILD__"></script>
 </head>
@@ -822,9 +823,10 @@ function reportBlock(g, r, opt, file){
   return h + (window.REP_FOOT ? REP_FOOT() : '') + `</section>`;
 }
 /* Informe de suspenso y plan de recuperación (lo genera informe-recup.js). */
+function recupCur(){ const C = curDef(); return C ? C.id : 'macs1'; }   // currículo del curso, para los descriptores operativos
 function recupCtx(g){
   const u = state.ui, rows = summary(g, u.period, u.cum, g.proc);
-  return { st: state, g, period: u.period, bar: evalBar, rows: rows.map(r => ({ sid: r.st.id, name: r.st.name,
+  return { st: state, g, cur: recupCur(), period: u.period, bar: evalBar, rows: rows.map(r => ({ sid: r.st.id, name: r.st.name,
     final: has(r.final) ? fmtN(r.final) : '', fail: REP_LOW(r.final), minTxt: r.minFail && r.minInfo ? `No alcanza el mínimo de criterios superados: ${r.minInfo.ok} de ${r.minInfo.n} (${r.minInfo.pct} %); se exige al menos el ${r.minInfo.need} %.` : '',
     crits: critRows(g, r).map(c => { const l = r.per[c.code].level; return { code: c.code, desc: c.desc, nota: fmtN(l), low: REP_LOW(l) }; }) })) };
 }
@@ -908,7 +910,7 @@ function viewCriterios(g){
     const n = g.instruments.filter(i => i.ces.includes(c.code)).length;
     h += `<tr><td><input type="text" style="width:70px;text-align:center" data-chg="critCode" data-o="${esc(c.code)}" value="${esc(c.code)}"></td><td class="l"><input type="text" style="width:100%" data-chg="critDesc" data-o="${esc(c.code)}" value="${esc(c.desc)}"></td><td>${n} instr.</td><td><button class="b sec sm" data-act="rub" data-c="${esc(c.code)}">${rubFor(c) ? 'Ver' : 'Ver texto / escribir'}</button></td><td><button class="b dan sm" data-act="critDel" data-c="${esc(c.code)}">Quitar</button></td></tr>`;
   });
-  return h + `</tbody></table></div>` + (window.RECUP ? RECUP.descEditor(state, g) : '');
+  return h + `</tbody></table></div>` + (window.RECUP ? RECUP.descEditor(state, g, recupCur()) : '');
 }
 
 /* ------------------------ ALUMNADO ------------------------ */

@@ -1,8 +1,13 @@
 /* Versión de APP Notas y novedades. Al publicar un cambio: subir el número y añadir una entrada arriba. */
 window.APP_VERSION = {
-  v: '2.0',
+  v: '2.0.1',
   fecha: '2026-12-14',
   novedades: [
+    { v: '2.0.1', fecha: '2026-12-14', cambios: [
+      'El informe de suspenso y plan de recuperación tiene ahora el mismo aspecto que el modelo del centro: Arial, títulos en negrita subrayados, una sola tabla con bordes negros, cabecera con el logo del centro y el de la Consejería, y la dirección del centro al pie.',
+      'Los descriptores operativos salen ya del currículo, criterio a criterio: en «evaluados», los de todos los criterios de cada competencia; en «no superados», solo los de los criterios suspendidos. En Criterios se pueden cambiar.',
+      'Perfil: nuevo campo «Dirección del centro» para ese pie (viene ya con la del IES).'
+    ] },
     { v: '2.0', fecha: '2026-12-14', cambios: [
       'Informes → «Suspenso y plan de recuperación» (ESO y Bachillerato), según el modelo del centro: competencias y criterios evaluados y no superados con su nota, descriptores operativos, dificultades, observaciones con frases rápidas, plan de recuperación común al grupo, fecha y firma.',
       'Se descarga editable (.odt, se abre en Word y LibreOffice) o para imprimir o guardar en PDF (.html).',

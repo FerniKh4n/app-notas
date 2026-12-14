@@ -54,7 +54,7 @@
   window.DOC_INFO = function () {
     var d = null; try { d = store && store.docente ? store.docente() : null; } catch (e) { d = null; }
     var s = function (x) { return typeof x === 'string' ? x : ''; };
-    return d ? { nombre: s(d.nombre), centro: s(d.centro), dpto: s(d.dpto), esp: s(d.esp) } : {};
+    return d ? { nombre: s(d.nombre), centro: s(d.centro), dpto: s(d.dpto), esp: s(d.esp), direccion: s(d.direccion) } : {};
   };
   window.DOC_IMG = function (k) {
     var v = null; try { v = k === 'logo' ? (store && store.logo ? store.logo() : null) : k === 'firma' ? (store && store.firma ? store.firma() : null) : null; } catch (e) { v = null; }

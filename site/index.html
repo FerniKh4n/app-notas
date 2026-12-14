@@ -210,6 +210,7 @@ html.dark iframe{background:#10141B}
         <label class="f">Especialidad<input type="text" id="pEsp" class="f2" autocomplete="off"></label>
       </div>
       <label class="f">Atención a familias (sale al pie de los informes)<textarea id="pAtencion" class="f2" rows="2" style="resize:vertical;font:inherit"></textarea></label>
+      <label class="f">Dirección del centro (pie del informe de suspenso, como en el modelo)<textarea id="pDireccion" class="f2" rows="4" style="resize:vertical;font:inherit"></textarea></label>
       <button class="b" id="pSave" type="button">Guardar datos</button>
       <p class="okm" id="pSaveMsg" role="status"></p>
       <div class="lbl" style="margin-top:12px">Logo del centro (sale arriba a la derecha en los informes)</div>
@@ -615,6 +616,7 @@ $('mList').addEventListener('click', async e => {
    Documento cifrado _app__perfil: { docente: {nombre, centro, dpto, esp}, prefs: {tema, letra, inicio, inactiv},
    acceso, accesoPrev, ultimo: {y, c} }. Nada se guarda en el navegador. */
 const ATENCION0 = 'Miércoles de 10:00 a 11:00 y por las tardes de 17:00 a 18:00 (según el horario escolar).';
+const DIRECCION0 = 'C/ JUAN CARLOS I, 18.\n38760. San Andrés y Sauces.\nTel.: 922 451 510. Fax: 922 450 201.\n38011339@gobiernodecanarias.org';
 const PREFS0 = { tema: 'claro', letra: 100, inicio: 'elegir', inactiv: 0 };
 const NUM_PREFS = ['letra', 'inactiv'];
 let perfil = null, lastAct = Date.now(), perfilTimer = null;
@@ -622,7 +624,7 @@ async function loadPerfil() {
   const d = await notasStore.get('_app', 'perfil');
   const p = d.exists && d.data() && typeof d.data() === 'object' ? d.data() : {};
   perfil = Object.assign({}, p);
-  perfil.docente = Object.assign({ nombre: '', centro: '', dpto: '', esp: '', atencion: ATENCION0 }, p.docente || {});
+  perfil.docente = Object.assign({ nombre: '', centro: '', dpto: '', esp: '', atencion: ATENCION0, direccion: DIRECCION0 }, p.docente || {});
   perfil.prefs = Object.assign({}, PREFS0, p.prefs || {});
   perfil.accesoPrev = p.acceso || null; perfil.acceso = Date.now();
   applyPrefs();
@@ -643,7 +645,7 @@ function markSegs() {
 function openPerfil() {
   if (!perfil || !session) return;
   const d = perfil.docente;
-  $('pNombre').value = d.nombre; $('pCentro').value = d.centro; $('pDpto').value = d.dpto; $('pEsp').value = d.esp; $('pAtencion').value = d.atencion || '';
+  $('pNombre').value = d.nombre; $('pCentro').value = d.centro; $('pDpto').value = d.dpto; $('pEsp').value = d.esp; $('pAtencion').value = d.atencion || ''; $('pDireccion').value = d.direccion || '';
   ['pSaveMsg', 'pwMsg', 'pBkMsg', 'pLogoMsg', 'pFirmaMsg'].forEach(i => $(i).textContent = '');
   showLogo();
   ['pwCur', 'pwNew', 'pwNew2'].forEach(i => $(i).value = '');
@@ -660,7 +662,7 @@ $('perfil').addEventListener('click', e => { if (e.target === $('perfil')) close
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('perfil').hidden) closePerfil(); });
 
 $('pSave').addEventListener('click', async () => {
-  perfil.docente = { nombre: $('pNombre').value.trim(), centro: $('pCentro').value.trim(), dpto: $('pDpto').value.trim(), esp: $('pEsp').value.trim(), atencion: $('pAtencion').value.trim() };
+  perfil.docente = { nombre: $('pNombre').value.trim(), centro: $('pCentro').value.trim(), dpto: $('pDpto').value.trim(), esp: $('pEsp').value.trim(), atencion: $('pAtencion').value.trim(), direccion: $('pDireccion').value.trim() };
   $('pSave').disabled = true; $('pSaveMsg').className = 'okm'; $('pSaveMsg').textContent = '';
   try { await savePerfil(); $('pSaveMsg').textContent = 'Guardado. Saldrá en los informes la próxima vez que los abras.'; }
   catch (err) { console.error(err); $('pSaveMsg').className = 'msg'; $('pSaveMsg').textContent = 'No se ha podido guardar. Comprueba la conexión.'; }
@@ -828,7 +830,7 @@ $('pRestore').addEventListener('click', async e => {
     for (const y of o.indice.years) for (const c of y.courses) { const d = o.cursos[c.id]; if (d) await notasStore.set(c.id, DOC_PATH[c.engine], d.data); }
     indice = { v: 1, years: o.indice.years }; await saveIndex();
     if (o.perfil) {
-      perfil.docente = Object.assign({ nombre: '', centro: '', dpto: '', esp: '', atencion: '' }, o.perfil.docente || {});
+      perfil.docente = Object.assign({ nombre: '', centro: '', dpto: '', esp: '', atencion: '', direccion: '' }, o.perfil.docente || {});
       perfil.prefs = Object.assign({}, PREFS0, o.perfil.prefs || {});
       for (const k of ['logo', 'firma']) { if (typeof o.perfil[k] === 'string' && LOGO_RE.test(o.perfil[k])) perfil[k] = o.perfil[k]; else delete perfil[k]; }
     }
@@ -859,7 +861,7 @@ async function calcUso() {
 function logout(reason) {
   session = null; pending = null; indice = null; yearId = null; perfil = null; restoreData = null; clearTimeout(perfilTimer);
   $('modal').hidden = true; $('perfil').hidden = true; $('frame').removeAttribute('src'); delete $('frame').dataset.c;
-  ['pwCur', 'pwNew', 'pwNew2', 'pNombre', 'pCentro', 'pDpto', 'pEsp', 'pAtencion'].forEach(i => $(i).value = '');
+  ['pwCur', 'pwNew', 'pwNew2', 'pNombre', 'pCentro', 'pDpto', 'pEsp', 'pAtencion', 'pDireccion'].forEach(i => $(i).value = '');
   $('pLogoPrev').innerHTML = ''; $('pFirmaPrev').innerHTML = '';
   $('pUso').innerHTML = ''; $('pRestore').innerHTML = '';
   applyPrefs(); $('noData').hidden = true; msg(typeof reason === 'string' ? reason : ''); show('login'); $('user').focus();
