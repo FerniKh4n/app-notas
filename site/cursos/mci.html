@@ -295,7 +295,7 @@ function summary(g, period, cum, proc){
       per[c.code] = { level: l, evs, counted, np: evs.length > 0 && evs.every(e => e.raw === 'NP') };
       if (has(l) && counted) lvls.push(l);
     });
-    return aplicarMinimo(g, { st, per, n: lvls.length, pass: lvls.filter(x => x >= 5).length, fail: lvls.filter(x => x < 5).length, final: evalLevel(lvls, g.evalProc, g.round) });
+    return minUno(aplicarMinimo(g, { st, per, n: lvls.length, pass: lvls.filter(x => x >= 5).length, fail: lvls.filter(x => x < 5).length, final: evalLevel(lvls, g.evalProc, g.round) }));
   });
 }
 function usedCriteria(g, period, cum){
@@ -496,6 +496,11 @@ function aplicarMinimo(g, r){
   if (pct + 1e-9 < g.minAprob) { r.minFail = true; if (has(r.final) && r.final !== 'NP' && Number(r.final) > 4) { r.finalCalc = r.final; r.final = 4; } }
   return r;
 }
+/* En Pincel Ekade la calificación mínima de una evaluación es 1: un 0 calculado se pone como 1. */
+function minUno(r){
+  if (has(r.final) && r.final !== 'NP' && Number(r.final) < 1) { r.min1 = r.final; r.final = 1; }
+  return r;
+}
 function minCell(r){
   const m = r.minInfo;
   if (!m) return '<td><span class="muted">—</span></td>';
@@ -542,7 +547,7 @@ function viewResumen(g){
     h += `<tr><td class="l stick"><a href="#" data-act="detS" data-s="${r.st.id}" style="color:inherit;text-decoration:none;font-weight:700">${esc(r.st.name)}</a></td>`;
     crits.forEach(c => { const pc = r.per[c.code], l = pc.level, hl = has(l), nc = hl && !pc.counted;
       h += `<td class="lvcell ${hl?'lv-'+bc(l):''}${nc?' nocount':''}" ${nc?`title="Solo ${pc.evs.length} evidencia: no cuenta para la nota (hacen falta ${g.minEv})" `:pc.np?'title="No presentado: cuenta como 0" ':''}${hl?`data-act="det" data-s="${r.st.id}" data-c="${esc(c.code)}"`:''}>${hl?fmtN(l):''}${pc.np?'<sup style="font-size:9px;font-weight:600"> NP</sup>':''}${nc?'<sup style="font-size:9px;font-weight:600"> ×</sup>':''}</td>`; });
-    h += `<td>${r.n}</td><td>${r.fail || ''}</td><td>${r.pass || ''}</td><td class="lvcell ${has(r.final)?'lv-'+bc(r.final):''}" style="min-width:90px;font-size:15px">${has(r.final) ? r.final : '—'}</td>${g.minAprob ? minCell(r) : ''}</tr>`;
+    h += `<td>${r.n}</td><td>${r.fail || ''}</td><td>${r.pass || ''}</td><td class="lvcell ${has(r.final)?'lv-'+bc(r.final):''}" style="min-width:90px;font-size:15px"${r.min1 != null ? ` title="Nota calculada: ${fmtN(r.min1)}. En Pincel Ekade la calificación mínima es 1."` : ''}>${has(r.final) ? r.final : '—'}${r.min1 != null ? '<sup style="font-size:10px">*</sup>' : ''}</td>${g.minAprob ? minCell(r) : ''}</tr>`;
   });
   return h + `</tbody></table></div>` + aprobBox(rows);
 }

@@ -96,10 +96,10 @@
     if (sel !== 'sus') { const r = ctx.rows.find(x => x.sid === sel); if (r) return [r]; }
     return ctx.rows.filter(r => r.fail);
   }
-  const lugarTxt = x => `En ${x.localidad || '__________'} a ${fLarga(x.fecha)}`;
+  const lugarTxt = x => `En ${String(x.localidad || '').replace(/^\s*en\s+/i, '') || '__________'} a ${fLarga(x.fecha)}`;   // por si se escribe «En …» en la localidad
 
   /* ---------- HTML (pantalla y archivo) ---------- */
-  const RI_CSS = `.ri{font-family:Arial,Helvetica,sans-serif;color:#000;background:#fff;padding:14px 18px;max-width:20cm}
+  const RI_CSS = `.ri{font-family:Arial,Helvetica,sans-serif;color:#000;background:#fff;padding:14px 18px;max-width:20cm;margin:0 auto}
 .ri .ri-cab{display:flex;align-items:center;gap:0;margin:0 0 44px;min-height:78px}
 .ri .ri-cab .ri-logo{height:76px;max-width:110px;object-fit:contain;margin-left:10px}
 .ri .ri-cab .ri-gob{height:72px;margin-left:auto;margin-right:auto}
@@ -156,7 +156,7 @@
     const d = D(ctx.st, ctx.g), p = ctx.period, u = ctx.st.ui, sus = ctx.rows.filter(r => r.fail), doc = docente();
     const sel = u.riSid && u.riSid !== 'sus' && ctx.rows.some(r => r.sid === u.riSid) ? u.riSid : 'sus';
     const list = lista(ctx);
-    let h = `<style>${RI_CSS}</style><div class="noprint"><h2>Informe de suspenso y plan de recuperación</h2><p class="hint">Con el formato del modelo del centro: competencias y criterios evaluados y no superados (con su nota), descriptores operativos, observaciones y plan de recuperación. Los <b>descriptores operativos</b> salen del currículo (los de cada criterio; en la fila de no superadas, solo los de los criterios suspendidos) y se pueden cambiar en la pestaña <b>Criterios</b>; la <b>dirección del centro</b> del pie, en <b>Perfil</b>.</p></div>`;
+    let h = `<style>${RI_CSS}</style><div class="noprint"><h2>Informe de suspenso y plan de recuperación</h2><p class="hint">Con el formato del modelo del centro: competencias y criterios evaluados y no superados, descriptores operativos, observaciones y plan de recuperación. Los <b>descriptores operativos</b> salen del currículo (los de cada criterio; en la fila de no superadas, solo los de los criterios suspendidos) y se pueden cambiar en la pestaña <b>Criterios</b>; la <b>dirección del centro</b> del pie, en <b>Perfil</b>.</p></div>`;
     h += ctx.bar(`<label class="f">Alumno/a<select data-chg="riSid"><option value="sus">Alumnado suspenso (${sus.length})</option>${ctx.rows.map(r => `<option value="${esc(r.sid)}" ${r.sid === sel ? 'selected' : ''}>${esc(r.name)}${r.fail ? ' · suspenso' : ''}</option>`).join('')}</select></label>
    <div style="flex:1"></div><button class="b" data-act="riPdf">Descargar PDF</button><button class="b sec" data-act="riOdt">Descargar editable (.odt)</button>`);
     h += `<div class="card noprint"><div class="row" style="flex-wrap:wrap">

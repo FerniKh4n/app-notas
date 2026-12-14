@@ -1,8 +1,13 @@
 /* Versión de APP Notas y novedades. Al publicar un cambio: subir el número y añadir una entrada arriba. */
 window.APP_VERSION = {
-  v: '2.0.3',
+  v: '2.0.4',
   fecha: '2026-12-14',
   novedades: [
+    { v: '2.0.4', fecha: '2026-12-14', cambios: [
+      'Bachillerato: la calificación de la evaluación es como mínimo un 1, como pide Pincel Ekade. Si sale un 0, en Resumen aparece 1* (al pasar el ratón se ve la nota calculada).',
+      'La vista previa del informe de suspenso sale centrada en la pantalla.',
+      'Si en la localidad del informe se escribe «En …», la firma ya no repite «En En».'
+    ] },
     { v: '2.0.3', fecha: '2026-12-14', cambios: [
       'Informe de suspenso: los criterios no superados salen sin la nota entre paréntesis y la calificación de la evaluación sale a secas (por ejemplo, 4 o IN).',
       'Nueva frase rápida para las observaciones: «Comportamiento infantil».'
