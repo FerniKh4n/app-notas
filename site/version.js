@@ -1,8 +1,11 @@
 /* Versión de APP Notas y novedades. Al publicar un cambio: subir el número y añadir una entrada arriba. */
 window.APP_VERSION = {
-  v: '2.0.5',
+  v: '2.0.6',
   fecha: '2026-12-14',
   novedades: [
+    { v: '2.0.6', fecha: '2026-12-14', cambios: [
+      'Informes para familias: el desglose de cada criterio se ve ahora en etiquetas de colores, una por instrumento o producto, con su nota en un círculo y el color de su tramo (al pasar el ratón se ve la fecha).'
+    ] },
     { v: '2.0.5', fecha: '2026-12-14', cambios: [
       'Informes para familias: debajo de cada criterio sale, en pequeño, la nota de cada instrumento o producto que lo evidencia (con su fecha), para ver de dónde sale la nota del criterio. En los tres cursos.'
     ] },

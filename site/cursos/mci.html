@@ -814,10 +814,10 @@ function repExtra(g, r, file){
   }
   return h;
 }
-/* Desglose en pequeño de cada criterio: nota de cada instrumento o producto que lo evidencia (de donde sale su nota). */
+/* Desglose de cada criterio en etiquetas de colores: nota de cada instrumento o producto que lo evidencia (de donde sale su nota). */
 function repDesg(evs){
   if (!evs || !evs.length) return '';
-  return `<div style="font-size:11px;color:#5B6678;margin-top:3px;line-height:1.35">${sortEv(evs).map(e => `${esc(e.ins.name)}${e.date ? ' (' + fmtDate(e.date) + ')' : ''}: <b>${esc(e.raw === 'NP' ? 'NP' : fmtN(e.raw))}</b>`).join(' · ')}</div>`;
+  return `<div style="margin-top:4px;line-height:1.9">${sortEv(evs).map(e => `<span class="lv-${bc(e.raw)}" title="${esc(e.ins.name)}${e.date ? ' · ' + fmtDate(e.date) : ''}" style="display:inline-block;font-size:10.5px;font-weight:400;padding:1px 7px;border-radius:9px;margin:0 4px 0 0;border:1px solid rgba(0,0,0,.12);white-space:nowrap">${esc(e.ins.name)}<b style="display:inline-block;margin-left:5px;padding:0 5px;border-radius:7px;background:rgba(255,255,255,.75);color:#1B2433;font-weight:700">${esc(e.raw === 'NP' ? 'NP' : fmtN(e.raw))}</b></span>`).join('')}</div>`;
 }
 function reportBlock(g, r, opt, file){
   const u = state.ui, cs = critRows(g, r), com = commentOf(g, r.st.id, u.period);
