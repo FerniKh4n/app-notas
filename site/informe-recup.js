@@ -8,7 +8,7 @@
        rows: [{ sid, name, final, minTxt, fail, crits: [{ code, desc, nota, low }] }] }
    Guarda en el grupo g.recInf = { materia, grupo, tutor, localidad, plan:{p}, fecha:{p}, st:{sid:{p:{obs,brecha,neae}}} }
    y en el curso state.riDesc = { 'CE': 'descriptores operativos' }.
-   Salidas: vista en la app, .html para imprimir o PDF y .odt editable (Word / LibreOffice).
+   Salidas: vista en la app, .pdf y .odt editable (Word / LibreOffice).
    ============================================================ */
 (function () {
   'use strict';
@@ -157,7 +157,7 @@
     const list = lista(ctx);
     let h = `<style>${RI_CSS}</style><div class="noprint"><h2>Informe de suspenso y plan de recuperación</h2><p class="hint">Con el formato del modelo del centro: competencias y criterios evaluados y no superados (con su nota), descriptores operativos, observaciones y plan de recuperación. Los <b>descriptores operativos</b> salen del currículo (los de cada criterio; en la fila de no superadas, solo los de los criterios suspendidos) y se pueden cambiar en la pestaña <b>Criterios</b>; la <b>dirección del centro</b> del pie, en <b>Perfil</b>.</p></div>`;
     h += ctx.bar(`<label class="f">Alumno/a<select data-chg="riSid"><option value="sus">Alumnado suspenso (${sus.length})</option>${ctx.rows.map(r => `<option value="${esc(r.sid)}" ${r.sid === sel ? 'selected' : ''}>${esc(r.name)}${r.fail ? ' · suspenso' : ''}</option>`).join('')}</select></label>
-   <div style="flex:1"></div><button class="b" data-act="riOdt">Descargar editable (.odt)</button><button class="b sec" data-act="riHtml">Descargar para imprimir o PDF (.html)</button>`);
+   <div style="flex:1"></div><button class="b" data-act="riPdf">Descargar PDF</button><button class="b sec" data-act="riOdt">Descargar editable (.odt)</button>`);
     h += `<div class="card noprint"><div class="row" style="flex-wrap:wrap">
    <label class="f" style="flex:1;min-width:220px">Materia<input type="text" data-chg="riG" data-k="materia" value="${esc(d.materia || '')}" placeholder="${esc(ctx.g.subject || '')}"></label>
    <label class="f" style="min-width:160px">Curso / grupo<input type="text" data-chg="riG" data-k="grupo" value="${esc(d.grupo || '')}" placeholder="${esc(ctx.g.name || '')}"></label>
@@ -173,7 +173,7 @@
     return h + list.map(r => bloque(ctx, r, false, GOB)).join('');
   }
 
-  /* Imagen de la Consejería como data: URL (para el .html y el .odt, que deben llevarla dentro). */
+  /* Imagen de la Consejería como data: URL (para el .pdf y el .odt, que deben llevarla dentro). */
   let GOB_CACHE = null;
   async function gobData() {
     if (GOB_CACHE !== null) return GOB_CACHE;
@@ -186,10 +186,159 @@
     return GOB_CACHE;
   }
 
-  async function htmlFile(ctx) {
-    const list = lista(ctx), gob = await gobData();
-    return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Informes de suspenso y plan de recuperación · ${esc(ctx.g.name)} · ${ctx.period}.ª evaluación</title>
-<style>body{margin:0;background:#fff}.muted{color:#5B6678}section.rep{page-break-after:always;margin:0 auto 30px}section.rep:last-child{page-break-after:auto}${RI_CSS}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:12.7mm}@media print{.ri{padding:0;max-width:none}}</style></head><body>${list.map(r => bloque(ctx, r, true, gob)).join('')}</body></html>`;
+  /* ---------- PDF (se escribe aquí mismo, sin librerías) ----------
+     Misma maquetación que el .odt. Usa Helvetica, que tiene exactamente las medidas de Arial. */
+  const nums = s => s.split(',').map(Number);
+  const WR = nums('278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584');
+  const WB = nums('278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584');
+  const WX = { 'º': [365, 365], 'ª': [370, 370], '«': [556, 556], '»': [556, 556], '¿': [611, 611], '¡': [333, 333], '–': [556, 556], '—': [1000, 1000], '‘': [222, 278], '’': [222, 278], '“': [333, 500], '”': [333, 500], '•': [350, 350], '…': [1000, 1000], '€': [556, 556], '·': [278, 278], '°': [400, 400], 'ç': [500, 556] };
+  const W1252 = { '€': 128, '‚': 130, 'ƒ': 131, '„': 132, '…': 133, '†': 134, '‡': 135, 'ˆ': 136, '‰': 137, 'Š': 138, '‹': 139, 'Œ': 140, 'Ž': 142, '‘': 145, '’': 146, '“': 147, '”': 148, '•': 149, '–': 150, '—': 151, '˜': 152, '™': 153, 'š': 154, '›': 155, 'œ': 156, 'ž': 158, 'Ÿ': 159 };
+  function chW(ch, b) {
+    const t = b ? WB : WR, c = ch.charCodeAt(0);
+    if (c >= 32 && c < 127) return t[c - 32];
+    if (WX[ch]) return WX[ch][b ? 1 : 0];
+    const d = ch.normalize('NFD').charCodeAt(0);             // á, é, ñ… miden lo mismo que su letra base
+    return d >= 32 && d < 127 ? t[d - 32] : 556;
+  }
+  const txtW = (s, size, b) => { let w = 0; for (const ch of String(s)) w += chW(ch, b); return w * size / 1000; };
+  function pdfStr(s) {                                       // texto en WinAnsi, con ( ) \ escapados
+    let o = '';
+    for (const ch of String(s == null ? '' : s)) {
+      const c = ch === '\t' ? 32 : ch.charCodeAt(0);
+      if (c >= 32 && c < 127) o += '()\\'.includes(ch) ? '\\' + ch : String.fromCharCode(c);
+      else if (c >= 160 && c <= 255) o += String.fromCharCode(c);
+      else if (W1252[ch]) o += String.fromCharCode(W1252[ch]);
+      else { const d = ch.normalize('NFD').charCodeAt(0); o += d >= 32 && d < 127 ? String.fromCharCode(d) : '?'; }
+    }
+    return o;
+  }
+  function wrap(s, size, b, maxW) {
+    const out = [];
+    for (const par of String(s == null ? '' : s).split(/\r?\n/)) {
+      let line = '';
+      for (let w of par.split(/ +/)) {
+        if (line && txtW(line + ' ' + w, size, b) <= maxW) { line += ' ' + w; continue; }
+        if (line) out.push(line);
+        while (w.length > 1 && txtW(w, size, b) > maxW) { let k = w.length - 1; while (k > 1 && txtW(w.slice(0, k), size, b) > maxW) k--; out.push(w.slice(0, k)); w = w.slice(k); }
+        line = w;
+      }
+      out.push(line);
+    }
+    return out;
+  }
+  // Imagen → JPEG RGB (fondo blanco) a una resolución razonable para el tamaño en el que se imprime.
+  async function jpgPDF(src, maxW, maxH) {
+    if (!/^data:image\/(png|jpeg|webp);base64,/.test(src || '')) return null;
+    const im = new Image(); im.src = src; try { await im.decode(); } catch (e) { return null; }
+    const nw = im.naturalWidth, nh = im.naturalHeight; if (!nw || !nh) return null;
+    const r = Math.min(maxW / nw, maxH / nh), k = Math.min(1, 4 * r);   // hasta 4 píxeles por punto
+    const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(nw * k)); cv.height = Math.max(1, Math.round(nh * k));
+    const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0, cv.width, cv.height);
+    const bin = atob(cv.toDataURL('image/jpeg', 0.9).split(',')[1]), data = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) data[i] = bin.charCodeAt(i);
+    return { data, pw: cv.width, ph: cv.height, w: nw * r, h: nh * r };
+  }
+
+  async function pdf(ctx) {
+    const list = lista(ctx), dir = String(docente().direccion || '').split(/\r?\n/).filter(l => l.trim());
+    const CM = 72 / 2.54, PW = 595.28, PH = 841.89, ML = 1.27 * CM, CW = PW - 2 * ML, TOP = 3.57 * CM;
+    const BOT = PH - 1.4 * CM - (dir.length ? dir.length * 8.4 + 8 : 0);
+    const logo = await jpgPDF(img('logo'), 2.6 * CM, 2.05 * CM), gob = await jpgPDF(await gobData(), GOB_W * CM, GOB_H * CM), firma = await jpgPDF(img('firma'), 5 * CM, 1.4 * CM);
+    const ims = [logo, gob, firma].filter(Boolean); ims.forEach((im, i) => { im.name = 'Im' + (i + 1); });
+    const f = n => String(Math.round(n * 100) / 100), LH = s => s * 1.15;
+    const pages = []; let ops = null, y = 0;
+    const T = (x, yTop, s, size, b) => ops.push(`BT /${b ? 'F2' : 'F1'} ${f(size)} Tf ${f(x)} ${f(PH - yTop - size * 0.93)} Td (${pdfStr(s)}) Tj ET`);
+    const U = (x, yTop, w, size) => { const yb = PH - yTop - size * 1.04; ops.push(`${f(size * 0.06)} w ${f(x)} ${f(yb)} m ${f(x + w)} ${f(yb)} l S`); };
+    const I = (im, x, yTop) => ops.push(`q ${f(im.w)} 0 0 ${f(im.h)} ${f(x)} ${f(PH - yTop - im.h)} cm /${im.name} Do Q`);
+    const R = (x, yTop, w, h) => ops.push(`0.5 w ${f(x)} ${f(PH - yTop - h)} ${f(w)} ${f(h)} re S`);
+    function page() {                                        // cabecera (logos) y pie (dirección) como en el modelo
+      ops = []; pages.push(ops); y = TOP;
+      if (logo) I(logo, ML + 1.524 * CM, 1.27 * CM + 0.229 * CM);
+      if (gob) I(gob, ML + 6.523 * CM, 1.27 * CM + 0.316 * CM);
+      dir.forEach((l, i) => T(ML, PH - 1.4 * CM - (dir.length - i) * 8.4, l, 7, false));
+    }
+    const blank = size => { y += LH(size); };
+    function para(s, size, b, o) {
+      o = o || {};
+      wrap(s, size, b, CW).forEach(l => {
+        if (y + LH(size) > BOT) page();
+        const w = txtW(l, size, b), x = o.center ? ML + (CW - w) / 2 : ML;
+        if (l) { T(x, y, l, size, b); if (o.ul) U(x, y, w, size); }
+        y += LH(size);
+      });
+    }
+    const COLS = [4 * CM, 4.2 * CM, 10.2 * CM], PADH = 0.191 * CM, PADV = 2.5;
+    function row(cells, minH) {                              // cells: [{ span, items: [{ t, size, b, center }], im }]
+      let x = ML, ci = 0;
+      const L = cells.map(c => {
+        const span = c.span || 1, w = COLS.slice(ci, ci + span).reduce((a, v) => a + v, 0); ci += span;
+        const lns = []; (c.items || []).forEach(it => wrap(it.t, it.size, it.b, w - 2 * PADH).forEach(l => lns.push(Object.assign({}, it, { l }))));
+        const hh = lns.reduce((a, l) => a + LH(l.size), 0) + (c.im ? c.im.h : 0), r = { x, w, lns, hh, im: c.im }; x += w; return r;
+      });
+      const h = Math.max(minH || 0, ...L.map(c => c.hh + 2 * PADV));
+      if (y + h > BOT) page();
+      L.forEach(c => {
+        R(c.x, y, c.w, h); let yy = y + (h - c.hh) / 2;
+        if (c.im) { I(c.im, c.x + PADH, yy); yy += c.im.h; }
+        c.lns.forEach(l => { if (l.l) T(l.center ? c.x + (c.w - txtW(l.l, l.size, l.b)) / 2 : c.x + PADH, yy, l.l, l.size, l.b); yy += LH(l.size); });
+      });
+      y += h;
+    }
+    const it = (t, size, b, center) => ({ t: t == null ? '' : String(t), size, b: !!b, center: !!center });
+    const kv = (k, v, minH) => row([{ span: 2, items: [it(k, 9, true)] }, { items: v }], minH || 0.72 * CM);
+    const ceRows = (h1, h2, h3, grp, conNota) => {
+      row([{ items: [it(h1, 9, true)] }, { items: [it(h2, 9, true)] }, { items: [it(h3, 9, true)] }], 0.72 * CM);
+      if (!grp.length) { row([{ items: [it('—', 8, 0, 1)] }, { items: [it('—', 8, 0, 1)] }, { items: [] }]); return; }
+      grp.forEach(e => row([{ items: [it(ceLab(e.ce), 8, 0, 1)] }, { items: [it(e.cs.map(c => crLab(c.code) + (conNota ? ' (' + c.nota + ')' : '')).join(' ; '), 8, 0, 1)] }, { items: [it(e.desc, 8)] }]));
+    };
+    list.forEach(r => {
+      const x = datos(ctx, r); page();
+      blank(12);
+      ['CURSO ACADÉMICO ' + x.anio, 'INFORME ALUMNADO SUSPENSO POR MATERIA', `Y PLAN DE RECUPERACIÓN DE LA ${x.p}ª EVALUACIÓN`].forEach(t => para(t, 12, true, { center: 1, ul: 1 }));
+      blank(12);
+      kv('MATERIA', [it(x.materia, 9, true)]); kv('DOCENTE', [it(x.docente, 9)]); kv('CURSO/GRUPO', [it(x.grupo, 9, true)]); kv('TUTOR/A', [it(x.tutor, 9)]);
+      kv('NOMBRE Y APELLIDOS ALUMNO/A', [it(x.alumno, 9, true)]);
+      kv(`CALIFICACIÓN DE LA ${x.p}ª EVALUACIÓN`, [it(x.final || '—', 9)].concat(x.minTxt ? [it(x.minTxt, 8)] : []));
+      ceRows('COMPETENCIAS ESPECÍFICAS EVALUADAS', 'CRITERIOS DE EVALUACIÓN EVALUADOS', 'DESCRIPTORES OPERATIVOS DE LAS COMPETENCIAS CLAVES EVALUADOS', x.ev, false);
+      ceRows('COMPETENCIAS ESPECÍFICAS NO SUPERADAS', 'CRITERIOS DE EVALUACIÓN CORRESPONDIENTES', 'DESCRIPTORES OPERATIVOS DE LAS COMPETENCIAS CLAVES NO SUPERADOS.', x.ns, true);
+      kv('DIFICULTADES RELEVANTES (BRECHA SOCIAL O DIGITAL)', [it(x.brecha, 9)]);
+      kv('DIFICULTADES RELEVANTES EN LAS ADAPTACIONES DEL ALUMNADO CON NEAE', [it(x.neae, 9)]);
+      kv('FECHA', [it(fCorta(x.fecha), 8)]);
+      row([{ span: 2, items: [it('FIRMA', 9, true)] }, { items: [], im: firma }], 1.6 * CM);
+      blank(12); blank(12);
+      para('OBSERVACIONES', 9, true, { ul: 1 });
+      const obs = lines(x.obs); if (obs.length) obs.forEach(l => para('> ' + l, 12)); else blank(12);
+      blank(12); para('PLAN DE RECUPERACIÓN', 12, true, { center: 1, ul: 1 }); blank(12);
+      para('Para adquirir las competencias no superadas el alumno/a debe:', 12, true);
+      lines(x.plan).forEach(l => para('- ' + l, 12));
+      blank(12); para(lugarTxt(x), 12); blank(12); para('Fdo.: ' + x.docente + '.', 12);
+    });
+    if (!list.length) { page(); para('Sin alumnado.', 12); }
+
+    // Archivo PDF: 1 catálogo, 2 páginas, 3-4 fuentes, imágenes y, por cada página, la página y su contenido.
+    const bytes = s => { const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i) & 255; return u; };
+    const parts = [], offs = []; let len = 0;
+    const push = p => { const u = typeof p === 'string' ? bytes(p) : p; parts.push(u); len += u.length; };
+    const obj = (n, body) => { offs[n] = len; push(n + ' 0 obj\n'); [].concat(body).forEach(push); push('\nendobj\n'); };
+    const P0 = 5 + ims.length;
+    push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, `<< /Type /Pages /Kids [${pages.map((_, i) => (P0 + 2 * i) + ' 0 R').join(' ')}] /Count ${pages.length} >>`);
+    obj(3, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+    obj(4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    ims.forEach((im, i) => obj(5 + i, [`<< /Type /XObject /Subtype /Image /Width ${im.pw} /Height ${im.ph} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.data.length} >>\nstream\n`, im.data, '\nendstream']));
+    const res = `<< /Font << /F1 3 0 R /F2 4 0 R >> /XObject << ${ims.map((im, i) => `/${im.name} ${5 + i} 0 R`).join(' ')} >> >>`;
+    pages.forEach((p, i) => {
+      const n = P0 + 2 * i, c = '0 g 0 G\n' + p.join('\n');
+      obj(n, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(PW)} ${f(PH)}] /Resources ${res} /Contents ${n + 1} 0 R >>`);
+      obj(n + 1, [`<< /Length ${c.length} >>\nstream\n`, c, '\nendstream']);
+    });
+    const info = P0 + 2 * pages.length, N = info + 1;
+    obj(info, `<< /Title (${pdfStr('Informe alumnado suspenso y plan de recuperación')}) /Producer (APP Notas) >>`);
+    const xref = len;
+    push(`xref\n0 ${N}\n0000000000 65535 f \n` + offs.slice(1, N).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join(''));
+    push(`trailer\n<< /Size ${N} /Root 1 0 R /Info ${info} 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+    return new Blob(parts, { type: 'application/pdf' });
   }
 
   /* ---------- ODT (zip sin comprimir) ---------- */
@@ -356,9 +505,9 @@ ${pics.map(p => `<manifest:file-entry manifest:full-path="${p.path}" manifest:me
         api.save(); return;
       }
       case 'riPlanReset': delete d.plan[p]; api.save(); api.render(); return;
-      case 'riHtml': {
+      case 'riPdf': {
         if (!lista(ctx).length) { await api.tell('No hay alumnado para el informe.'); return; }
-        await api.download(`informes_suspenso_${nm}_${p}evaluacion.html`, await htmlFile(ctx), 'text/html;charset=utf-8'); return;
+        await api.download(`informes_suspenso_${nm}_${p}evaluacion.pdf`, await pdf(ctx), 'application/pdf'); return;
       }
       case 'riOdt': {
         if (!lista(ctx).length) { await api.tell('No hay alumnado para el informe.'); return; }
@@ -377,5 +526,5 @@ ${pics.map(p => `<manifest:file-entry manifest:full-path="${p.path}" manifest:me
     return `<div class="card noprint" style="padding:10px 16px"><label class="f" style="flex-direction:row;align-items:center;gap:8px">Tipo de informe<select data-chg="repTipo"><option value="fam" ${v !== 'rec' ? 'selected' : ''}>Para familias</option><option value="rec" ${v === 'rec' ? 'selected' : ''}>Suspenso y plan de recuperación</option></select></label></div>`;
   }
 
-  window.RECUP = { view, htmlFile, odt, onChange, onAct, descEditor, tipoSel, planDef };
+  window.RECUP = { view, pdf, odt, onChange, onAct, descEditor, tipoSel, planDef };
 })();

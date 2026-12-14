@@ -1,8 +1,11 @@
 /* Versión de APP Notas y novedades. Al publicar un cambio: subir el número y añadir una entrada arriba. */
 window.APP_VERSION = {
-  v: '2.0.1',
+  v: '2.0.2',
   fecha: '2026-12-14',
   novedades: [
+    { v: '2.0.2', fecha: '2026-12-14', cambios: [
+      'El informe de suspenso y plan de recuperación se descarga directamente en PDF (con el mismo formato que el modelo del centro), además de en .odt editable. Ya no hace falta pasar por el .html.'
+    ] },
     { v: '2.0.1', fecha: '2026-12-14', cambios: [
       'El informe de suspenso y plan de recuperación tiene ahora el mismo aspecto que el modelo del centro: Arial, títulos en negrita subrayados, una sola tabla con bordes negros, cabecera con el logo del centro y el de la Consejería, y la dirección del centro al pie.',
       'Los descriptores operativos salen ya del currículo, criterio a criterio: en «evaluados», los de todos los criterios de cada competencia; en «no superados», solo los de los criterios suspendidos. En Criterios se pueden cambiar.',
