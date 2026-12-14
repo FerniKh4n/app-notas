@@ -362,7 +362,7 @@ function partsLevel(arr, n){
   return { level: f0.every(l => l === 'NP') ? 'NP' : moda(f), status: 'ok' };
 }
 function sortEv(evs){ return [...evs].sort((a,b) => a.date === b.date ? a.order - b.order : (a.date < b.date ? -1 : 1)); }
-/* Evidencias de un alumno en un criterio, hasta (acumulativo) o solo en la evaluación indicada. filt: filtro opcional de instrumentos. */
+/* Evidencias de un alumno en un criterio, hasta (acumulativo) o solo en la evaluación indicada. filt: filtro opcional de productos. */
 function getEvidences(g, sid, ce, period, cum, filt){
   const out = [];
   g.instruments.forEach((ins, idx) => {
@@ -620,7 +620,7 @@ function normalizeState(){
 /* ============================================================
    INTERFAZ
    ============================================================ */
-const TABS = [['resumen','Resumen'],['registro','Registro'],['entregas','Entregas'],['cuaderno','Cuaderno'],['cobertura','Cobertura'],['informes','Informes'],['instrumentos','Instrumentos'],['criterios','Criterios'],['alumnado','Alumnado'],['datos','Ajustes']];
+const TABS = [['resumen','Resumen'],['registro','Registro'],['entregas','Entregas'],['cuaderno','Cuaderno'],['cobertura','Cobertura'],['informes','Informes'],['instrumentos','Productos'],['criterios','Criterios'],['alumnado','Alumnado'],['datos','Ajustes']];
 const $ = id => document.getElementById(id);
 const CAN_PRINT = true;
 function fmtDate(d){ if (!d) return '—'; const [y,m,dd] = d.split('-'); return `${dd}/${m}/${y.slice(2)}`; }
@@ -678,7 +678,7 @@ function render(){
   const g = G(), v = $('view'), t = state.ui.tab;
   const views = { resumen: viewResumen, registro: viewRegistro, entregas: viewEntregas, cuaderno: viewCuaderno, cobertura: viewCobertura, informes: viewInformes,  instrumentos: viewInstrumentos, criterios: viewCriterios, alumnado: viewAlumnado, datos: viewDatos };
   v.innerHTML = (views[t] || viewResumen)(g);
-  v.insertAdjacentHTML('beforeend', `<div class="foot noprint">Calificadores cualitativos (IN, SU, BI, NT, SB). Sin notas numéricas, medias ni ponderaciones de instrumentos. Todos los criterios pesan igual (Instrucción de evaluación y calificación 2026/27, Segunda).</div>`);
+  v.insertAdjacentHTML('beforeend', `<div class="foot noprint">Calificadores cualitativos (IN, SU, BI, NT, SB). Sin notas numéricas, medias ni ponderaciones de productos. Todos los criterios pesan igual (Instrucción de evaluación y calificación 2026/27, Segunda).</div>`);
 }
 function evalBar(extra){
   const u = state.ui;
@@ -723,7 +723,7 @@ function viewResumen(g){
   const crits = g.criteria.filter(c => u.showAll || used.has(c.code)).sort((a,b) => critNum(a.code) - critNum(b.code));
   const saName = filt ? (g.sas.find(s => s.id === u.saFilter) || {}).name : '';
   let h = `<div class="printhead">${window.DOC_LINE ? DOC_LINE() : ''}<h2>${esc(g.name)} · ${esc(g.subject||'')} · ${perName(u.period)} evaluación${saName ? ' · ' + esc(saName) : ''}</h2><div class="muted">Procedimiento por criterio: ${PROCS[g.proc]}. Calificación de la evaluación: ${g.calProc === 'mediana' ? 'mediana de los niveles de los criterios (empate entre los dos centrales: el mayor)' : 'nivel que más se repite entre los criterios; en caso de empate, el desempate lo decide el docente (mientras no lo decide, se toma provisionalmente el mayor)'}.${g.minOn ? ` Solo cuentan los criterios con al menos ${g.minN} evidencias.` : ''}</div></div>`;
-  h += `<div class="noprint"><h2>Resumen de la evaluación</h2><p class="hint">Se calcula solo a partir de los niveles que registras en cada instrumento. Pulsa un nivel para ver sus evidencias, o un nombre para ver todo el alumno/a.</p>
+  h += `<div class="noprint"><h2>Resumen de la evaluación</h2><p class="hint">Se calcula solo a partir de los niveles que registras en cada producto. Pulsa un nivel para ver sus evidencias, o un nombre para ver todo el alumno/a.</p>
   <div class="card"><div class="row">
    <label class="f">Evaluación<select data-chg="period">${[1,2,3].map(p => `<option value="${p}" ${p===u.period?'selected':''}>${p}.ª evaluación</option>`).join('')}</select></label>
    <label class="f">Procedimiento por criterio<select data-chg="proc">${Object.entries(PROCS).map(([k,t]) => `<option value="${k}" ${k===g.proc?'selected':''}>${t}</option>`).join('')}</select></label>
@@ -750,7 +750,7 @@ function viewResumen(g){
 function evTable(evs, sid){
   if (!evs.length) return '<p class="muted">Sin evidencias.</p>';
   const s = sortEv(evs);
-  return `<table style="width:100%"><thead><tr><th class="l">Instrumento</th><th>Categoría</th><th>Fecha</th><th>Apartados</th><th>Nivel</th></tr></thead><tbody>${s.map(e => {
+  return `<table style="width:100%"><thead><tr><th class="l">Producto</th><th>Categoría</th><th>Fecha</th><th>Apartados</th><th>Nivel</th></tr></thead><tbody>${s.map(e => {
     const ce = e.ce, p = ce && e.ins.parts && e.ins.parts[sid] && e.ins.parts[sid][ce];
     return `<tr><td class="l">${esc(e.ins.name)}${e.ins.note ? ` <span class="muted">· ${esc(e.ins.note)}</span>` : ''}</td><td>${esc(e.ins.cat)}</td><td>${fmtDate(e.date)}</td><td>${p ? p.map(x => chip(x)).join(' ') : '<span class="muted">—</span>'}</td><td class="lvcell lv-${e.raw||e.lv}">${e.raw||e.lv}</td></tr>`; }).join('')}</tbody></table>`;
 }
@@ -792,17 +792,17 @@ function rubricModal(code, hl, edit){
 
 /* ------------------------ REGISTRO ------------------------ */
 function viewRegistro(g){
-  let h = `<h2>Registro de niveles</h2><p class="hint">Elige un instrumento y marca el nivel de cada alumno/a. Pulsa en una casilla para cambiarla, o usa el teclado: <b>1</b>=IN, <b>2</b>=SU, <b>3</b>=BI, <b>4</b>=NT, <b>5</b>=SB, <b>0</b> o Supr = vaciar, y las flechas para moverte.</p>`;
-  if (!g.instruments.length) return h + `<div class="card empty">No hay instrumentos. Crea el primero en la pestaña Instrumentos.</div>`;
+  let h = `<h2>Registro de niveles</h2><p class="hint">Elige un producto y marca el nivel de cada alumno/a. Pulsa en una casilla para cambiarla, o usa el teclado: <b>1</b>=IN, <b>2</b>=SU, <b>3</b>=BI, <b>4</b>=NT, <b>5</b>=SB, <b>0</b> o Supr = vaciar, y las flechas para moverte.</p>`;
+  if (!g.instruments.length) return h + `<div class="card empty">No hay productos. Crea el primero en la pestaña Productos.</div>`;
   let ins = g.instruments.find(i => i.id === state.ui.instId);
   if (!ins) { ins = g.instruments[0]; state.ui.instId = ins.id; }
   const byCat = {};
   g.instruments.forEach(i => (byCat[i.cat || 'Sin categoría'] = byCat[i.cat || 'Sin categoría'] || []).push(i));
   const sa = g.sas.find(s => s.id === ins.sa);
   h += `<div class="card"><div class="row">
-    <label class="f">Instrumento<select data-chg="inst" style="min-width:340px">${Object.entries(byCat).map(([c, list]) => `<optgroup label="${esc(c)}">${list.map(i => `<option value="${i.id}" ${i.id===ins.id?'selected':''}>${esc(i.name)}${i.date?' · '+fmtDate(i.date):''}</option>`).join('')}</optgroup>`).join('')}</select></label>
-    <div><div class="muted" style="font-size:12px">Evaluación ${ins.period}.ª · ${fmtDate(ins.date)}${ins.nap ? ` · ${ins.nap} apartados por criterio` : ''}${ins.counts===false?' · <b>no cuenta</b>':''}</div><div>${ins.ces.length ? [...ins.ces].sort((a,b)=>critNum(a)-critNum(b)).map(c => `<span class="tag">CE ${esc(c)}</span>`).join('') : '<span class="tag warn">Sin criterios: edítalo en Instrumentos</span>'}</div></div>
-    <div style="flex:1"></div><button class="b sec" data-act="instEdit" data-i="${ins.id}">Editar instrumento</button></div>
+    <label class="f">Producto<select data-chg="inst" style="min-width:340px">${Object.entries(byCat).map(([c, list]) => `<optgroup label="${esc(c)}">${list.map(i => `<option value="${i.id}" ${i.id===ins.id?'selected':''}>${esc(i.name)}${i.date?' · '+fmtDate(i.date):''}</option>`).join('')}</optgroup>`).join('')}</select></label>
+    <div><div class="muted" style="font-size:12px">Evaluación ${ins.period}.ª · ${fmtDate(ins.date)}${ins.nap ? ` · ${ins.nap} apartados por criterio` : ''}${ins.counts===false?' · <b>no cuenta</b>':''}</div><div>${ins.ces.length ? [...ins.ces].sort((a,b)=>critNum(a)-critNum(b)).map(c => `<span class="tag">CE ${esc(c)}</span>`).join('') : '<span class="tag warn">Sin criterios: edítalo en Productos</span>'}</div></div>
+    <div style="flex:1"></div><button class="b sec" data-act="instEdit" data-i="${ins.id}">Editar producto</button></div>
     <div class="leg">${LV.map((l,i) => `<span class="chip lv-${l}">${i+1} · ${l} ${LVNAME[l]}</span>`).join('')}<span class="chip lv-NP" title="No presentado: se registra como NP y cuenta como IN en el Resumen">6 · NP No presentado (= IN)</span></div>
     ${ins.nap ? `<p class="muted" style="margin:0;font-size:12px">Apartados: marca el nivel de cada apartado y el nivel del criterio sale solo (el más repetido; si hay empate, el mayor). Si aparece <b style="color:#B26A00">?</b> hay tantos niveles distintos que lo decides tú con la rúbrica: pulsa la casilla «Nivel». Si cambias un apartado, el criterio vuelve a calcularse solo.</p>` : ''}</div>`;
   if (!g.students.length) return h + `<div class="card empty">Este grupo no tiene alumnado.</div>`;
@@ -873,7 +873,7 @@ function cycle(l){ const order = ['', ...LV]; return order[(order.indexOf(l) + 1
 /* ------------------------ COBERTURA ------------------------ */
 function viewCobertura(g){
   const u = state.ui;
-  let h = `<h2>Cobertura de criterios</h2><p class="hint">Comprueba qué criterios tienes bien evidenciados en la evaluación y quién tiene criterios sin nivel. Un criterio con una sola evidencia es frágil: conviene cubrirlo con al menos dos instrumentos.</p>` + evalBar();
+  let h = `<h2>Cobertura de criterios</h2><p class="hint">Comprueba qué criterios tienes bien evidenciados en la evaluación y quién tiene criterios sin nivel. Un criterio con una sola evidencia es frágil: conviene cubrirlo con al menos dos productos.</p>` + evalBar();
   const inPer = i => i.counts !== false && (u.cum ? i.period <= u.period : i.period === u.period);
   const crits = [...g.criteria].sort((a,b) => critNum(a.code) - critNum(b.code));
   const rows = summary(g, u.period, u.cum, g.proc);
@@ -885,18 +885,18 @@ function viewCobertura(g){
     const status = !ins.length ? 'none' : !withLv ? 'empty' : ins.length === 1 ? 'one' : 'ok';
     return { c, ins, withLv, status };
   });
-  const tag = { none: '<span class="tag warn">Sin ningún instrumento</span>', empty: '<span class="tag warn">Sin niveles registrados</span>', one: '<span class="tag warn">Una sola evidencia</span>', ok: '<span class="tag" style="background:#DDF2DD;color:#1E6B2E">Bien cubierto</span>' };
+  const tag = { none: '<span class="tag warn">Sin ningún producto</span>', empty: '<span class="tag warn">Sin niveles registrados</span>', one: '<span class="tag warn">Una sola evidencia</span>', ok: '<span class="tag" style="background:#DDF2DD;color:#1E6B2E">Bien cubierto</span>' };
   const nWarn = info.filter(x => x.status !== 'ok').length;
-  h += `<h3>Por criterio</h3><div class="scroll" style="max-height:none"><table style="width:100%"><thead><tr><th>CE</th><th class="l">Criterio</th><th>Instrumentos</th><th class="l">Cuáles</th><th>Alumnado con nivel</th><th class="l">Estado</th></tr></thead><tbody>${info.map(x => `<tr><td><b>${esc(x.c.code)}</b></td><td class="l">${esc(x.c.desc)}</td><td>${x.ins.length}</td><td class="l" style="font-size:12px">${x.ins.map(i => esc(i.name)).join('; ') || '—'}</td><td>${x.withLv}/${N}</td><td class="l">${tag[x.status]}</td></tr>`).join('')}</tbody></table></div>`;
-  h += `<p class="muted">${nWarn ? `${nWarn} de ${crits.length} criterios necesitan atención.` : 'Todos los criterios están bien cubiertos.'} Los criterios sin instrumento en esta evaluación pueden ser normales si se trabajan en otra.</p>`;
+  h += `<h3>Por criterio</h3><div class="scroll" style="max-height:none"><table style="width:100%"><thead><tr><th>CE</th><th class="l">Criterio</th><th>Productos</th><th class="l">Cuáles</th><th>Alumnado con nivel</th><th class="l">Estado</th></tr></thead><tbody>${info.map(x => `<tr><td><b>${esc(x.c.code)}</b></td><td class="l">${esc(x.c.desc)}</td><td>${x.ins.length}</td><td class="l" style="font-size:12px">${x.ins.map(i => esc(i.name)).join('; ') || '—'}</td><td>${x.withLv}/${N}</td><td class="l">${tag[x.status]}</td></tr>`).join('')}</tbody></table></div>`;
+  h += `<p class="muted">${nWarn ? `${nWarn} de ${crits.length} criterios necesitan atención.` : 'Todos los criterios están bien cubiertos.'} Los criterios sin producto en esta evaluación pueden ser normales si se trabajan en otra.</p>`;
   const expected = info.filter(x => x.ins.length).map(x => x.c.code);
-  h += `<h3>Por alumno/a</h3><p class="hint">Criterios que se evidencian en la evaluación pero en los que el alumno/a aún no tiene nivel (${expected.length} criterios con instrumento).</p>`;
+  h += `<h3>Por alumno/a</h3><p class="hint">Criterios que se evidencian en la evaluación pero en los que el alumno/a aún no tiene nivel (${expected.length} criterios con producto).</p>`;
   if (!N) return h + '<div class="card empty">Sin alumnado.</div>';
   h += `<div class="scroll" style="max-height:none"><table style="width:100%"><thead><tr><th class="l">Alumno/a</th><th>Con nivel</th><th class="l">Criterios sin nivel</th></tr></thead><tbody>${rows.map(r => {
     const miss = expected.filter(ce => !r.per[ce].level);
     return `<tr><td class="l">${esc(r.st.name)}</td><td>${expected.length - miss.length}/${expected.length}</td><td class="l">${miss.length ? miss.map(m => `<span class="tag warn">${esc(m)}</span>`).join('') : '<span class="muted">—</span>'}</td></tr>`; }).join('')}</tbody></table></div>`;
   const noCe = g.instruments.filter(i => !i.ces.length);
-  if (noCe.length) h += `<p class="muted">Instrumentos sin criterios asignados: ${noCe.map(i => esc(i.name)).join('; ')}.</p>`;
+  if (noCe.length) h += `<p class="muted">Productos sin criterios asignados: ${noCe.map(i => esc(i.name)).join('; ')}.</p>`;
   return h;
 }
 
@@ -941,10 +941,10 @@ function repExtra(g, r, file){
   }
   return h;
 }
-/* Desglose de cada criterio en etiquetas de colores: nivel de cada instrumento o producto que lo evidencia (de donde sale su nivel). */
+/* Desglose de cada criterio en etiquetas de colores: nivel de cada producto que lo evidencia (de donde sale su nivel). */
 function repDesg(evs){
   if (!evs || !evs.length) return '';
-  return `<div style="margin-top:4px;line-height:1.9">${sortEv(evs).map(e => `<span class="lv-${e.raw}" title="${esc(e.ins.name)}${e.date ? ' · ' + fmtDate(e.date) : ''}" style="display:inline-block;font-size:10.5px;font-weight:400;padding:1px 7px;border-radius:9px;margin:0 4px 0 0;border:1px solid rgba(0,0,0,.12);white-space:nowrap">${esc(e.ins.name)}<b style="display:inline-block;margin-left:5px;padding:0 5px;border-radius:7px;background:rgba(255,255,255,.75);color:#1B2433;font-weight:700">${esc(e.raw)}</b></span>`).join('')}</div>`;
+  return `<div style="margin-top:4px;line-height:1.9">${sortEv(evs).map(e => `<span class="lv-${e.raw}" title="${esc(e.ins.name)}${e.date ? ' · ' + fmtDate(e.date) : ''}${ievTxt(e.ins) ? ' · ' + esc(ievTxt(e.ins)) : ''}" style="display:inline-block;font-size:10.5px;font-weight:400;padding:1px 7px;border-radius:9px;margin:0 4px 0 0;border:1px solid rgba(0,0,0,.12);white-space:nowrap">${esc(e.ins.name)}<b style="display:inline-block;margin-left:5px;padding:0 5px;border-radius:7px;background:rgba(255,255,255,.75);color:#1B2433;font-weight:700">${esc(e.raw)}</b></span>`).join('')}</div>`;
 }
 function reportBlock(g, r, opt, file){
   const u = state.ui, cs = critRows(g, r), com = commentOf(g, r.st.id, u.period);
@@ -974,7 +974,7 @@ function viewInformes(g){
   const sel = u.repSid !== 'all' && rows.some(r => r.st.id === u.repSid) ? u.repSid : 'all';
   const list = sel === 'all' ? rows : rows.filter(r => r.st.id === sel);
   if (u.repTipo === 'rec' && window.RECUP) return RECUP.tipoSel('rec') + RECUP.view(recupCtx(g));
-  let h = (window.RECUP ? RECUP.tipoSel('fam') : '') + `<div class="noprint"><h2>Informes para familias</h2><p class="hint">Un informe por alumno/a con la calificación, el nivel de cada criterio (con el desglose, en pequeño, del nivel de cada instrumento o producto) y un comentario. <b>No incluye</b> las notas privadas ni las marcas de atención a la diversidad.</p></div>`;
+  let h = (window.RECUP ? RECUP.tipoSel('fam') : '') + `<div class="noprint"><h2>Informes para familias</h2><p class="hint">Un informe por alumno/a con la calificación, el nivel de cada criterio (con el desglose, en pequeño, del nivel de cada producto) y un comentario. <b>No incluye</b> las notas privadas ni las marcas de atención a la diversidad.</p></div>`;
   h += evalBar(`<label class="f">Alumno/a<select data-chg="repSid"><option value="all">Todo el grupo (${rows.length})</option>${rows.map(r => `<option value="${r.st.id}" ${r.st.id===sel?'selected':''}>${esc(r.st.name)}</option>`).join('')}</select></label>
    <label class="f" style="flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--txt)"><input type="checkbox" data-chg="repRub" ${u.repRub?'checked':''}> Incluir el descriptor de la rúbrica</label>
    <div style="flex:1"></div>${CAN_PRINT ? '<button class="b" data-act="print">Imprimir / PDF</button>' : ''}<button class="b sec" data-act="repFile">Descargar informes (.html)</button>`);
@@ -1000,12 +1000,12 @@ function entState(ins, sid){
 }
 function viewEntregas(g){
   const u = state.ui;
-  let h = `<h2>Entregas</h2><p class="hint">Qué instrumentos ha entregado cada alumno/a y cuáles le faltan. Se considera <b>entregado</b> cuando tiene algún nivel registrado en el instrumento (distinto de NP). Los instrumentos en los que todavía no has registrado a nadie aparecen en gris y no cuentan como faltas.</p>` +
+  let h = `<h2>Entregas</h2><p class="hint">Qué productos ha entregado cada alumno/a y cuáles le faltan. Se considera <b>entregado</b> cuando tiene algún nivel registrado en el producto (distinto de NP). Los productos en los que todavía no has registrado a nadie aparecen en gris y no cuentan como faltas.</p>` +
     evalBar(`<label class="f" style="flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--txt)"><input type="checkbox" data-chg="entMiss" ${u.entMiss?'checked':''}> Solo alumnado con algo pendiente</label>`);
   const insList = g.instruments.map((ins, idx) => ({ ins, idx })).filter(x => u.cum ? x.ins.period <= u.period : x.ins.period === u.period)
     .sort((a, b) => (a.ins.date || '') === (b.ins.date || '') ? a.idx - b.idx : ((a.ins.date || '') < (b.ins.date || '') ? -1 : 1)).map(x => x.ins);
   if (!g.students.length) return h + '<div class="card empty">Sin alumnado.</div>';
-  if (!insList.length) return h + '<div class="card empty">No hay instrumentos en esta evaluación. Créalos en la pestaña Instrumentos.</div>';
+  if (!insList.length) return h + '<div class="card empty">No hay productos en esta evaluación. Créalos en la pestaña Productos.</div>';
   const active = insList.filter(i => g.students.some(s => entState(i, s.id) !== 'falta'));
   const lab = { ok: '✔ Entregado', np: 'NP', falta: 'Falta', curso: 'En curso' };
   let rows = g.students.map(st => {
@@ -1016,12 +1016,12 @@ function viewEntregas(g){
   });
   const nMiss = rows.filter(r => r.miss.length).length;
   if (u.entMiss) rows = rows.filter(r => r.miss.length);
-  h += `<div class="card"><b>${active.length}</b> de ${insList.length} instrumentos con registro · <b>${nMiss}</b> de ${g.students.length} alumnos/as con algo pendiente (falta, NP o en curso).</div>`;
+  h += `<div class="card"><b>${active.length}</b> de ${insList.length} productos con registro · <b>${nMiss}</b> de ${g.students.length} alumnos/as con algo pendiente (falta, NP o en curso).</div>`;
   h += `<div class="scroll" style="max-height:none"><table><thead><tr><th class="l stick">Alumno/a</th>${insList.map(i => `<th title="${esc(i.name)} · ${fmtDate(i.date)}${i.counts === false ? ' · no computa' : ''}" style="min-width:84px">${esc(i.name)}<div style="font-weight:600;font-size:10px;color:#BFD9F2;margin-top:3px;line-height:1.35">${[...i.ces].sort((a,b) => critNum(a) - critNum(b)).map(c => 'CE ' + esc(c)).join(' ') || '<span style="font-weight:400">sin criterios</span>'}</div><span style="font-weight:400;font-size:10px">${fmtDate(i.date)}</span></th>`).join('')}<th>Entregados</th><th class="l">Les falta</th></tr></thead><tbody>`;
   h += rows.map(r => `<tr><td class="l stick"><b>${esc(r.st.name)}</b></td>${insList.map(i => active.includes(i) ? `<td class="ent ent-${r.est[i.id]}">${lab[r.est[i.id]]}</td>` : `<td class="ent ent-off">—</td>`).join('')}<td><b>${r.done}/${active.length}</b></td><td class="l" style="font-size:12px">${r.miss.length ? r.miss.map(i => `<span class="tag warn" title="${lab[r.est[i.id]]}">${esc(i.name)}${r.est[i.id] === 'np' ? ' (NP)' : ''}</span>`).join(' ') : '<span class="muted">Nada pendiente</span>'}</td></tr>`).join('');
   h += `<tr><td class="l stick"><b>Entregados</b></td>${insList.map(i => active.includes(i) ? `<td class="ent"><b>${g.students.filter(s => entState(i, s.id) === 'ok').length}/${g.students.length}</b></td>` : `<td class="ent ent-off">sin registrar</td>`).join('')}<td></td><td></td></tr></tbody></table></div>`;
   if (u.entMiss && !rows.length) h += '<div class="card empty">Nadie tiene nada pendiente.</div>';
-  h += `<p class="muted" style="font-size:12px">«Falta»: sin nivel en un instrumento que ya has registrado a otros. «NP»: marcado como no presentado (cuenta como IN en el Resumen). «En curso»: tiene apartados registrados pero el nivel del criterio aún no está decidido. Para cambiar el estado, ve al Registro del instrumento.</p>`;
+  h += `<p class="muted" style="font-size:12px">«Falta»: sin nivel en un producto que ya has registrado a otros. «NP»: marcado como no presentado (cuenta como IN en el Resumen). «En curso»: tiene apartados registrados pero el nivel del criterio aún no está decidido. Para cambiar el estado, ve al Registro del producto.</p>`;
   return h;
 }
 
@@ -1041,7 +1041,7 @@ function viewCuaderno(g){
     if (!cs.length) return h + '<div class="card empty">Todavía no hay anotaciones con criterio y nivel en esta evaluación.</div>';
     return h + `<div class="scroll" style="max-height:none"><table><thead><tr><th class="l stick">Alumno/a</th>${cs.map(c => `<th title="${esc(c.desc)}">CE ${esc(c.code)}</th>`).join('')}<th>Anotaciones</th></tr></thead><tbody>${g.students.map(s => {
       const n = (g.diary || []).filter(d => d.sid === s.id && (u.cum ? d.period <= u.period : d.period === u.period)).length;
-      return `<tr><td class="l stick"><b>${esc(s.name)}</b></td>${cs.map(c => { const ev = diaryEntries(g, s.id, c.code, u.period, u.cum), l = levelByProc(ev.map(d => ({ lv: eff(d.lv), date: d.date || '', order: 0 })), g.proc); return `<td class="lvcell ${l ? 'lv-' + l : ''}" title="${ev.length} anotación(es)">${l}${ev.length > 1 ? `<span style="font-weight:400;font-size:10px"> ×${ev.length}</span>` : ''}</td>`; }).join('')}<td>${n}</td></tr>`; }).join('')}</tbody></table></div><p class="muted" style="font-size:12px">Nivel de cada criterio calculado solo con las anotaciones del cuaderno (procedimiento: ${PROCS[g.proc]}). En el Resumen general se combina con el resto de instrumentos.</p>`;
+      return `<tr><td class="l stick"><b>${esc(s.name)}</b></td>${cs.map(c => { const ev = diaryEntries(g, s.id, c.code, u.period, u.cum), l = levelByProc(ev.map(d => ({ lv: eff(d.lv), date: d.date || '', order: 0 })), g.proc); return `<td class="lvcell ${l ? 'lv-' + l : ''}" title="${ev.length} anotación(es)">${l}${ev.length > 1 ? `<span style="font-weight:400;font-size:10px"> ×${ev.length}</span>` : ''}</td>`; }).join('')}<td>${n}</td></tr>`; }).join('')}</tbody></table></div><p class="muted" style="font-size:12px">Nivel de cada criterio calculado solo con las anotaciones del cuaderno (procedimiento: ${PROCS[g.proc]}). En el Resumen general se combina con el resto de productos.</p>`;
   }
   const sid = g.students.some(s => s.id === f.sid) ? f.sid : g.students[0].id, date = f.date || todayStr();
   h += `<div class="card"><h3 style="margin-top:0">Nueva anotación</h3><div class="row">
@@ -1089,8 +1089,8 @@ function rubStatus(ins, sid, ce){
 function rubCes(ins){ return [...new Set(rubRows(ins).map(r => r.ce))].sort((a,b) => critNum(a) - critNum(b)); }
 
 function viewRubricas(g){
-  let h = `<h2>Rúbricas de instrumento</h2><p class="hint">Crea la rúbrica de un instrumento con tus propios descriptores (por ejemplo, «Insuficiente: no plantea la ecuación») y úsala para calificar al alumnado. Cada fila de la rúbrica es un criterio (o un apartado de un criterio): el nivel que marques se guarda en el Registro y alimenta el Resumen.</p>`;
-  if (!g.instruments.length) return h + '<div class="card empty">No hay instrumentos. Crea el primero en la pestaña Instrumentos.</div>';
+  let h = `<h2>Rúbricas de producto</h2><p class="hint">Crea la rúbrica de un producto con tus propios descriptores (por ejemplo, «Insuficiente: no plantea la ecuación») y úsala para calificar al alumnado. Cada fila de la rúbrica es un criterio (o un apartado de un criterio): el nivel que marques se guarda en el Registro y alimenta el Resumen.</p>`;
+  if (!g.instruments.length) return h + '<div class="card empty">No hay productos. Crea el primero en la pestaña Productos.</div>';
   let ins = g.instruments.find(i => i.id === state.ui.rubIns); if (!ins) { ins = g.instruments[0]; state.ui.rubIns = ins.id; }
   const rows = rubRows(ins), hasRub = rows.length > 0, mode = state.ui.rubMode === 'edit' || state.ui.rubMode === 'table' ? state.ui.rubMode : 'grade';
   const byCat = {}; g.instruments.forEach(i => (byCat[i.cat || 'Sin categoría'] = byCat[i.cat || 'Sin categoría'] || []).push(i));
@@ -1098,12 +1098,12 @@ function viewRubricas(g){
   const st = g.students[si];
   const done = g.students.filter(s => rubDone(g, ins, s.id)).length;
   h += `<div class="card"><div class="row">
-   <label class="f">Instrumento<select data-chg="rubIns" style="min-width:320px">${Object.entries(byCat).map(([c, list]) => `<optgroup label="${esc(c)}">${list.map(i => `<option value="${i.id}" ${i.id===ins.id?'selected':''}>${rubRows(i).length ? '● ' : ''}${esc(i.name)}${i.date?' · '+fmtDate(i.date):''}</option>`).join('')}</optgroup>`).join('')}</select></label>
+   <label class="f">Producto<select data-chg="rubIns" style="min-width:320px">${Object.entries(byCat).map(([c, list]) => `<optgroup label="${esc(c)}">${list.map(i => `<option value="${i.id}" ${i.id===ins.id?'selected':''}>${rubRows(i).length ? '● ' : ''}${esc(i.name)}${i.date?' · '+fmtDate(i.date):''}</option>`).join('')}</optgroup>`).join('')}</select></label>
    ${mode === 'grade' && st ? `<label class="f">Alumno/a<select data-chg="rubSid" style="min-width:260px">${g.students.map(s => `<option value="${s.id}" ${s.id===st.id?'selected':''}>${rubDone(g, ins, s.id) ? '✓ ' : ''}${esc(s.name)}</option>`).join('')}</select></label>
    <div class="row" style="align-self:flex-end"><button class="b sec" data-act="rnext" data-d="-1" ${si===0?'disabled':''}>← Anterior</button><button class="b" data-act="rnext" data-d="1" ${si===g.students.length-1?'disabled':''}>Siguiente →</button></div>` : ''}
    <div style="flex:1"></div>
-   <div class="row" style="align-self:flex-end">${hasRub ? `<button class="b sec ${mode==='grade'?'on':''}" data-act="rmode" data-m="grade">Calificar</button><button class="b sec" data-act="rmode" data-m="table">Tabla del grupo</button><button class="b sec" data-act="rmode" data-m="edit">Editar rúbrica</button>` : `<button class="b" data-act="rubNew">+ Crear rúbrica para este instrumento</button>`}</div></div>
-   <p class="muted" style="margin:8px 0 0;font-size:12px">${hasRub ? `Rúbrica propia con ${rows.length} fila(s). Completados: <b>${done}/${g.students.length}</b>. Los instrumentos marcados con ● ya tienen rúbrica.` : `Este instrumento aún no tiene rúbrica propia. Puedes crearla, o calificar más abajo con los descriptores oficiales de cada criterio. Los instrumentos con ● ya tienen rúbrica.`}</p></div>`;
+   <div class="row" style="align-self:flex-end">${hasRub ? `<button class="b sec ${mode==='grade'?'on':''}" data-act="rmode" data-m="grade">Calificar</button><button class="b sec" data-act="rmode" data-m="table">Tabla del grupo</button><button class="b sec" data-act="rmode" data-m="edit">Editar rúbrica</button>` : `<button class="b" data-act="rubNew">+ Crear rúbrica para este producto</button>`}</div></div>
+   <p class="muted" style="margin:8px 0 0;font-size:12px">${hasRub ? `Rúbrica propia con ${rows.length} fila(s). Completados: <b>${done}/${g.students.length}</b>. Los productos marcados con ● ya tienen rúbrica.` : `Este producto aún no tiene rúbrica propia. Puedes crearla, o calificar más abajo con los descriptores oficiales de cada criterio. Los productos con ● ya tienen rúbrica.`}</p></div>`;
   if (mode === 'edit' && ins.rub) return h + rubEditor(g, ins);
   if (!g.students.length) return h + '<div class="card empty">Este grupo no tiene alumnado.</div>';
   if (hasRub && mode === 'table') return h + rubTable(g, ins);
@@ -1117,7 +1117,7 @@ function rubEditor(g, ins){
   const rows = ins.rub.rows, crits = [...g.criteria].sort((a,b) => critNum(a.code) - critNum(b.code));
   const others = g.instruments.filter(i => i.id !== ins.id && rubRows(i).length);
   let h = `<div class="card"><div class="row"><h3 style="margin:0">Editar la rúbrica de «${esc(ins.name)}»</h3><div style="flex:1"></div>
-   ${others.length ? `<label class="f" style="flex-direction:row;align-items:center;gap:6px">Copiar la rúbrica de<select data-chg="rubCopy"><option value="">— elige instrumento —</option>${others.map(i => `<option value="${i.id}">${esc(i.name)}</option>`).join('')}</select></label>` : ''}
+   ${others.length ? `<label class="f" style="flex-direction:row;align-items:center;gap:6px">Copiar la rúbrica de<select data-chg="rubCopy"><option value="">— elige producto —</option>${others.map(i => `<option value="${i.id}">${esc(i.name)}</option>`).join('')}</select></label>` : ''}
    <button class="b" data-act="rmode" data-m="grade">Terminar de editar</button></div>
    <p class="muted" style="margin:6px 0 0;font-size:13px">Cada fila es un criterio de evaluación (o un apartado de un criterio, si pones varias filas con el mismo criterio). Escribe lo que corresponde a cada nivel; puedes dejar vacíos los que no uses. Si un criterio tiene varias filas, su nivel será el más repetido entre ellas (empate: el mayor); si salen tres niveles distintos sin repetirse, lo decides tú al calificar.</p></div>`;
   if (!rows.length) h += '<div class="card empty">Todavía no hay filas. Añade la primera.</div>';
@@ -1141,7 +1141,7 @@ function customGrader(g, ins, st, si){
     h += `<div class="card"><div class="row" style="margin-bottom:8px"><b>${esc(r.name || 'Fila ' + (i + 1))}</b>${r.ce ? `<span class="tag">CE ${esc(r.ce)}</span><span class="muted">${esc(c ? c.desc : '')}</span>` : '<span class="tag warn">sin criterio: edítalo</span>'}</div>
      <div class="rgrid5">${LV.map(l => `<div class="rcard ${cur===l ? 'sel lv-' + l : ''}" data-act="rrg" data-row="${r.id}" data-l="${l}"><div class="rhead"><b>${LVNAME[l]}</b> (${l})</div><div class="rtxt">${(r.d || {})[l] ? esc(r.d[l]) : '<span class="muted">—</span>'}</div></div>`).join('')}</div></div>`;
   });
-  return h + `<div class="card"><label class="f">Observaciones para este alumno/a en este instrumento<input type="text" data-chg="rubNote" data-s="${st.id}" value="${esc(ins.notes[st.id] || '')}" placeholder="Devolución…"></label>
+  return h + `<div class="card"><label class="f">Observaciones para este alumno/a en este producto<input type="text" data-chg="rubNote" data-s="${st.id}" value="${esc(ins.notes[st.id] || '')}" placeholder="Devolución…"></label>
    <div class="row" style="margin-top:10px"><button class="b" data-act="rnext" data-d="1" ${si===g.students.length-1?'disabled':''}>Siguiente alumno/a →</button></div></div>`;
 }
 function rubTable(g, ins){
@@ -1150,7 +1150,7 @@ function rubTable(g, ins){
 }
 function officialGrader(g, ins, st, si){
   let h = '';
-  if (!ins.ces.length) return '<div class="card empty">Este instrumento no tiene criterios. Asígnalos en Instrumentos → Editar.</div>';
+  if (!ins.ces.length) return '<div class="card empty">Este producto no tiene criterios. Asígnalos en Productos → Editar.</div>';
   const ces = [...ins.ces].sort((a,b) => critNum(a) - critNum(b));
   h += `<div class="card"><div class="row"><h3 style="margin:0">${esc(st.name)} <span class="muted" style="font-weight:400;font-size:13px">· descriptores oficiales</span></h3><div style="flex:1"></div>${ces.map(ce => { const l = (ins.levels[st.id] || {})[ce]; return `<span class="tag">CE ${esc(ce)}: ${l ? `<span class="chip lv-${l}">${l}</span>` : '—'}</span>`; }).join('')}</div></div>`;
   ces.forEach(ce => {
@@ -1169,49 +1169,63 @@ function officialGrader(g, ins, st, si){
     });
     h += `</div></div>`;
   });
-  return h + `<div class="card"><label class="f">Observaciones para este alumno/a en este instrumento<input type="text" data-chg="rubNote" data-s="${st.id}" value="${esc(ins.notes[st.id] || '')}" placeholder="Devolución…"></label>
+  return h + `<div class="card"><label class="f">Observaciones para este alumno/a en este producto<input type="text" data-chg="rubNote" data-s="${st.id}" value="${esc(ins.notes[st.id] || '')}" placeholder="Devolución…"></label>
    <div class="row" style="margin-top:10px"><button class="b" data-act="rnext" data-d="1" ${si===g.students.length-1?'disabled':''}>Siguiente alumno/a →</button></div></div>`;
 }
 
 /* ------------------------ INSTRUMENTOS ------------------------ */
 function viewInstrumentos(g){
-  let h = `<div class="row"><div><h2>Instrumentos de evaluación</h2><p class="hint">Cada instrumento tiene su categoría, su fecha, la evaluación a la que pertenece, y los criterios (CE) que evidencia.</p></div><div style="flex:1"></div><button class="b" data-act="instNew">+ Nuevo instrumento</button></div>`;
-  if (!g.instruments.length) return h + `<div class="card empty">Todavía no hay instrumentos.</div>`;
+  let h = `<div class="row"><div><h2>Productos</h2><p class="hint">Lo que hace o entrega el alumnado (examen, proyecto, exposición…) y que sirve de evidencia. Cada producto tiene su categoría, su fecha, la evaluación a la que pertenece, los criterios (CE) que evidencia y los instrumentos de evaluación con los que se valora (rúbrica, lista de control…).</p></div><div style="flex:1"></div><button class="b" data-act="instNew">+ Nuevo producto</button></div>`;
+  if (!g.instruments.length) return h + `<div class="card empty">Todavía no hay productos.</div>`;
   const cats = [...new Set([...CATS, ...g.instruments.map(i => i.cat || 'Sin categoría')])].filter(c => g.instruments.some(i => (i.cat || 'Sin categoría') === c));
   cats.forEach(cat => {
-    h += `<h3>${esc(cat)}</h3><div class="scroll" style="max-height:none"><table style="width:100%"><thead><tr><th class="l">Instrumento</th><th>Fecha</th><th>Eval.</th><th class="l">Criterios</th><th>Niveles</th><th></th></tr></thead><tbody>`;
+    h += `<h3>${esc(cat)}</h3><div class="scroll" style="max-height:none"><table style="width:100%"><thead><tr><th class="l">Producto</th><th>Fecha</th><th>Eval.</th><th class="l">Criterios</th><th>Niveles</th><th></th></tr></thead><tbody>`;
     g.instruments.filter(i => (i.cat || 'Sin categoría') === cat).forEach(i => {
       const filled = Object.values(i.levels).reduce((n, m) => n + Object.keys(m).length, 0), total = g.students.length * i.ces.length, sa = g.sas.find(s => s.id === i.sa);
-      h += `<tr><td class="l"><b>${esc(i.name)}</b>${i.counts===false?' <span class="tag warn">no cuenta</span>':''}${i.nap ? ` <span class="tag">${i.nap} apartados</span>` : ''}</td><td>${fmtDate(i.date)}</td><td>${i.period}.ª</td><td class="l">${[...i.ces].sort((a,b)=>critNum(a)-critNum(b)).map(c => `<span class="tag">${esc(c)}</span>`).join('') || '<span class="tag warn">sin CE</span>'}</td><td>${filled}/${total}</td>
+      h += `<tr><td class="l"><b>${esc(i.name)}</b>${i.counts===false?' <span class="tag warn">no cuenta</span>':''}${i.nap ? ` <span class="tag">${i.nap} apartados</span>` : ''}${(i.iev || []).length ? `<div style="font-size:11px;color:#5B6678;margin-top:2px">Instrumentos: ${esc(ievTxt(i))}</div>` : ''}</td><td>${fmtDate(i.date)}</td><td>${i.period}.ª</td><td class="l">${[...i.ces].sort((a,b)=>critNum(a)-critNum(b)).map(c => `<span class="tag">${esc(c)}</span>`).join('') || '<span class="tag warn">sin CE</span>'}</td><td>${filled}/${total}</td>
       <td style="white-space:nowrap"><button class="b sm" data-act="instGo" data-i="${i.id}">Registrar</button> <button class="b sec sm" data-act="instEdit" data-i="${i.id}">Editar</button> <button class="b sec sm" data-act="instDup" data-i="${i.id}">Duplicar</button> <button class="b dan sm" data-act="instDel" data-i="${i.id}">Borrar</button></td></tr>`;
     });
     h += `</tbody></table></div>`;
   });
   return h;
 }
+/* Instrumentos de evaluación con los que se valora cada producto (rúbrica, lista de control…). Se guardan en ins.iev. */
+const IEV = ['Rúbrica', 'Lista de control', 'Escala de valoración', 'Observación sistemática', 'Pauta de corrección', 'Diario de clase'];
+const ievTxt = ins => ((ins && ins.iev) || []).join(', ');
+function ievForm(ins){
+  const sel = ins.iev || [], extra = sel.filter(x => !IEV.includes(x));
+  return `<h3 style="margin-top:6px">Instrumentos de evaluación con los que se valora</h3><div class="chk" style="grid-template-columns:repeat(auto-fill,minmax(190px,1fr))">${[...IEV, ...extra].map(x => `<label><input type="checkbox" name="f_iev" value="${esc(x)}" ${sel.includes(x) ? 'checked' : ''}><span>${esc(x)}</span></label>`).join('')}</div>
+  <label class="f" style="margin:4px 0 8px">Otro instrumento<input type="text" id="f_ievOtro" placeholder="Si no está en la lista, escríbelo (varios, separados por comas)"></label>`;
+}
+function ievRead(){
+  const v = [...document.querySelectorAll('input[name=f_iev]:checked')].map(x => x.value);
+  String($('f_ievOtro').value || '').split(',').map(x => x.trim()).filter(Boolean).forEach(x => v.push(x));
+  return [...new Set(v)];
+}
 function instForm(id){
   const g = G(); const ins = id ? g.instruments.find(i => i.id === id) : { name:'', cat: CATS[0], date: '', period: state.ui.period, ces: [], counts: true, sa: '', nap: 0 };
   const crits = [...g.criteria].sort((a,b) => critNum(a.code) - critNum(b.code));
-  modalOpen(`<h2>${id ? 'Editar instrumento' : 'Nuevo instrumento'}</h2>
+  modalOpen(`<h2>${id ? 'Editar producto' : 'Nuevo producto'}</h2>
   <div class="row"><label class="f" style="flex:1;min-width:260px">Nombre<input type="text" id="f_name" value="${esc(ins.name)}" placeholder="Ej.: PE 3. Polinomios"></label>
   <label class="f">Categoría<input type="text" id="f_cat" list="catlist" value="${esc(ins.cat)}"></label><datalist id="catlist">${CATS.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
   <label class="f">Fecha<input type="date" id="f_date" value="${esc(ins.date)}"></label>
   <label class="f">Evaluación<select id="f_period">${[1,2,3].map(p => `<option value="${p}" ${p===ins.period?'selected':''}>${p}.ª</option>`).join('')}</select></label>
   <label class="f">Apartados por criterio<select id="f_nap">${[[0,'Nivel directo'],[3,'3 apartados'],[5,'5 apartados']].map(([v,t]) => `<option value="${v}" ${v===(ins.nap||0)?'selected':''}>${t}</option>`).join('')}</select></label></div>
   <label style="display:flex;gap:6px;margin:10px 0"><input type="checkbox" id="f_counts" ${ins.counts!==false?'checked':''}> Cuenta para la calificación (desmárcalo si es solo orientativo, como una pizarra no evaluable)</label>
+  ${ievForm(ins)}
   <h3 style="margin-top:6px">Criterios que evalúa</h3>
   <div class="chk">${crits.map(c => `<label><input type="checkbox" name="f_ce" value="${esc(c.code)}" ${ins.ces.includes(c.code)?'checked':''}><span><b>CE ${esc(c.code)}</b> · ${esc(c.desc)}</span></label>`).join('')}</div>
   <div class="row" style="margin-top:10px"><button class="b" data-act="instSave" data-i="${id || ''}">Guardar</button></div>`);
 }
 async function instSave(id){
   const g = G(); const name = $('f_name').value.trim();
-  if (!name) { await tell('Escribe un nombre para el instrumento.'); return; }
+  if (!name) { await tell('Escribe un nombre para el producto.'); return; }
   const ces = [...document.querySelectorAll('input[name=f_ce]:checked')].map(x => x.value);
-  const data = { name, cat: $('f_cat').value.trim() || 'Sin categoría', date: $('f_date').value, period: Number($('f_period').value), ces, counts: $('f_counts').checked, nap: Number($('f_nap').value) };
+  const data = { name, cat: $('f_cat').value.trim() || 'Sin categoría', date: $('f_date').value, period: Number($('f_period').value), ces, counts: $('f_counts').checked, iev: ievRead(), nap: Number($('f_nap').value) };
   if (id) {
     const ins = g.instruments.find(i => i.id === id);
     if (ins.nap !== data.nap && Object.keys(ins.parts || {}).length) {
-      if (!await ask('Al cambiar el número de apartados se borran los apartados ya registrados de este instrumento (los niveles de cada criterio se conservan). ¿Continuar?')) return;
+      if (!await ask('Al cambiar el número de apartados se borran los apartados ya registrados de este producto (los niveles de cada criterio se conservan). ¿Continuar?')) return;
       ins.parts = {}; ins.over = {};
     }
     Object.assign(ins, data); rubRows(ins).forEach(r => { if (r.ce && !ins.ces.includes(r.ce)) ins.ces.push(r.ce); });
@@ -1256,14 +1270,14 @@ function viewDatos(g){
   <p class="muted">Última copia de seguridad: ${lb}</p>
   <div class="row"><button class="b" data-act="export">Descargar copia de seguridad (.json)</button>
   <label class="b sec" style="cursor:pointer">Restaurar desde copia…<input type="file" accept=".json,application/json" data-chg="import" style="display:none"></label>${PLATFORM === 'online' ? '<button class="b sec" data-act="restoreBk">Recuperar el respaldo automático</button>' : ''}</div></div>
-  <div class="card"><h3 style="margin-top:0">${DEMO ? 'Empezar de cero' : 'Borrar todo'}</h3><p class="muted">${DEMO ? 'Vuelve a los datos de ejemplo.' : 'Elimina todos los grupos, alumnado, instrumentos y niveles de tu base de datos y deja el programa como nuevo.'}</p><button class="b dan" data-act="wipe">${DEMO ? 'Volver a los datos de ejemplo' : 'Borrar todos los datos'}</button></div>
+  <div class="card"><h3 style="margin-top:0">${DEMO ? 'Empezar de cero' : 'Borrar todo'}</h3><p class="muted">${DEMO ? 'Vuelve a los datos de ejemplo.' : 'Elimina todos los grupos, alumnado, productos y niveles de tu base de datos y deja el programa como nuevo.'}</p><button class="b dan" data-act="wipe">${DEMO ? 'Volver a los datos de ejemplo' : 'Borrar todos los datos'}</button></div>
   <div class="card"><h3 style="margin-top:0">Cómo calcula este programa</h3>
   <ul><li><b>Nivel de cada criterio:</b> se obtiene con el procedimiento que elijas en el Resumen (mediana, más repetido, último alcanzado o mayor nivel), a partir de todas las evidencias de ese criterio. Debe coincidir con tu programación didáctica.</li>
-  <li><b>Apartados:</b> si un instrumento usa 3 ó 5 apartados por criterio, el nivel del criterio en ese instrumento es el más repetido entre los apartados (empate: el mayor). Si hay tres o más niveles distintos y ninguno se repite, lo decides tú con la rúbrica.</li>
+  <li><b>Apartados:</b> si un producto usa 3 ó 5 apartados por criterio, el nivel del criterio en ese producto es el más repetido entre los apartados (empate: el mayor). Si hay tres o más niveles distintos y ninguno se repite, lo decides tú con la rúbrica.</li>
   <li><b>Calificación de la evaluación:</b> ${g.calProc === 'mediana' ? 'la mediana de los niveles de los criterios con nivel; si hay dos centrales distintos, el mayor' : 'el nivel que más se repite entre los criterios con nivel; si hay empate, lo decides tú en el Resumen con el desplegable de la columna Calificación (mientras no elijas, cuenta provisionalmente el mayor)'}. Todos los criterios pesan igual.</li>
   <li><b>Acumulativa:</b> la 2.ª evaluación incluye las evidencias de la 1.ª, porque refleja el nivel de logro hasta ese momento. Puedes desactivarlo.</li>
   <li><b>Último alcanzado:</b> cuenta la evidencia de fecha más reciente. Las evidencias sin fecha se consideran las más antiguas.</li>
-  <li>No se calcula ninguna media ni se ponderan instrumentos.</li></ul></div>`;
+  <li>No se calcula ninguna media ni se ponderan productos.</li></ul></div>`;
 }
 function colorCard(){
   const c = state.colors;
@@ -1484,7 +1498,7 @@ document.addEventListener('click', async e => {
     }
     case 'saDel': {
       const s = g.sas.find(x => x.id === t.dataset.sa), n = g.instruments.filter(i => i.sa === s.id).length;
-      if (await ask(`¿Quitar «${s.name}»?${n ? ` Sus ${n} instrumento(s) se quedan sin SA (no se borran).` : ''}`, 'Quitar')) {
+      if (await ask(`¿Quitar «${s.name}»?${n ? ` Sus ${n} producto(s) se quedan sin SA (no se borran).` : ''}`, 'Quitar')) {
         g.sas = g.sas.filter(x => x.id !== s.id); g.instruments.forEach(i => { if (i.sa === s.id) i.sa = ''; });
         if (state.ui.saFilter === s.id) state.ui.saFilter = 'all'; save(); render();
       }
@@ -1498,7 +1512,7 @@ document.addEventListener('click', async e => {
     }
     case 'critDel': {
       const c = t.dataset.c, n = g.instruments.filter(i => i.ces.includes(c)).length;
-      if (await ask(`¿Quitar el criterio CE ${c}?${n ? ` Está en ${n} instrumento(s); se quitará también de ellos.` : ''}`, 'Quitar')) {
+      if (await ask(`¿Quitar el criterio CE ${c}?${n ? ` Está en ${n} producto(s); se quitará también de ellos.` : ''}`, 'Quitar')) {
         g.criteria = g.criteria.filter(x => x.code !== c); g.instruments.forEach(i => i.ces = i.ces.filter(x => x !== c)); save(); render();
       }
       break;
@@ -1533,7 +1547,7 @@ document.addEventListener('click', async e => {
     }
     case 'grpDel':
       if (state.groups.length < 2) { await tell('Tiene que quedar al menos un grupo.'); break; }
-      if (await ask(`¿Eliminar el grupo «${g.name}» con todo su alumnado, instrumentos y niveles? No se puede deshacer.`, 'Eliminar')) {
+      if (await ask(`¿Eliminar el grupo «${g.name}» con todo su alumnado, productos y niveles? No se puede deshacer.`, 'Eliminar')) {
         state.groups = state.groups.filter(x => x.id !== g.id); state.ui.groupId = state.groups[0].id; save(); render();
       }
       break;
@@ -1581,7 +1595,7 @@ document.addEventListener('change', async e => {
     case 'rubCopy': {
       if (!t.value) break;
       const src = g.instruments.find(i => i.id === t.value), ins = g.instruments.find(i => i.id === state.ui.rubIns);
-      if (ins.rub.rows.some(r => r.name || r.ce || Object.values(r.d || {}).some(Boolean)) && !await ask('Se sustituirá la rúbrica actual de este instrumento por la copia. ¿Continuar?')) { render(); break; }
+      if (ins.rub.rows.some(r => r.name || r.ce || Object.values(r.d || {}).some(Boolean)) && !await ask('Se sustituirá la rúbrica actual de este producto por la copia. ¿Continuar?')) { render(); break; }
       const old = rubCes(ins);
       ins.rub = { rows: src.rub.rows.map(r => ({ id: uid(), name: r.name, ce: r.ce, d: Object.assign({}, r.d) })) }; ins.rg = {};
       ins.rub.rows.forEach(r => { if (r.ce && !ins.ces.includes(r.ce)) ins.ces.push(r.ce); });

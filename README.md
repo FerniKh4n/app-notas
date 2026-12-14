@@ -76,8 +76,16 @@ Cada informe lleva: centro, departamento y docente, con el logo arriba a la dere
 materia, evaluación, año escolar y fecha; calificación; nivel o nota de cada criterio (y, si se marca,
 el descriptor de la rúbrica); **evolución** (calificación de la 1.ª, 2.ª y 3.ª evaluación); **qué tiene que
 reforzar** (criterios en IN/NP o por debajo de 5) con recomendaciones opcionales (`g.recs[alumno][evaluación]`);
-**entregas pendientes** (instrumentos que cuentan, con algún registro en el grupo, que el alumno/a no ha
+**entregas pendientes** (productos que cuentan, con algún registro en el grupo, que el alumno/a no ha
 entregado, tiene en NP o sin terminar); observaciones; y al pie la **atención a familias** y la **firma**.
+
+## Productos e instrumentos de evaluación
+
+La pestaña **Productos** (clave interna `instrumentos`, por compatibilidad con los datos) recoge lo que hace o entrega el
+alumnado y sirve de evidencia: examen, proyecto, exposición… Cada producto guarda en `ins.iev` los **instrumentos de
+evaluación** con los que se valora (rúbrica, lista de control, escala de valoración, observación sistemática, pauta de
+corrección, diario de clase u otros escritos a mano). Salen en la lista de productos y, en el informe para familias, al
+pasar el ratón por la etiqueta de cada producto.
 
 ## Informe de suspenso y plan de recuperación
 
