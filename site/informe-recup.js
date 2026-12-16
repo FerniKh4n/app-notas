@@ -103,6 +103,7 @@
 .ri .ri-plh{text-align:center;font-size:12pt;font-weight:700;text-decoration:underline;margin:18px 0 6px}
 .ri .ri-lug{font-size:12pt;margin:16px 0 0}
 .ri .ri-pie{font-size:7pt;margin-top:22px;white-space:pre-line;line-height:1.25}
+.ri .ri-firma{margin-top:8px}
 .ri .ri-firma img{max-height:56px;max-width:190px;display:block}
 .ri textarea,.ri input[type=text]{width:100%;box-sizing:border-box;font:inherit;font-size:10pt}
 .ri .ri-fr{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}`;
@@ -128,13 +129,13 @@
     h += kv('DIFICULTADES RELEVANTES (BRECHA SOCIAL O DIGITAL)', inp('brecha', x.brecha, 'Si no hay, déjalo en blanco'));
     h += kv('DIFICULTADES RELEVANTES EN LAS ADAPTACIONES DEL ALUMNADO CON NEAE', inp('neae', x.neae, 'Si no hay, déjalo en blanco'));
     h += `<tr><td colspan="2" class="k">FECHA</td><td data-ri="fecha" style="font-size:8pt">${fCorta(x.fecha)}</td></tr>`;
-    h += `<tr><td colspan="2" class="k" style="height:44px">FIRMA</td><td class="ri-firma">${firma ? `<img src="${firma}" alt="Firma">` : ''}</td></tr></tbody></table>`;
+    h += `<tr><td colspan="2" class="k" style="height:44px">FIRMA</td><td></td></tr></tbody></table>`;
     h += '<div class="ri-obsh">OBSERVACIONES</div>';
     if (file) h += lines(x.obs).map(l => `<p class="ri-l">&gt; ${esc(l)}</p>`).join('');
     else h += `<textarea data-chg="riSt" data-k="obs" data-s="${esc(sid)}" rows="${Math.max(3, lines(x.obs).length + 1)}" placeholder="Una observación por línea (cada línea sale con «>» delante)…">${esc(x.obs)}</textarea>
 <div class="ri-fr noprint"><span class="muted" style="font-size:12px">Añadir frase:</span>${FRASES.map((f, i) => `<button class="b sec sm" data-act="riFrase" data-s="${esc(sid)}" data-i="${i}" title="${esc(f[1])}">${esc(f[0])}</button>`).join('')}</div>`;
     h += `<div class="ri-plh">PLAN DE RECUPERACIÓN</div><div data-ri="cierre">${lines(x.cierre).map(l => `<p class="ri-l" style="margin-top:10px">${esc(l)}</p>`).join('')}</div>`;
-    h += `<p class="ri-lug" data-ri="lugar">${esc(lugarTxt(x))}</p><p class="ri-l" style="margin-top:6px">Fdo.: ${esc(x.docente)}.</p>`;
+    h += `<p class="ri-lug" data-ri="lugar">${esc(lugarTxt(x))}</p>${firma ? `<div class="ri-firma"><img src="${firma}" alt="Firma"></div>` : ''}<p class="ri-l" style="margin-top:6px">Fdo.: ${esc(x.docente)}.</p>`;
     if (x.dir) h += `<div class="ri-pie">${esc(x.dir)}</div>`;
     return h + '</section>';
   }
@@ -292,13 +293,15 @@
       kv('DIFICULTADES RELEVANTES (BRECHA SOCIAL O DIGITAL)', [it(x.brecha, 9)]);
       kv('DIFICULTADES RELEVANTES EN LAS ADAPTACIONES DEL ALUMNADO CON NEAE', [it(x.neae, 9)]);
       kv('FECHA', [it(fCorta(x.fecha), 8)]);
-      row([{ span: 2, items: [it('FIRMA', 9, true)] }, { items: [], im: firma }], 1.6 * CM);
+      row([{ span: 2, items: [it('FIRMA', 9, true)] }, { items: [] }], 1.6 * CM);
       blank(12); blank(12);
       para('OBSERVACIONES', 9, true, { ul: 1 });
       const obs = lines(x.obs); if (obs.length) obs.forEach(l => para('> ' + l, 12)); else blank(12);
       blank(12); para('PLAN DE RECUPERACIÓN', 12, true, { center: 1, ul: 1 });
       lines(x.cierre).forEach(l => { blank(12); para(l, 12); });
-      blank(12); para(lugarTxt(x), 12); blank(12); para('Fdo.: ' + x.docente + '.', 12);
+      blank(12); para(lugarTxt(x), 12);
+      if (firma) { if (y + 6 + firma.h + LH(12) > BOT) page(); y += 6; I(firma, ML, y); y += firma.h + 4; } else blank(12);
+      para('Fdo.: ' + x.docente + '.', 12);
     });
     if (!list.length) { page(); para('Sin alumnado.', 12); }
 
@@ -387,10 +390,10 @@
       body += ceRows('COMPETENCIAS ESPECÍFICAS NO SUPERADAS', 'CRITERIOS DE EVALUACIÓN CORRESPONDIENTES', 'DESCRIPTORES OPERATIVOS DE LAS COMPETENCIAS CLAVES NO SUPERADOS.', x.ns);
       body += kv('DIFICULTADES RELEVANTES (BRECHA SOCIAL O DIGITAL)', paras('V', x.brecha)) + kv('DIFICULTADES RELEVANTES EN LAS ADAPTACIONES DEL ALUMNADO CON NEAE', paras('V', x.neae));
       body += kv('FECHA', P('S', fCorta(x.fecha)));
-      body += `<table:table-row table:style-name="RowF">${cell(P('K', 'FIRMA'), { span: 2 })}${cell(P('V', firma ? frameChar(firma, 'firma' + i) : ''))}</table:table-row></table:table>`;
+      body += `<table:table-row table:style-name="RowF">${cell(P('K', 'FIRMA'), { span: 2 })}${cell(P('V', ''))}</table:table-row></table:table>`;
       body += P('Sep', '') + P('Sep', '') + P('ObsH', 'OBSERVACIONES') + (lines(x.obs).map(l => P('L', '&gt; ' + xe(l))).join('') || P('L', ''));
       body += P('Sep', '') + P('PlH', 'PLAN DE RECUPERACIÓN') + lines(x.cierre).map(l => P('Sep', '') + P('L', xe(l))).join('');
-      body += P('Sep', '') + P('L', xe(lugarTxt(x))) + P('Sep', '') + P('L', 'Fdo.: ' + xe(x.docente) + '.');
+      body += P('Sep', '') + P('L', xe(lugarTxt(x))) + (firma ? P('L', frameChar(firma, 'firma' + i)) : P('Sep', '')) + P('L', 'Fdo.: ' + xe(x.docente) + '.');
     });
     if (!list.length) body = P('L', 'Sin alumnado.');
     const dir = docente().direccion || '';

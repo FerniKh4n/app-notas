@@ -1,8 +1,11 @@
 /* Versión de APP Notas y novedades. Al publicar un cambio: subir el número y añadir una entrada arriba. */
 window.APP_VERSION = {
-  v: '2.0.9',
+  v: '2.0.10',
   fecha: '2026-12-16',
   novedades: [
+    { v: '2.0.10', fecha: '2026-12-16', cambios: [
+      'Informe de suspenso: la casilla FIRMA de la tabla queda vacía (para firmar a mano). La firma escaneada del Perfil sale al final, entre el lugar y la fecha y «Fdo.:».'
+    ] },
     { v: '2.0.9', fecha: '2026-12-16', cambios: [
       'Plan de recuperación: se quita la lista de puntos («el alumno/a debe:…»). Ahora el plan es solo el texto de evaluación continua y cómo recupera (Classroom/EVAGD, entrega de ejercicios y prueba escrita), que se puede cambiar en la pantalla del informe.'
     ] },
