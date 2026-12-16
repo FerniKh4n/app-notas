@@ -1,8 +1,11 @@
 /* Versión de APP Notas y novedades. Al publicar un cambio: subir el número y añadir una entrada arriba. */
 window.APP_VERSION = {
-  v: '2.0.11',
+  v: '2.0.12',
   fecha: '2026-12-16',
   novedades: [
+    { v: '2.0.12', fecha: '2026-12-16', cambios: [
+      'Informe de suspenso: con «Alumnado suspenso» en el desplegable, «Descargar PDF» descarga un PDF por alumno/a, con su nombre en el archivo (informe_suspenso_Nombre_Apellidos_grupo_1evaluacion.pdf). Si el navegador pregunta si permites descargar varios archivos, acepta.'
+    ] },
     { v: '2.0.11', fecha: '2026-12-16', cambios: [
       'Informe de suspenso: más frases rápidas para Observaciones. Para el alumno/a: Atención, Estudio, Práctica, Resolución de problemas, Pruebas y Respuestas (y Esfuerzo mejorada). Nuevo grupo «Orientaciones para la familia»: Rutina de estudio, Seguimiento, Hábitos y Lectura.'
     ] },

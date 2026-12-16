@@ -158,7 +158,7 @@
     const list = lista(ctx);
     let h = `<style>${RI_CSS}</style><div class="noprint"><h2>Informe de suspenso y plan de recuperación</h2><p class="hint">Con el formato del modelo del centro: competencias y criterios evaluados y no superados, descriptores operativos, observaciones y plan de recuperación. Los <b>descriptores operativos</b> salen del currículo (los de cada criterio; en la fila de no superadas, solo los de los criterios suspendidos) y se pueden cambiar en la pestaña <b>Criterios</b>; la <b>dirección del centro</b> del pie, en <b>Perfil</b>.</p></div>`;
     h += ctx.bar(`<label class="f">Alumno/a<select data-chg="riSid"><option value="sus">Alumnado suspenso (${sus.length})</option>${ctx.rows.map(r => `<option value="${esc(r.sid)}" ${r.sid === sel ? 'selected' : ''}>${esc(r.name)}${r.fail ? ' · suspenso' : ''}</option>`).join('')}</select></label>
-   <div style="flex:1"></div><button class="b" data-act="riPdf">Descargar PDF</button><button class="b sec" data-act="riOdt">Descargar editable (.odt)</button>`);
+   <div style="flex:1"></div><button class="b" data-act="riPdf">${lista(ctx).length > 1 ? `Descargar PDF (uno por alumno/a: ${lista(ctx).length})` : 'Descargar PDF'}</button><button class="b sec" data-act="riOdt">Descargar editable (.odt)</button>`);
     h += `<div class="card noprint"><div class="row" style="flex-wrap:wrap">
    <label class="f" style="flex:1;min-width:220px">Materia<input type="text" data-chg="riG" data-k="materia" value="${esc(d.materia || '')}" placeholder="${esc(ctx.g.subject || '')}"></label>
    <label class="f" style="min-width:160px">Curso / grupo<input type="text" data-chg="riG" data-k="grupo" value="${esc(d.grupo || '')}" placeholder="${esc(ctx.g.name || '')}"></label>
@@ -240,8 +240,8 @@
     return { data, pw: cv.width, ph: cv.height, w: nw * r, h: nh * r };
   }
 
-  async function pdf(ctx) {
-    const list = lista(ctx), dir = String(docente().direccion || '').split(/\r?\n/).filter(l => l.trim());
+  async function pdf(ctx, only) {                       // only: lista de alumnos/as (por defecto, la del desplegable)
+    const list = only || lista(ctx), dir = String(docente().direccion || '').split(/\r?\n/).filter(l => l.trim());
     const CM = 72 / 2.54, PW = 595.28, PH = 841.89, ML = 1.27 * CM, CW = PW - 2 * ML, TOP = 3.57 * CM;
     const BOT = PH - 1.4 * CM - (dir.length ? dir.length * 8.4 + 8 : 0);
     const logo = await jpgPDF(img('logo'), 2.6 * CM, 2.05 * CM), gob = await jpgPDF(await gobData(), GOB_W * CM, GOB_H * CM), firma = await jpgPDF(img('firma'), 5 * CM, 1.4 * CM);
@@ -507,9 +507,15 @@ ${pics.map(p => `<manifest:file-entry manifest:full-path="${p.path}" manifest:me
         api.save(); return;
       }
       case 'riCierreReset': delete d.cierre[p]; api.save(); api.render(); return;
-      case 'riPdf': {
-        if (!lista(ctx).length) { await api.tell('No hay alumnado para el informe.'); return; }
-        await api.download(`informes_suspenso_${nm}_${p}evaluacion.pdf`, await pdf(ctx), 'application/pdf'); return;
+      case 'riPdf': {                                    // un PDF por alumno/a, con su nombre en el archivo
+        const L = lista(ctx); if (!L.length) { await api.tell('No hay alumnado para el informe.'); return; }
+        const lim = x => String(x || '').replace(/[^\wÀ-ÿ]+/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '') || 'alumno';
+        for (let i = 0; i < L.length; i++) {
+          if (i) await new Promise(r => setTimeout(r, 700));   // pausa: el navegador no corta descargas seguidas
+          if ((await api.download(`informe_suspenso_${lim(L[i].name)}_${nm}_${p}evaluacion.pdf`, await pdf(ctx, [L[i]]), 'application/pdf')) === false) return;
+        }
+        if (L.length > 1) await api.tell(`Descargados ${L.length} PDF, uno por alumno/a, en la carpeta Descargas. Si el navegador pregunta si permites descargar varios archivos, acepta.`);
+        return;
       }
       case 'riOdt': {
         if (!lista(ctx).length) { await api.tell('No hay alumnado para el informe.'); return; }
