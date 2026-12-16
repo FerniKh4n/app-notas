@@ -1,8 +1,12 @@
 /* Versión de APP Notas y novedades. Al publicar un cambio: subir el número y añadir una entrada arriba. */
 window.APP_VERSION = {
-  v: '2.0.7',
-  fecha: '2026-12-14',
+  v: '2.0.8',
+  fecha: '2026-12-16',
   novedades: [
+    { v: '2.0.8', fecha: '2026-12-16', cambios: [
+      'La copia .json de cada curso lleva en el nombre el curso y el año (por ejemplo, copia_1_Bach_Matemáticas_Aplicadas_a_las_CC_SS_I_MCI_Curso_2026_27_fecha.json).',
+      'Plan de recuperación: al final sale siempre, por defecto, el texto de evaluación continua y cómo recupera (Classroom/EVAGD, entrega de ejercicios y prueba escrita). Se puede cambiar en la pantalla del informe y volver al texto modelo.'
+    ] },
     { v: '2.0.7', fecha: '2026-12-14', cambios: [
       'La pestaña «Instrumentos» pasa a llamarse «Productos», como en la terminología de Canarias: lo que hace o entrega el alumnado y sirve de evidencia. Los datos no cambian.',
       'Cada producto puede indicar los instrumentos de evaluación con los que se valora (rúbrica, lista de control, escala de valoración, observación sistemática, pauta de corrección, diario de clase u otro). Se ven en la lista de productos y, en el informe para familias, al pasar el ratón por la etiqueta del producto.'

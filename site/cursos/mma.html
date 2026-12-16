@@ -1328,9 +1328,15 @@ async function download(name, text, type){
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   return true;
 }
+/* Nombre de la copia .json: lleva el curso (y el año) para saber de cuál es. */
+function copiaNombre(){
+  const info = window.CURSO_INFO || {}, gs = state.groups || [], g = gs.find(x => x.id === state.ui.groupId) || gs[0] || {};
+  const lim = s => String(s || '').replace(/[^\wÀ-ÿ]+/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
+  return ['copia', lim(info.name || [g.name, g.subject].filter(Boolean).join(' ')), lim(info.anio)].filter(Boolean).join('_');
+}
 async function exportJSON(){
   const d = new Date(), p = n => String(n).padStart(2, '0');
-  const ok = await download(`copia_registro_evaluacion_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`, JSON.stringify(state, null, 1), 'application/json');
+  const ok = await download(`${copiaNombre()}_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`, JSON.stringify(state, null, 1), 'application/json');
   if (ok) { state.lastBackup = new Date().toISOString(); save(); }
   render();
 }

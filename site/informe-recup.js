@@ -6,7 +6,7 @@
    Cada curso le pasa un «ctx» con su alumnado ya calculado:
      { st: state, g: grupo, period, bar: evalBar,
        rows: [{ sid, name, final, fail, crits: [{ code, desc, nota, low }] }] }
-   Guarda en el grupo g.recInf = { materia, grupo, tutor, localidad, plan:{p}, fecha:{p}, st:{sid:{p:{obs,brecha,neae}}} }
+   Guarda en el grupo g.recInf = { materia, grupo, tutor, localidad, plan:{p}, cierre:{p}, fecha:{p}, st:{sid:{p:{obs,brecha,neae}}} }
    y en el curso state.riDesc = { 'CE': 'descriptores operativos' }.
    Salidas: vista en la app, .pdf y .odt editable (Word / LibreOffice).
    ============================================================ */
@@ -34,10 +34,12 @@
     'Entregar las tareas asignadas en forma y fecha.',
     'Aprender a leer, interpretar y resolver problemas planteados a partir de situaciones de la vida cotidiana, utilizando las herramientas matemáticas que se aprenden a lo largo del curso.'
   ];
-  function planDef(p) {
-    const l = PLAN.slice();
-    if (p < 3) l.push(`La materia es continua: en la ${p + 1}.ª evaluación se seguirán trabajando las competencias y criterios de la ${p}.ª, junto con los nuevos. Si alcanza un grado adecuado en ellos, la ${p}.ª evaluación quedará recuperada.`);
-    return l.join('\n');
+  const planDef = () => PLAN.join('\n');
+  // Párrafos que cierran el plan: evaluación continua y cómo se recupera (se pueden cambiar en la pantalla del informe).
+  function cierreDef(p) {
+    if (p >= 3) return '';
+    return [`La materia es de evaluación continua, por lo que durante la ${p + 1}.ª evaluación se seguirán trabajando los criterios de evaluación y las competencias específicas de la ${p}.ª evaluación, junto con los nuevos contenidos. Si el alumno/a alcanza un nivel de logro suficiente en ellos, la ${p}.ª evaluación quedará recuperada.`,
+      'Como plan de recuperación, el alumno/a dispondrá en la plataforma Classroom/EVAGD de resúmenes y ejercicios que deberá entregar en mano al profesor durante el trimestre siguiente. Posteriormente realizará una prueba escrita para comprobar que ha alcanzado el nivel de logro requerido.'].join('\n');
   }
   const FRASES = [
     ['Saberes previos', 'Presenta un escaso dominio de los saberes básicos del curso anterior.'],
@@ -53,7 +55,7 @@
   function D(st, g) {
     if (!g.recInf || typeof g.recInf !== 'object') g.recInf = {};
     const d = g.recInf;
-    ['plan', 'fecha', 'st'].forEach(k => { if (!d[k] || typeof d[k] !== 'object') d[k] = {}; });
+    ['plan', 'cierre', 'fecha', 'st'].forEach(k => { if (!d[k] || typeof d[k] !== 'object') d[k] = {}; });
     if (!st.riDesc || typeof st.riDesc !== 'object') st.riDesc = {};
     return d;
   }
@@ -87,7 +89,7 @@
     return {
       anio: anioAc(), p, materia: d.materia || ctx.g.subject || '', docente: doc.nombre || '', grupo: d.grupo || ctx.g.name || '', tutor: d.tutor || '',
       alumno: r.name, final: r.final || '', ev: grp(r.crits), ns: grp(r.crits.filter(c => c.low)),
-      brecha: s.brecha || '', neae: s.neae || '', obs: s.obs || '', plan: d.plan[p] != null ? d.plan[p] : planDef(p),
+      brecha: s.brecha || '', neae: s.neae || '', obs: s.obs || '', plan: d.plan[p] != null ? d.plan[p] : planDef(p), cierre: d.cierre[p] != null ? d.cierre[p] : cierreDef(p),
       fecha: d.fecha[p] || hoyISO(), localidad: d.localidad || locDef(doc.direccion), dir: doc.direccion || ''
     };
   }
@@ -146,7 +148,7 @@
     if (file) h += lines(x.obs).map(l => `<p class="ri-l">&gt; ${esc(l)}</p>`).join('');
     else h += `<textarea data-chg="riSt" data-k="obs" data-s="${esc(sid)}" rows="${Math.max(3, lines(x.obs).length + 1)}" placeholder="Una observación por línea (cada línea sale con «>» delante)…">${esc(x.obs)}</textarea>
 <div class="ri-fr noprint"><span class="muted" style="font-size:12px">Añadir frase:</span>${FRASES.map((f, i) => `<button class="b sec sm" data-act="riFrase" data-s="${esc(sid)}" data-i="${i}" title="${esc(f[1])}">${esc(f[0])}</button>`).join('')}</div>`;
-    h += `<div class="ri-plh">PLAN DE RECUPERACIÓN</div><p class="ri-pl0">Para adquirir las competencias no superadas el alumno/a debe:</p><div data-ri="plan">${lines(x.plan).map(l => `<p class="ri-l">- ${esc(l)}</p>`).join('')}</div>`;
+    h += `<div class="ri-plh">PLAN DE RECUPERACIÓN</div><p class="ri-pl0">Para adquirir las competencias no superadas el alumno/a debe:</p><div data-ri="plan">${lines(x.plan).map(l => `<p class="ri-l">- ${esc(l)}</p>`).join('')}</div><div data-ri="cierre">${lines(x.cierre).map(l => `<p class="ri-l" style="margin-top:10px">${esc(l)}</p>`).join('')}</div>`;
     h += `<p class="ri-lug" data-ri="lugar">${esc(lugarTxt(x))}</p><p class="ri-l" style="margin-top:6px">Fdo.: ${esc(x.docente)}.</p>`;
     if (x.dir) h += `<div class="ri-pie">${esc(x.dir)}</div>`;
     return h + '</section>';
@@ -166,7 +168,9 @@
    <label class="f" style="min-width:160px">Localidad (para la firma)<input type="text" data-chg="riG" data-k="localidad" value="${esc(d.localidad || '')}" placeholder="${esc(locDef(doc.direccion))}"></label>
    <label class="f">Fecha del informe<input type="date" data-chg="riFecha" value="${esc(d.fecha[p] || hoyISO())}"></label></div>
    <label class="f" style="margin-top:8px">Plan de recuperación de la ${p}.ª evaluación (común a todo el grupo; una línea por punto)<textarea data-chg="riPlan" rows="8">${esc(d.plan[p] != null ? d.plan[p] : planDef(p))}</textarea></label>
-   <div class="row" style="margin-top:6px"><button class="b sec sm" data-act="riPlanReset">Volver al texto modelo</button></div></div>`;
+   <div class="row" style="margin-top:6px"><button class="b sec sm" data-act="riPlanReset">Volver al texto modelo</button></div>
+   <label class="f" style="margin-top:10px">Texto final del plan: evaluación continua y cómo se recupera (común a todo el grupo; un párrafo por línea)<textarea data-chg="riCierre" rows="5">${esc(d.cierre[p] != null ? d.cierre[p] : cierreDef(p))}</textarea></label>
+   <div class="row" style="margin-top:6px"><button class="b sec sm" data-act="riCierreReset">Volver al texto modelo</button></div></div>`;
     const faltan = [...new Set(list.flatMap(r => r.crits.filter(c => !ctx.st.riDesc[ceOf(c.code)] && !dopDe(ctx.cur, [c.code])).map(c => ceOf(c.code))))];
     if (list.length && faltan.length) h += `<p class="hint noprint" style="color:#8A5A00">Faltan los descriptores operativos de ${faltan.map(c => esc(ceLab(c))).join(', ')}: escríbelos en la pestaña Criterios.</p>`;
     if (list.length && !doc.direccion) h += `<p class="hint noprint" style="color:#8A5A00">Escribe la dirección del centro en Perfil para que salga al pie, como en el modelo.</p>`;
@@ -312,6 +316,7 @@
       blank(12); para('PLAN DE RECUPERACIÓN', 12, true, { center: 1, ul: 1 }); blank(12);
       para('Para adquirir las competencias no superadas el alumno/a debe:', 12, true);
       lines(x.plan).forEach(l => para('- ' + l, 12));
+      lines(x.cierre).forEach(l => { blank(12); para(l, 12); });
       blank(12); para(lugarTxt(x), 12); blank(12); para('Fdo.: ' + x.docente + '.', 12);
     });
     if (!list.length) { page(); para('Sin alumnado.', 12); }
@@ -403,7 +408,7 @@
       body += kv('FECHA', P('S', fCorta(x.fecha)));
       body += `<table:table-row table:style-name="RowF">${cell(P('K', 'FIRMA'), { span: 2 })}${cell(P('V', firma ? frameChar(firma, 'firma' + i) : ''))}</table:table-row></table:table>`;
       body += P('Sep', '') + P('Sep', '') + P('ObsH', 'OBSERVACIONES') + (lines(x.obs).map(l => P('L', '&gt; ' + xe(l))).join('') || P('L', ''));
-      body += P('Sep', '') + P('PlH', 'PLAN DE RECUPERACIÓN') + P('Sep', '') + P('LB', 'Para adquirir las competencias no superadas el alumno/a debe:') + lines(x.plan).map(l => P('L', '- ' + xe(l))).join('');
+      body += P('Sep', '') + P('PlH', 'PLAN DE RECUPERACIÓN') + P('Sep', '') + P('LB', 'Para adquirir las competencias no superadas el alumno/a debe:') + lines(x.plan).map(l => P('L', '- ' + xe(l))).join('') + lines(x.cierre).map(l => P('Sep', '') + P('L', xe(l))).join('');
       body += P('Sep', '') + P('L', xe(lugarTxt(x))) + P('Sep', '') + P('L', 'Fdo.: ' + xe(x.docente) + '.');
     });
     if (!list.length) body = P('L', 'Sin alumnado.');
@@ -479,6 +484,7 @@ ${pics.map(p => `<manifest:file-entry manifest:full-path="${p.path}" manifest:me
         return 1;
       }
       case 'riFecha': if (/^\d{4}-\d{2}-\d{2}$/.test(v)) d.fecha[p] = v; else delete d.fecha[p]; return 2;
+      case 'riCierre': d.cierre[p] = v; put('[data-ri="cierre"]', lines(v).map(l => `<p class="ri-l" style="margin-top:10px">${esc(l)}</p>`).join('')); return 1;
       case 'riPlan': d.plan[p] = v; put('[data-ri="plan"]', lines(v).map(l => `<p class="ri-l">- ${esc(l)}</p>`).join('')); return 1;
       case 'riSt': {
         const f = t.dataset.k, sid = t.dataset.s; if (!['obs', 'brecha', 'neae'].includes(f) || !sid) return 0;
@@ -506,6 +512,7 @@ ${pics.map(p => `<manifest:file-entry manifest:full-path="${p.path}" manifest:me
         api.save(); return;
       }
       case 'riPlanReset': delete d.plan[p]; api.save(); api.render(); return;
+      case 'riCierreReset': delete d.cierre[p]; api.save(); api.render(); return;
       case 'riPdf': {
         if (!lista(ctx).length) { await api.tell('No hay alumnado para el informe.'); return; }
         await api.download(`informes_suspenso_${nm}_${p}evaluacion.pdf`, await pdf(ctx), 'application/pdf'); return;
