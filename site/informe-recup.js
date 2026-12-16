@@ -27,14 +27,25 @@
     return [`La materia es de evaluación continua, por lo que durante la ${p + 1}.ª evaluación se seguirán trabajando los criterios de evaluación y las competencias específicas de la ${p}.ª evaluación, junto con los nuevos contenidos. Si el alumno/a alcanza un nivel de logro suficiente en ellos, la ${p}.ª evaluación quedará recuperada.`,
       'Como plan de recuperación, el alumno/a dispondrá en la plataforma Classroom/EVAGD de resúmenes y ejercicios que deberá entregar en mano al profesor durante el trimestre siguiente. Posteriormente realizará una prueba escrita para comprobar que ha alcanzado el nivel de logro requerido.'].join('\n');
   }
+  // Frases rápidas para «Observaciones»: [botón, texto, grupo]. Grupo 'a' = para el alumno/a; 'f' = orientaciones para la familia.
   const FRASES = [
-    ['Saberes previos', 'Presenta un escaso dominio de los saberes básicos del curso anterior.'],
-    ['Actitud pasiva', 'Tiene que reflexionar sobre su proceso de aprendizaje: su actitud pasiva le impide progresar adecuadamente.'],
-    ['Autonomía', 'Debe mejorar su proceso de aprendizaje y su autonomía personal.'],
-    ['Esfuerzo', 'Debe mejorar las actitudes de trabajo en el aula y en casa: esfuerzo, perseverancia, flexibilidad y aceptación crítica razonada.'],
-    ['Curiosidad', 'Tiene que desarrollar actitudes de curiosidad e indagación, planteándose preguntas y buscando respuestas adecuadas, tanto en el estudio de los conceptos como en la resolución de problemas.'],
-    ['Tareas', 'No entrega las tareas en forma y fecha.'],
-    ['Comportamiento infantil', 'Debe mejorar su comportamiento en el aula: muestra actitudes infantiles, impropias de su edad, que dificultan su aprendizaje y el del resto del grupo.']
+    ['Saberes previos', 'Presenta un escaso dominio de los saberes básicos del curso anterior.', 'a'],
+    ['Actitud pasiva', 'Tiene que reflexionar sobre su proceso de aprendizaje: su actitud pasiva le impide progresar adecuadamente.', 'a'],
+    ['Autonomía', 'Debe mejorar su proceso de aprendizaje y su autonomía personal.', 'a'],
+    ['Esfuerzo', 'Debe mantener una actitud de trabajo constante, tanto en el aula como en casa, con esfuerzo, perseverancia, flexibilidad y aceptación crítica razonada.', 'a'],
+    ['Atención', 'Debe mejorar la atención y la concentración durante las sesiones de clase, evitando distracciones que interfieran en su aprendizaje.', 'a'],
+    ['Estudio', 'Debe dedicar más tiempo al estudio y a la preparación de las pruebas, repasando los contenidos de manera progresiva.', 'a'],
+    ['Práctica', 'Debe afianzar los saberes básicos mediante la realización de ejercicios y problemas de aplicación práctica.', 'a'],
+    ['Resolución de problemas', 'Debe seguir los pasos trabajados en clase para resolver problemas: comprender el enunciado, identificar los datos, plantear, resolver, comprobar el resultado y justificar cada paso.', 'a'],
+    ['Pruebas', 'Debe leer detenidamente los enunciados, gestionar adecuadamente el tiempo durante las pruebas y procurar responder a todas las cuestiones planteadas.', 'a'],
+    ['Respuestas', 'Debe mejorar la construcción de sus respuestas: ordenadas, razonadas y con el vocabulario científico y matemático adecuado, revisando antes de entregar la presentación, la ortografía y los cálculos.', 'a'],
+    ['Curiosidad', 'Tiene que desarrollar actitudes de curiosidad e indagación, planteándose preguntas y buscando respuestas adecuadas, tanto en el estudio de los conceptos como en la resolución de problemas.', 'a'],
+    ['Tareas', 'No entrega las tareas en forma y fecha.', 'a'],
+    ['Comportamiento infantil', 'Debe mejorar su comportamiento en el aula: muestra actitudes infantiles, impropias de su edad, que dificultan su aprendizaje y el del resto del grupo.', 'a'],
+    ['Rutina de estudio', 'Se recomienda a la familia favorecer una rutina diaria de estudio en un espacio adecuado y libre de distracciones.', 'f'],
+    ['Seguimiento', 'Se recomienda a la familia realizar un seguimiento periódico del trabajo personal y de la preparación de las pruebas, fomentando su autonomía y responsabilidad.', 'f'],
+    ['Hábitos', 'Se recomienda a la familia reforzar los hábitos de concentración, organización y aprovechamiento del tiempo de estudio.', 'f'],
+    ['Lectura', 'Se recomienda a la familia promover la lectura habitual y el diálogo sobre lo leído, que ayudan a comprender e interpretar los enunciados de los problemas.', 'f']
   ];
 
   /* ---------- datos ---------- */
@@ -133,7 +144,8 @@
     h += '<div class="ri-obsh">OBSERVACIONES</div>';
     if (file) h += lines(x.obs).map(l => `<p class="ri-l">&gt; ${esc(l)}</p>`).join('');
     else h += `<textarea data-chg="riSt" data-k="obs" data-s="${esc(sid)}" rows="${Math.max(3, lines(x.obs).length + 1)}" placeholder="Una observación por línea (cada línea sale con «>» delante)…">${esc(x.obs)}</textarea>
-<div class="ri-fr noprint"><span class="muted" style="font-size:12px">Añadir frase:</span>${FRASES.map((f, i) => `<button class="b sec sm" data-act="riFrase" data-s="${esc(sid)}" data-i="${i}" title="${esc(f[1])}">${esc(f[0])}</button>`).join('')}</div>`;
+<div class="ri-fr noprint"><span class="muted" style="font-size:12px">Añadir frase para el alumno/a:</span>${FRASES.map((f, i) => f[2] === 'a' ? `<button class="b sec sm" data-act="riFrase" data-s="${esc(sid)}" data-i="${i}" title="${esc(f[1])}">${esc(f[0])}</button>` : '').join('')}</div>
+<div class="ri-fr noprint"><span class="muted" style="font-size:12px">Orientaciones para la familia:</span>${FRASES.map((f, i) => f[2] === 'f' ? `<button class="b sec sm" data-act="riFrase" data-s="${esc(sid)}" data-i="${i}" title="${esc(f[1])}">${esc(f[0])}</button>` : '').join('')}</div>`;
     h += `<div class="ri-plh">PLAN DE RECUPERACIÓN</div><div data-ri="cierre">${lines(x.cierre).map(l => `<p class="ri-l" style="margin-top:10px">${esc(l)}</p>`).join('')}</div>`;
     h += `<p class="ri-lug" data-ri="lugar">${esc(lugarTxt(x))}</p>${firma ? `<div class="ri-firma"><img src="${firma}" alt="Firma"></div>` : ''}<p class="ri-l" style="margin-top:6px">Fdo.: ${esc(x.docente)}.</p>`;
     if (x.dir) h += `<div class="ri-pie">${esc(x.dir)}</div>`;

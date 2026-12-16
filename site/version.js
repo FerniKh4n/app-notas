@@ -1,8 +1,11 @@
 /* Versión de APP Notas y novedades. Al publicar un cambio: subir el número y añadir una entrada arriba. */
 window.APP_VERSION = {
-  v: '2.0.10',
+  v: '2.0.11',
   fecha: '2026-12-16',
   novedades: [
+    { v: '2.0.11', fecha: '2026-12-16', cambios: [
+      'Informe de suspenso: más frases rápidas para Observaciones. Para el alumno/a: Atención, Estudio, Práctica, Resolución de problemas, Pruebas y Respuestas (y Esfuerzo mejorada). Nuevo grupo «Orientaciones para la familia»: Rutina de estudio, Seguimiento, Hábitos y Lectura.'
+    ] },
     { v: '2.0.10', fecha: '2026-12-16', cambios: [
       'Informe de suspenso: la casilla FIRMA de la tabla queda vacía (para firmar a mano). La firma escaneada del Perfil sale al final, entre el lugar y la fecha y «Fdo.:».'
     ] },
