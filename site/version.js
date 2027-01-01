@@ -1,8 +1,17 @@
 /* Versión de APP Notas y novedades. Al publicar un cambio: subir el número y añadir una entrada arriba. */
 window.APP_VERSION = {
-  v: '2.1.2',
+  v: '2.2',
   fecha: '2027-01-01',
   novedades: [
+    { v: '2.2', fecha: '2027-01-01', cambios: [
+      'Indicador de guardado arriba, en color: «✓ Guardado» con la hora, «Guardando…», o en rojo «⚠ No se ha guardado» / «⚠ Sin conexión». Si falla, se vuelve a intentar solo al recuperar la conexión.',
+      'Deshacer: tras cada cambio sale abajo un aviso con «↶ Deshacer» durante unos segundos. 1.º ESO Tecnología tiene ahora también los botones ↶ ↷ y Ctrl+Z / Ctrl+Y, como los otros cursos.',
+      'Registro: pestañas «1.ª evaluación», «2.ª evaluación» y «3.ª evaluación»; el desplegable solo muestra los productos de la evaluación elegida.',
+      'Entregas: los productos opcionales (recuperación, subir nota…) no cuentan como pendientes para quien no los entrega; salen con «—». Se marcan solos por el nombre o la categoría, y se puede cambiar en el producto («Entrega opcional»).',
+      'Calendario: sale el calendario escolar del centro del curso 2026/27 (festivos, vacaciones, días de libre disposición, sesiones de evaluación, reuniones con las familias y entrega de calificaciones). En Ajustes, un botón pone las fechas de cada evaluación según ese calendario (2.ª: 11/01/27, 3.ª: 29/03/27).',
+      'Informes: el informe para familias se llama ahora «Seguimiento Familias».',
+      'Resumen: se quita la alerta temprana.'
+    ] },
     { v: '2.1.2', fecha: '2027-01-01', cambios: [
       'Copia de seguridad: la copia completa (Perfil) ya cuenta en cada curso. El aviso «Tu última copia de seguridad es de hace… días» y Ajustes usan la más reciente entre la copia del curso y la copia completa. Cuenta a partir de la próxima copia completa que descargues.'
     ] },

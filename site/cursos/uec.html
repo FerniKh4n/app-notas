@@ -121,11 +121,14 @@ td.tiecell{white-space:nowrap;text-align:left;padding:3px 6px}
 <script src="../descriptores.js?v=__BUILD__"></script>
 <script src="../informe-recup.js?v=__BUILD__"></script>
 <script src="../extras.js?v=__BUILD__"></script>
+<script src="../calendario-escolar.js?v=__BUILD__"></script>
 </head>
 <body>
 <header class="top noprint">
   <h1>Registro de evaluación · LOMLOE Canarias · Tecnología y Digitalización 1.º ESO</h1>
   <div class="sp"></div>
+  <button class="b sec sm" id="undoBtn" data-act="undo" title="Deshacer (Ctrl+Z)" disabled>↶</button><button class="b sec sm" id="redoBtn" data-act="redo" title="Rehacer (Ctrl+Y)" disabled>↷</button>
+  <span id="saveInd"></span>
   <span>Grupo:</span>
   <select id="groupSel"></select>
   <button class="b sec sm" data-act="grpNew">+ Grupo</button>
@@ -419,6 +422,7 @@ function seedState(){ return seedLocal(); }
 
 /* ------------------------ estado y guardado ------------------------ */
 let state, storageOK = true, storeInfo = '';
+function xtInd(k){ if (window.EXTRAS) EXTRAS.saveInd(k, () => Store.save()); }
 const Store = (function(){
   let ref = null, ref2 = null, chain = Promise.resolve(), timer = null, ready = false, loadStatus = 'none', hadData = false, allowEmpty = false, blocked = false;
   const dataIn = s => !!(s && s.groups && s.groups.some(g => (g.students || []).length || (g.instruments || []).length));
@@ -458,14 +462,14 @@ const Store = (function(){
       return lsRead();
     },
     save(){
-      if (!ref) { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { if (PLATFORM !== 'online') { storageOK = false; renderBanner(); } } return; }
+      if (!ref) { if (PLATFORM === 'online') xtInd('nodb'); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { if (PLATFORM !== 'online') { storageOK = false; renderBanner(); } } return; }
       if (loadStatus === 'fail') return;
-      clearTimeout(timer);
+      clearTimeout(timer); xtInd('saving');
       timer = setTimeout(() => {
-        if (hadData && !dataIn(state) && !allowEmpty) { blocked = true; renderBanner(); return; }   // protección: nunca se guarda un registro vacío encima de uno con datos
+        if (hadData && !dataIn(state) && !allowEmpty) { blocked = true; xtInd('blocked'); renderBanner(); return; }   // protección: nunca se guarda un registro vacío encima de uno con datos
         blocked = false; allowEmpty = false; hadData = dataIn(state);
         const json = JSON.stringify(state);
-        chain = chain.then(() => ref.set({ json, t: Date.now() })).then(() => { if (!storageOK) { storageOK = true; renderBanner(); } }).catch(() => { storageOK = false; renderBanner(); });
+        chain = chain.then(() => ref.set({ json, t: Date.now() })).then(() => { xtInd('saved'); if (!storageOK) { storageOK = true; renderBanner(); } }).catch(() => { xtInd('error'); storageOK = false; renderBanner(); });
       }, 700);
     },
     wipe(){ try { localStorage.removeItem(KEY); } catch (e) {} },
@@ -475,7 +479,20 @@ const Store = (function(){
     allowEmpty(){ allowEmpty = true; }
   };
 })();
-function save(){ Store.save(); }
+/* ---------- historial: deshacer / rehacer ---------- */
+const Hist = { undo: [], redo: [], last: '' };
+function snapOf(){ const o = Object.assign({}, state); delete o.ui; delete o.lastBackup; return JSON.stringify(o); }
+function updUndoBtns(){ const u = document.getElementById('undoBtn'), r = document.getElementById('redoBtn'); if (u) u.disabled = !Hist.undo.length; if (r) r.disabled = !Hist.redo.length; }
+function histInit(){ Hist.undo = []; Hist.redo = []; Hist.last = snapOf(); updUndoBtns(); }
+function histPush(){ if (!Hist.last) return; const cur = snapOf(); if (cur === Hist.last) return; Hist.undo.push(Hist.last); if (Hist.undo.length > 60) Hist.undo.shift(); Hist.redo = []; Hist.last = cur; updUndoBtns(); if (window.EXTRAS) EXTRAS.undoToast((TABS.find(x => x[0] === state.ui.tab) || [0, ''])[1]); }
+function histApply(snap){
+  const ui = state.ui, lb = state.lastBackup;
+  state = JSON.parse(snap); state.ui = ui; state.lastBackup = lb;
+  normalizeState(); Hist.last = snapOf(); Store.allowEmpty(); updUndoBtns(); Store.save(); modalClose(); render(); if (window.EXTRAS) EXTRAS.toastHide();
+}
+function undo(){ if (!Hist.undo.length) return; Hist.redo.push(Hist.last); histApply(Hist.undo.pop()); }
+function redo(){ if (!Hist.redo.length) return; Hist.undo.push(Hist.last); histApply(Hist.redo.pop()); }
+function save(){ histPush(); Store.save(); }
 function G(){
   let g = state.groups.find(x => x.id === state.ui.groupId);
   if (!g) { g = state.groups[0]; state.ui.groupId = g.id; }
@@ -673,10 +690,13 @@ function rubricModal(code, hl, edit){
 function viewRegistro(g){
   let h = `<h2>Registro de niveles</h2><p class="hint">Elige un producto y marca el nivel de cada alumno/a. Elige el nivel en el desplegable de cada casilla (o cambia a «Botones» para ir pulsando), o usa el teclado: <b>1</b>=IN, <b>2</b>=SU, <b>3</b>=BI, <b>4</b>=NT, <b>5</b>=SB, <b>0</b> o Supr = vaciar, y las flechas para moverte.</p>`;
   if (!g.instruments.length) return h + `<div class="card empty">No hay productos. Crea el primero en la pestaña Productos.</div>`;
-  let ins = g.instruments.find(i => i.id === state.ui.instId);
-  if (!ins) { ins = g.instruments[0]; state.ui.instId = ins.id; }
+  const rp = window.EXTRAS ? EXTRAS.regPeriod(xtApi(), g) : 0, regList = rp ? g.instruments.filter(i => (Number(i.period) || 1) === rp) : g.instruments;
+  if (rp) h += EXTRAS.regTabs(xtApi(), g, rp);
+  if (!regList.length) return h + `<div class="card empty">No hay productos de la ${rp}.ª evaluación. Créalos en la pestaña Productos.</div>`;
+  let ins = regList.find(i => i.id === state.ui.instId);
+  if (!ins) { ins = regList[0]; state.ui.instId = ins.id; }
   const byCat = {};
-  g.instruments.forEach(i => (byCat[i.cat || 'Sin categoría'] = byCat[i.cat || 'Sin categoría'] || []).push(i));
+  regList.forEach(i => (byCat[i.cat || 'Sin categoría'] = byCat[i.cat || 'Sin categoría'] || []).push(i));
   const sa = g.sas.find(s => s.id === ins.sa);
   h += `<div class="card"><div class="row">
     <label class="f">Producto<select data-chg="inst" style="min-width:340px">${Object.entries(byCat).map(([c, list]) => `<optgroup label="${esc(c)}">${list.map(i => `<option value="${i.id}" ${i.id===ins.id?'selected':''}>${esc(i.name)}${i.date?' · '+fmtDate(i.date):''}</option>`).join('')}</optgroup>`).join('')}</select></label>
@@ -792,7 +812,7 @@ function entState(ins, sid){
   if (vals.length) return vals.every(v => v === 'NP') ? 'np' : 'ok';
   const pr = ins.parts && ins.parts[sid];
   if (pr && ins.ces.some(ce => (pr[ce] || []).some(Boolean))) return 'curso';
-  return 'falta';
+  return window.EXTRAS && EXTRAS.opcional(ins) ? 'opc' : 'falta';
 }
 function viewEntregas(g){
   const u = state.ui;
@@ -802,22 +822,23 @@ function viewEntregas(g){
     .sort((a, b) => (a.ins.date || '') === (b.ins.date || '') ? a.idx - b.idx : ((a.ins.date || '') < (b.ins.date || '') ? -1 : 1)).map(x => x.ins);
   if (!g.students.length) return h + '<div class="card empty">Sin alumnado.</div>';
   if (!insList.length) return h + '<div class="card empty">No hay productos en esta evaluación. Créalos en la pestaña Productos.</div>';
-  const active = insList.filter(i => g.students.some(s => entState(i, s.id) !== 'falta'));
-  const lab = { ok: '✔ Entregado', np: 'NP', falta: 'Falta', curso: 'En curso' };
+  const active = insList.filter(i => g.students.some(s => !['falta', 'opc'].includes(entState(i, s.id))));
+  const lab = { ok: '✔ Entregado', np: 'NP', falta: 'Falta', curso: 'En curso', opc: '—' };
   let rows = g.students.map(st => {
     const est = {}; insList.forEach(i => est[i.id] = entState(i, st.id));
     const done = active.filter(i => est[i.id] === 'ok').length;
-    const miss = active.filter(i => est[i.id] !== 'ok');
-    return { st, est, done, miss };
+    const miss = active.filter(i => window.EXTRAS ? EXTRAS.pendiente(i, est[i.id]) : est[i.id] !== 'ok');
+    const tot = active.filter(i => !(window.EXTRAS && EXTRAS.opcional(i)) || est[i.id] === 'ok' || est[i.id] === 'curso').length;   // lo opcional no entregado no cuenta en el total
+    return { st, est, done, miss, tot };
   });
   const nMiss = rows.filter(r => r.miss.length).length;
   if (u.entMiss) rows = rows.filter(r => r.miss.length);
   h += `<div class="card"><b>${active.length}</b> de ${insList.length} productos con registro · <b>${nMiss}</b> de ${g.students.length} alumnos/as con algo pendiente (falta, NP o en curso).</div>`;
   h += `<div class="scroll" style="max-height:none"><table><thead><tr><th class="l stick">Alumno/a</th>${insList.map(i => `<th title="${esc(i.name)} · ${fmtDate(i.date)}${i.counts === false ? ' · no computa' : ''}" style="min-width:84px">${esc(i.name)}<div style="font-weight:600;font-size:10px;color:#BFD9F2;margin-top:3px;line-height:1.35">${[...i.ces].sort((a,b) => critNum(a) - critNum(b)).map(c => 'TD ' + esc(c)).join(' ') || '<span style="font-weight:400">sin criterios</span>'}</div><span style="font-weight:400;font-size:10px">${fmtDate(i.date)}</span></th>`).join('')}<th>Entregados</th><th class="l">Les falta</th></tr></thead><tbody>`;
-  h += rows.map(r => `<tr><td class="l stick"><b>${esc(r.st.name)}</b></td>${insList.map(i => active.includes(i) ? `<td class="ent ent-${r.est[i.id]}">${lab[r.est[i.id]]}</td>` : `<td class="ent ent-off">—</td>`).join('')}<td><b>${r.done}/${active.length}</b></td><td class="l" style="font-size:12px">${r.miss.length ? r.miss.map(i => `<span class="tag warn" title="${lab[r.est[i.id]]}">${esc(i.name)}${r.est[i.id] === 'np' ? ' (NP)' : ''}</span>`).join(' ') : '<span class="muted">Nada pendiente</span>'}</td></tr>`).join('');
+  h += rows.map(r => `<tr><td class="l stick"><b>${esc(r.st.name)}</b></td>${insList.map(i => active.includes(i) ? `<td class="ent ent-${r.est[i.id]}">${lab[r.est[i.id]]}</td>` : `<td class="ent ent-off">—</td>`).join('')}<td><b>${r.done}/${r.tot}</b></td><td class="l" style="font-size:12px">${r.miss.length ? r.miss.map(i => `<span class="tag warn" title="${lab[r.est[i.id]]}">${esc(i.name)}${r.est[i.id] === 'np' ? ' (NP)' : ''}</span>`).join(' ') : '<span class="muted">Nada pendiente</span>'}</td></tr>`).join('');
   h += `<tr><td class="l stick"><b>Entregados</b></td>${insList.map(i => active.includes(i) ? `<td class="ent"><b>${g.students.filter(s => entState(i, s.id) === 'ok').length}/${g.students.length}</b></td>` : `<td class="ent ent-off">sin registrar</td>`).join('')}<td></td><td></td></tr></tbody></table></div>`;
   if (u.entMiss && !rows.length) h += '<div class="card empty">Nadie tiene nada pendiente.</div>';
-  h += `<p class="muted" style="font-size:12px">«Falta»: sin nivel en un producto que ya has registrado a otros. «NP»: marcado como no presentado (cuenta como IN en el Resumen). «En curso»: tiene apartados registrados pero el nivel del criterio aún no está decidido. Para cambiar el estado, ve al Registro del producto.</p>`;
+  h += `<p class="muted" style="font-size:12px">En los productos <b>opcionales</b> (recuperación, subir nota…) quien no lo entrega sale con «—» y no cuenta como pendiente. «Falta»: sin nivel en un producto que ya has registrado a otros. «NP»: marcado como no presentado (cuenta como IN en el Resumen). «En curso»: tiene apartados registrados pero el nivel del criterio aún no está decidido. Para cambiar el estado, ve al Registro del producto.</p>`;
   return h;
 }
 
@@ -871,7 +892,7 @@ function repCache(g){
 function repPer(g, p){ const C = repCache(g); if (!C.per[p]) C.per[p] = new Map(summary(g, p, state.ui.cum, g.proc).map(x => [x.st.id, x])); return C.per[p]; }
 function repActive(g){
   const C = repCache(g), u = state.ui;
-  if (!C.act) C.act = g.instruments.filter(i => i.counts !== false && (u.cum ? i.period <= u.period : i.period === u.period) && g.students.some(s => entState(i, s.id) !== 'falta'))
+  if (!C.act) C.act = g.instruments.filter(i => i.counts !== false && (u.cum ? i.period <= u.period : i.period === u.period) && g.students.some(s => !['falta', 'opc'].includes(entState(i, s.id))))
     .sort((a, b) => (a.date || '') < (b.date || '') ? -1 : (a.date || '') > (b.date || '') ? 1 : 0);
   return C.act;
 }
@@ -890,7 +911,7 @@ function repExtra(g, r, file){
   const act = repActive(g);
   if (act.length) {
     const lab = { falta: 'no entregado', np: 'no presentado', curso: 'sin terminar' };
-    const pend = act.map(i => ({ i, e: entState(i, sid) })).filter(x => x.e !== 'ok');
+    const pend = act.map(i => ({ i, e: entState(i, sid) })).filter(x => window.EXTRAS ? EXTRAS.pendiente(x.i, x.e) : x.e !== 'ok');
     h += '<h3>Entregas pendientes</h3>' + (pend.length
       ? `<ul style="margin:4px 0;padding-left:20px">${pend.map(x => `<li>${esc(x.i.name)}${x.i.date ? ' (' + fmtDate(x.i.date) + ')' : ''}: ${lab[x.e]}</li>`).join('')}</ul>`
       : `<p class="muted" style="margin:4px 0">Ha entregado todo lo de ${u.cum && u.period > 1 ? 'las evaluaciones hasta ahora' : 'esta evaluación'}.</p>`);
@@ -931,7 +952,7 @@ function viewInformes(g){
   const list = sel === 'all' ? rows : rows.filter(r => r.st.id === sel);
   if (u.repTipo === 'rec' && window.RECUP) return RECUP.tipoSel('rec') + RECUP.view(recupCtx(g));
   if (u.repTipo === 'ana' && window.RECUP && window.EXTRAS) return RECUP.tipoSel('ana') + EXTRAS.analisis(xtApi(), g);
-  let h = (window.RECUP ? RECUP.tipoSel('fam') : '') + `<div class="noprint"><h2>Informes para familias</h2><p class="hint">Un informe por alumno/a con la calificación, el nivel de cada criterio (con el desglose, en pequeño, del nivel de cada producto) y un comentario. <b>No incluye</b> las notas privadas ni las marcas de atención a la diversidad.</p></div>`;
+  let h = (window.RECUP ? RECUP.tipoSel('fam') : '') + `<div class="noprint"><h2>Seguimiento Familias</h2><p class="hint">Un informe por alumno/a con la calificación, el nivel de cada criterio (con el desglose, en pequeño, del nivel de cada producto) y un comentario. <b>No incluye</b> las notas privadas ni las marcas de atención a la diversidad.</p></div>`;
   h += evalBar(`<label class="f">Alumno/a<select data-chg="repSid"><option value="all">Todo el grupo (${rows.length})</option>${rows.map(r => `<option value="${r.st.id}" ${r.st.id===sel?'selected':''}>${esc(r.st.name)}</option>`).join('')}</select></label>
    <label class="f" style="flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--txt)"><input type="checkbox" data-chg="repRub" ${u.repRub?'checked':''}> Incluir el descriptor de la rúbrica</label>
    <div style="flex:1"></div>${CAN_PRINT ? '<button class="b" data-act="print">Imprimir / PDF</button>' : ''}<button class="b sec" data-act="repFile">Descargar informes (.html)</button>`);
@@ -1059,7 +1080,7 @@ function instForm(id){
   <label class="f">Evaluación<select id="f_period">${[1,2,3].map(p => `<option value="${p}" ${p===ins.period?'selected':''}>${p}.ª</option>`).join('')}</select></label>
   <label class="f">SA<select id="f_sa"><option value="">— ninguna —</option>${g.sas.map(s => `<option value="${s.id}" ${s.id===ins.sa?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
   <label class="f">Apartados por criterio<select id="f_nap">${[[0,'Nivel directo'],[3,'3 apartados'],[5,'5 apartados']].map(([v,t]) => `<option value="${v}" ${v===(ins.nap||0)?'selected':''}>${t}</option>`).join('')}</select></label></div>
-  <label style="display:flex;gap:6px;margin:10px 0"><input type="checkbox" id="f_counts" ${ins.counts!==false?'checked':''}> Cuenta para la calificación (desmárcalo si es solo orientativo, como una pizarra no evaluable)</label>
+  <label style="display:flex;gap:6px;margin:10px 0"><input type="checkbox" id="f_counts" ${ins.counts!==false?'checked':''}> Cuenta para la calificación (desmárcalo si es solo orientativo, como una pizarra no evaluable)</label>${window.EXTRAS ? EXTRAS.optField(ins) : ''}
   ${ievForm(ins)}
   <h3 style="margin-top:6px">Criterios que evalúa</h3>
   <div class="chk">${crits.map(c => `<label><input type="checkbox" name="f_ce" value="${esc(c.code)}" ${ins.ces.includes(c.code)?'checked':''}><span><b>CE ${esc(c.code)}</b> · ${esc(c.desc)}</span></label>`).join('')}</div>
@@ -1070,6 +1091,7 @@ async function instSave(id){
   if (!name) { await tell('Escribe un nombre para el producto.'); return; }
   const ces = [...document.querySelectorAll('input[name=f_ce]:checked')].map(x => x.value);
   const data = { name, cat: $('f_cat').value.trim() || 'Sin categoría', date: $('f_date').value, period: Number($('f_period').value), ces, counts: $('f_counts').checked, iev: ievRead(), sa: $('f_sa').value, nap: Number($('f_nap').value) };
+  if (window.EXTRAS) data.opt = EXTRAS.optValue(data);
   if (window.EXTRAS && !(await EXTRAS.checkPeriodo(xtApi(), data))) return;
   if (id) {
     const ins = g.instruments.find(i => i.id === id);
@@ -1266,6 +1288,8 @@ document.addEventListener('click', async e => {
       setPart(ins.id, t.dataset.s, t.dataset.c, Number(t.dataset.p), cycle(arr[Number(t.dataset.p)] || ''), t); break;
     }
     case 'instNew': instForm(''); break;
+    case 'undo': undo(); break;
+    case 'redo': redo(); break;
     case 'instEdit': instForm(t.dataset.i); break;
     case 'instSave': await instSave(t.dataset.i); break;
     case 'instGo': state.ui.instId = t.dataset.i; state.ui.tab = 'registro'; save(); render(); break;
@@ -1465,9 +1489,16 @@ async function loadAll(){
   const s = await Store.load();
   state = s || seedState();
   normalizeState();
-  render();
+  render(); histInit(); if (Store.status() === 'ok') xtInd('saved');
   if (PLATFORM === 'online' && Store.cloud() && Store.status() === 'new') save();   // solo se guarda el registro inicial cuando de verdad no existía ninguno
 }
+document.addEventListener('keydown', e => {
+  if (dlgRes || !(e.ctrlKey || e.metaKey)) return;
+  const tg = e.target, tag = tg && tg.tagName; if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  const k = e.key.toLowerCase();
+  if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
+  else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); redo(); }
+});
 loadAll();
 
 </script>

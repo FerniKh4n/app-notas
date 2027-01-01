@@ -124,6 +124,19 @@ Están en `site/extras.js` (`window.EXTRAS`), común a los tres cursos. Cada cur
 
 Los PDF nuevos usan `RECUP.mkPdf` (en `informe-recup.js`): texto y tablas, sin librerías.
 
+## Versión 2.2
+
+- **Indicador de guardado** (`EXTRAS.saveInd`): cada curso le pasa su estado (guardando, guardado, error, detenido, sin base de datos);
+  con el navegador sin conexión pone «Sin conexión» y, al volver, reintenta el guardado si el último falló.
+- **Aviso «Deshacer»** (`EXTRAS.undoToast`): sale al registrar un cambio en el historial de deshacer de cada curso. uec tiene ya
+  el mismo historial (↶ ↷, Ctrl+Z / Ctrl+Y) que mci y mma.
+- **Registro por evaluaciones** (`regPeriod`, `regTabs`): la evaluación sale del producto abierto; si no hay, de `state.ui.xtRegP`.
+- **Entrega opcional** (`opcional`): `ins.opt` = true/false, o sin valor = automático (categoría «Recuperación…» o nombre con
+  «recuperación», «subida» o «subir»). Lo opcional sin entregar tiene estado `opc` y no cuenta como pendiente.
+- **Calendario escolar** (`site/calendario-escolar.js`, `window.CAL_ESCOLAR`): por año escolar (clave «2026/27», del nombre del año
+  en APP Notas). Para un curso nuevo, añadir su entrada con `ini2`, `ini3` y `dias`.
+- Se quita la alerta temprana del Resumen. El informe para familias se llama «Seguimiento Familias».
+
 ## Probar en local
 
 ```powershell

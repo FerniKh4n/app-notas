@@ -1,7 +1,7 @@
 /* APP Notas · Mejoras del 2.º trimestre (versión 2.1), comunes a los tres cursos:
    1  Recuperaciones (seguimiento de la evaluación suspendida)      7  Análisis de resultados (departamento)
    2  Fechas de cada evaluación (la evaluación de un producto sale sola)  8  Ficha del alumno/a: evolución
-   3  Alerta temprana (Resumen)                                     9  Ficha del alumno/a: atención a la diversidad
+   3  (Alerta temprana: quitada en la 2.2)                          9  Ficha del alumno/a: atención a la diversidad
    4  Notas para Pincel Ekade                                       10 Hoja de registro imprimible (PDF)
    5  Registro rápido (móvil)                                       11 Calendario de productos
    6  Cerrar una evaluación
@@ -9,6 +9,8 @@
    Datos nuevos:  g.cierres[p] = { fecha, cum, notas: { sid: 'nota' } }     g.recup[p][sid] = { ent, entF, prueba, est, obs }
                   g.anaObs[p] = 'texto'    state.evalIni = { 2: 'aaaa-mm-dd', 3: 'aaaa-mm-dd' }
                   alumno/a: brecha, adap (además de div y dnote, que ya existían)
+   Versión 2.2: indicador de guardado y aviso «Deshacer», Registro por evaluaciones, productos de entrega opcional
+   (ins.opt: true/false; sin valor = automático por el nombre o la categoría) y calendario escolar (calendario-escolar.js).
    Acciones (data-act) y cambios (data-chg) empiezan por «xt». */
 (function () {
   'use strict';
@@ -41,6 +43,7 @@
     <p class="muted" style="margin-top:0">Pon el día en que empieza cada trimestre. Así, al crear un producto, la evaluación se elige sola según su fecha, y si eliges otra distinta la app te pregunta antes de guardar (para que no se cuele, por ejemplo, un examen de enero en la 1.ª). Vale para todos los grupos de este curso.</p>
     <div class="row"><label class="f">Empieza la 2.ª evaluación<input type="date" data-chg="xtIni" data-p="2" value="${e(f[2] || '')}"></label>
     <label class="f">Empieza la 3.ª evaluación<input type="date" data-chg="xtIni" data-p="3" value="${e(f[3] || '')}"></label>
+    ${(c => c && c.ini2 && (c.ini2 !== f[2] || c.ini3 !== f[3]) ? `<button class="b sec sm" data-act="xtIniEsc" style="align-self:center">Usar las del calendario escolar (2.ª: ${api.fmtDate(c.ini2)} · 3.ª: ${api.fmtDate(c.ini3)})</button>` : '')(escolar(api))}
     <div class="muted" style="align-self:center;font-size:12px">${periodoHoy(api) ? `Hoy estás en la <b>${PN(periodoHoy(api))} evaluación</b>.` : 'Sin fechas: la evaluación de cada producto se elige a mano.'}</div></div></div>`;
   }
   function fechaProducto(api, input) {
@@ -79,32 +82,12 @@
       <div style="flex:1"></div>${n ? `<button class="b sec sm" data-act="xtCerrar" data-p="${p}" title="Vuelve a guardar las calificaciones de ahora como las cerradas">Actualizar el cierre</button>` : ''}<button class="b sec sm" data-act="xtReabrir" data-p="${p}">Reabrir</button></div>`;
   }
 
-  /* ================= 3 · ALERTA TEMPRANA ================= */
-  function alertas(api, g, p) {
-    const rows = api.sum(g, p, api.st().ui.cum);
-    const act = g.instruments.filter(i => i.counts !== false && Number(i.period) === p && g.students.some(s => api.entState(i, s.id) !== 'falta'));
-    return rows.map(r => {
-      const low = g.criteria.filter(c => r.per[c.code] && has(r.per[c.code].level) && api.low(r.per[c.code].level)).map(c => c.code);
-      const pend = act.filter(i => api.entState(i, r.st.id) !== 'ok');
-      const fin = has(r.final) && api.low(r.final);
-      return { r, low, pend, fin, on: fin || low.length >= 2 || pend.length >= 2 };
-    }).filter(x => x.on);
-  }
-  function alertaBox(api, g, p) {
-    const L = alertas(api, g, p), e = api.esc;
-    if (!L.length) return `<div class="muted" style="font-size:13px;margin-top:6px">✔ Alerta temprana: nadie va mal en la ${PN(p)} evaluación por ahora.</div>`;
-    const nm = { falta: 'no entregado', np: 'NP', curso: 'sin terminar' };
-    return `<details style="margin-top:8px;border:1px solid #E8B4A8;background:#FFF6F3;border-radius:8px;padding:6px 10px"><summary style="cursor:pointer;font-weight:700;color:#8A2A12">⚠ Alerta temprana: ${L.length} alumno${L.length > 1 ? 's/as van' : '/a va'} mal en la ${PN(p)} evaluación</summary>
-      <p class="muted" style="font-size:12px;margin:6px 0">Salen quienes tienen la calificación suspensa, 2 o más criterios por debajo del suficiente o 2 o más entregas pendientes de esta evaluación. Buen momento para avisar a la familia (puedes anotarlo en el Cuaderno del profesor, tipo «Familia»).</p>
-      <table style="width:100%"><thead><tr><th class="l">Alumno/a</th><th>Calificación</th><th class="l">Criterios por debajo</th><th class="l">Entregas pendientes</th></tr></thead><tbody>${L.map(x => `<tr><td class="l"><b>${e(x.r.st.name)}</b>${divTag(api, x.r.st)}</td><td>${chipOf(api, x.r.final)}</td><td class="l">${x.low.map(c => `<span class="tag warn">${e(c)}</span>`).join('') || '<span class="muted">—</span>'}</td><td class="l" style="font-size:12px">${x.pend.map(i => `<span class="tag warn">${e(i.name)} (${nm[api.entState(i, x.r.st.id)] || ''})</span>`).join(' ') || '<span class="muted">—</span>'}</td></tr>`).join('')}</tbody></table></details>`;
-  }
-
-  /* Bloque que va en el Resumen, encima de la tabla: cierre, Pincel y alerta temprana. */
+  /* Bloque que va en el Resumen, encima de la tabla: cierre y Pincel. */
   function resumenTop(api, g) {
     const p = api.st().ui.period;
     return `<div class="card noprint" style="padding:10px 14px">${cierreBar(api, g, p)}
       <div class="row" style="margin-top:6px;gap:8px"><button class="b sec sm" data-act="xtPincel">Notas para Pincel Ekade</button><button class="b sec sm" data-act="tab" data-v="recuperaciones">Recuperaciones</button></div>
-      ${alertaBox(api, g, p)}</div>`;
+      </div>`;
   }
   /* Marcas junto al nombre en el Resumen: diversidad, recuperaciones anteriores y cambios desde el cierre. */
   function marcas(api, g, st, p) {
@@ -263,6 +246,107 @@
   }
   const fichaBtn = sid => `<p style="margin-top:10px"><button class="b sec sm" data-act="xtFicha" data-s="${String(sid).replace(/"/g, '&quot;')}">Ver ficha: evolución y atención a la diversidad</button></p>`;
 
+  /* ================= 2.2 · INDICADOR DE GUARDADO Y AVISO «DESHACER» ================= */
+  let svKind = '', svAt = 0, svRetry = null, tTimer = null;
+  const SV = {
+    saving: ['Guardando…', '#FFF1C9', '#7A5B00', 'Guardando los últimos cambios en tu base de datos…'],
+    saved: ['✓ Guardado', '#DDF2DD', '#1E6B2E', 'Todo lo que has escrito está guardado en tu base de datos.'],
+    error: ['⚠ No se ha guardado', '#B3261E', '#fff', 'No se ha podido guardar el último cambio. Comprueba la conexión: se vuelve a intentar al recuperarla o con el próximo cambio. No cierres la página hasta que ponga «Guardado».'],
+    blocked: ['⚠ Guardado detenido', '#B3261E', '#fff', 'El registro ha quedado vacío y no se guarda para proteger tus datos (mira el aviso rojo de arriba).'],
+    nodb: ['⚠ Sin guardado automático', '#B3261E', '#fff', 'No hay conexión con tu base de datos: los cambios no se guardan. Descarga una copia antes de cerrar.'],
+    offline: ['⚠ Sin conexión', '#B3261E', '#fff', 'No hay conexión a internet: lo que cambies puede no guardarse. No cierres la página hasta que vuelva a poner «Guardado».']
+  };
+  /* kind: saving | saved | error | blocked | nodb | '' (o el texto antiguo del curso: «Guardado ✓», «Error al guardar»…). */
+  function saveInd(kind, retry) {
+    const t = String(kind || '');
+    svKind = SV[t] ? t : /Guardando/.test(t) ? 'saving' : /✓/.test(t) ? 'saved' : /Error|No se ha/.test(t) ? 'error' : /Sin guardar|detenido/.test(t) ? 'blocked' : /automático/.test(t) ? 'nodb' : '';
+    if (svKind === 'saved') svAt = Date.now();
+    if (retry) svRetry = retry;
+    paintSave();
+  }
+  function paintSave() {
+    const e = document.getElementById('saveState') || document.getElementById('saveInd'); if (!e) return;
+    const k = navigator.onLine === false && svKind && svKind !== 'nodb' && svKind !== 'blocked' ? 'offline' : svKind, m = SV[k];
+    if (!m) { e.textContent = ''; e.removeAttribute('style'); e.removeAttribute('title'); return; }
+    const hh = d => { const x = new Date(d); return String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0'); };
+    e.textContent = m[0] + (k === 'saved' && svAt ? ' · ' + hh(svAt) : ''); e.title = m[3];
+    e.className = ''; e.style.cssText = `background:${m[1]};color:${m[2]};padding:3px 11px;border-radius:12px;font-size:12.5px;font-weight:700;white-space:nowrap;opacity:1;line-height:1.3`;
+  }
+  window.addEventListener('offline', paintSave);
+  window.addEventListener('online', () => { paintSave(); if (svKind === 'error' && svRetry) { try { svRetry(); } catch (e) {} } });
+  function toastEl() {
+    let e = document.getElementById('xtToast');
+    if (!e) {
+      e = document.createElement('div'); e.id = 'xtToast'; e.className = 'noprint'; e.setAttribute('role', 'status');
+      e.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#1F2937;color:#fff;border-radius:10px;padding:7px 8px 7px 14px;display:none;gap:10px;align-items:center;box-shadow:0 4px 18px rgba(0,0,0,.28);z-index:9000;font-size:14px;max-width:94vw';
+      e.addEventListener('click', ev => { if (ev.target.closest('[data-act]') || ev.target.closest('[data-xtclose]')) setTimeout(toastHide, 0); });
+      document.body.appendChild(e);
+    }
+    return e;
+  }
+  const tbtn = 'background:#fff;color:#1F2937;border:0;border-radius:6px;padding:4px 10px;font-weight:700;cursor:pointer;font-size:13px';
+  /* Aviso abajo tras cada cambio, con «Deshacer» (el mismo botón ↶ de arriba y Ctrl+Z). */
+  function undoToast(where) {
+    const e = toastEl(), w = String(where || '').replace(/[<>&"]/g, '');
+    e.innerHTML = `<span>Cambio hecho${w ? ' en <b>' + w + '</b>' : ''}</span><button type="button" data-act="undo" style="${tbtn}">↶ Deshacer</button><button type="button" data-xtclose="1" aria-label="Cerrar" style="background:none;border:0;color:#fff;font-size:16px;cursor:pointer;padding:0 4px">✕</button>`;
+    e.style.display = 'flex'; clearTimeout(tTimer); tTimer = setTimeout(toastHide, 6000);
+  }
+  function toastHide() { const e = document.getElementById('xtToast'); if (e) e.style.display = 'none'; clearTimeout(tTimer); }
+
+  /* ================= 2.2 · REGISTRO POR EVALUACIONES ================= */
+  const perOf = i => Number(i.period) || 1;
+  function regPeriod(api, g) {
+    const u = api.st().ui, cur = g.instruments.find(i => i.id === u.instId);
+    return cur ? perOf(cur) : (Number(u.xtRegP) || periodoHoy(api) || Number(u.period) || 1);
+  }
+  function regTabs(api, g, rp) {
+    const n = p => g.instruments.filter(i => perOf(i) === p).length;
+    return `<div class="row noprint" style="gap:6px;margin:4px 0 10px">${[1, 2, 3].map(p => `<button class="b ${p === rp ? '' : 'sec'}" data-act="xtRegP" data-p="${p}">${PN(p)} evaluación <span style="opacity:.75;font-weight:400">(${n(p)})</span></button>`).join('')}</div>`;
+  }
+
+  /* ================= 2.2 · PRODUCTOS DE ENTREGA OPCIONAL ================= */
+  const autoOpc = o => /^recuperaci/i.test(String(o.cat || '').trim()) || /recuperaci|subida|subir/i.test(String(o.name || ''));
+  const opcional = ins => !!ins && (ins.opt === true || (ins.opt !== false && autoOpc(ins)));
+  function optField(ins) {
+    return `<label style="display:flex;gap:6px;margin:10px 0"><input type="checkbox" id="f_opt" ${opcional(ins || {}) ? 'checked' : ''}> Entrega opcional (recuperación, subir nota…): quien no la entrega no sale como pendiente en Entregas ni en los informes</label>`;
+  }
+  /* Valor que se guarda: nada si coincide con lo automático (por el nombre o la categoría), o true/false si lo has cambiado. */
+  function optValue(data) { const c = document.getElementById('f_opt'); if (!c) return undefined; return c.checked === autoOpc(data) ? undefined : c.checked; }
+  document.addEventListener('input', ev => {
+    const t = ev.target; if (!t || !(t.id === 'f_name' || t.id === 'f_cat' || t.id === 'f_catOtraIn')) return;
+    const c = document.getElementById('f_opt'); if (!c || c.dataset.touched) return;
+    const v = id => (document.getElementById(id) || {}).value || '';
+    c.checked = autoOpc({ name: v('f_name'), cat: v('f_cat') === '__otra' ? v('f_catOtraIn') : v('f_cat') });
+  }, true);
+  document.addEventListener('change', ev => { const t = ev.target; if (t && t.id === 'f_opt') t.dataset.touched = '1'; if (t && (t.id === 'f_cat')) t.dispatchEvent(new Event('input', { bubbles: true })); }, true);
+  const pendiente = (ins, e) => e !== 'ok' && e !== 'opc' && !(e === 'np' && opcional(ins));
+
+  /* ================= 2.2 · CALENDARIO ESCOLAR DEL CENTRO ================= */
+  const ESC = {
+    inicio: ['#C5DDA0', '#3C5A14', 'Inicio de clases'], festivo: ['#F4B6B0', '#8A1C12', 'Festivo'], vacaciones: ['#F9D2A8', '#8A4B00', 'Vacaciones'],
+    libre: ['#DCCFEB', '#4B2C73', 'Libre disposición'], nolectivo: ['#BFE3C6', '#1E6B2E', 'No lectivo'], informativa: ['#DCE8F5', '#1F3864', 'Evaluación informativa'],
+    evaluacion: ['#BCCDE6', '#1F3864', 'Sesión de evaluación'], familias: ['#FFF3A6', '#6B5800', 'Familias: reunión'], notas: ['#F6D3D1', '#8A1C12', 'Entrega de calificaciones']
+  };
+  const NOLECT = { festivo: 1, vacaciones: 1, libre: 1, nolectivo: 1 };
+  function escolar(api) {
+    const C = window.CAL_ESCOLAR, info = window.CURSO_INFO || {}, m = /(\d{4})\s*\/\s*(\d{2,4})/.exec(String(info.anio || ''));
+    if (!C || !m) return null;
+    return C[`${m[1]}/${m[2].slice(-2)}`] || null;
+  }
+  /* Mapa fecha → [{ t: tipo, x: texto }] del calendario escolar de este año. */
+  function escDias(api) {
+    const c = escolar(api), out = {}; if (!c) return out;
+    (c.dias || []).forEach(([f, t, x]) => {
+      const [a, b] = Array.isArray(f) ? f : [f, f];
+      for (let d = D0(a); iso(d) <= b; d.setDate(d.getDate() + 1)) (out[iso(d)] = out[iso(d)] || []).push({ t, x });
+    });
+    return out;
+  }
+  function escLeyenda(E) {
+    const usados = new Set(); Object.values(E).forEach(L => L.forEach(e => usados.add(e.t)));
+    return Object.entries(ESC).filter(([k]) => usados.has(k)).map(([, [bg, fg, t]]) => `<span class="tag" ${tagSt(bg, fg)}>${t}</span>`).join(' ');
+  }
+
   /* ================= 11 · CALENDARIO (pestaña) ================= */
   const D0 = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -287,11 +371,12 @@
   function hitos(api) { const f = api.st().evalIni || {}, m = {}; [2, 3].forEach(p => { if (f[p]) m[f[p]] = `Empieza la ${PN(p)} evaluación`; }); return m; }
   function viewCal(api, g0) {
     const u = api.st().ui, e = api.esc, hoy = api.today(), P = Number(u.xtCalP) || 0, vista = u.xtCalV === 'sem' ? 'sem' : 'mes';
-    let h = `<div class="noprint"><h2>Calendario</h2><p class="hint">Los productos de ${u.xtCalAll ? 'todos tus grupos de este curso' : 'este grupo'} en su fecha, con su estado: <b>próximo</b>, <b>sin corregir</b> (ya pasó la fecha y no tiene ninguna nota), <b>a medias</b> o <b>corregido</b>. Pulsa un producto de este grupo para registrar sus notas. También se marcan hoy y el comienzo de cada evaluación (las fechas de Ajustes).</p></div>
+    let h = `<div class="noprint"><h2>Calendario</h2><p class="hint">Los productos de ${u.xtCalAll ? 'todos tus grupos de este curso' : 'este grupo'} en su fecha, con su estado: <b>próximo</b>, <b>sin corregir</b> (ya pasó la fecha y no tiene ninguna nota), <b>a medias</b> o <b>corregido</b>. Pulsa un producto de este grupo para registrar sus notas. También se marcan hoy, el comienzo de cada evaluación (las fechas de Ajustes) y el calendario escolar del centro: festivos, vacaciones, sesiones de evaluación, reuniones con las familias y entrega de calificaciones.</p></div>
     <div class="card noprint"><div class="row" style="align-items:flex-end;gap:8px">
       <div class="row" style="gap:6px"><button class="b ${vista === 'mes' ? '' : 'sec'} sm" data-act="xtCalV" data-v="mes">Mes</button><button class="b ${vista === 'sem' ? '' : 'sec'} sm" data-act="xtCalV" data-v="sem">Semanas</button></div>
       <label class="f">Evaluación<select data-chg="xtCalP"><option value="0">Todas</option>${[1, 2, 3].map(p => `<option value="${p}" ${p === P ? 'selected' : ''}>${PN(p)}</option>`).join('')}</select></label>
       ${api.st().groups.length > 1 ? `<label class="f" style="${chk}"><input type="checkbox" data-chg="xtCalAll" ${u.xtCalAll ? 'checked' : ''}> Todos los grupos de este curso</label>` : ''}
+      ${escolar(api) ? `<label class="f" style="${chk}"><input type="checkbox" data-chg="xtCalEsc" ${u.xtCalEsc !== false ? 'checked' : ''}> Calendario escolar</label>` : ''}
       <div style="flex:1"></div><span style="display:flex;gap:4px;flex-wrap:wrap">${Object.values(EST).map(([t, bg, fg]) => `<span class="tag" ${tagSt(bg, fg)}>${t}</span>`).join('')}</span></div></div>`;
     const C = calItems(api, g0);
     h += vista === 'mes' ? calMes(api, g0, C, hoy) : calSemanas(api, g0, C, hoy);
@@ -302,6 +387,7 @@
     const u = api.st().ui, e = api.esc, mes = /^\d{4}-\d{2}$/.test(u.xtCalM || '') ? u.xtCalM : hoy.slice(0, 7);
     const [y, m] = mes.split('-').map(Number), ini = new Date(y, m - 1, 1), k0 = (ini.getDay() + 6) % 7, dias = new Date(y, m, 0).getDate();
     const H = hitos(api), porDia = {}; C.items.forEach(it => { (porDia[it.ins.date] = porDia[it.ins.date] || []).push(it); });
+    const E = u.xtCalEsc !== false ? escDias(api) : {};
     const prev = iso(new Date(y, m - 2, 1)).slice(0, 7), next = iso(new Date(y, m, 1)).slice(0, 7);
     const nMes = C.items.filter(it => it.ins.date.slice(0, 7) === mes).length;
     let h = `<div class="card"><div class="row" style="align-items:center;gap:8px;margin-bottom:8px"><button class="b sec sm" data-act="xtCalM" data-v="${prev}">← ${MESES[(m + 10) % 12]}</button>
@@ -312,17 +398,18 @@
     for (let d = 1; d <= dias; d++) {
       const f = iso(new Date(y, m - 1, d)), L = porDia[f] || [], fin = ((k0 + d - 1) % 7) > 4, esHoy = f === hoy;
       const pe = {}; L.forEach(it => { if (/prueba/i.test(it.ins.cat || '')) pe[it.g.id] = (pe[it.g.id] || 0) + 1; });
-      const junt = Object.values(pe).some(n => n > 1);
-      h += `<div style="min-height:82px;border:${esHoy ? '2px solid #1F3864' : '1px solid var(--line,#C9D1E0)'};border-radius:6px;padding:3px 4px;background:${fin ? '#F4F6FA' : 'var(--card,#fff)'};overflow:hidden">
-        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px"><b style="${esHoy ? 'background:#1F3864;color:#fff;border-radius:9px;padding:0 6px' : ''}">${d}</b>${junt ? '<span title="Se juntan varias pruebas escritas el mismo día" style="color:#B3261E">⚠</span>' : ''}</div>
+      const junt = Object.values(pe).some(n => n > 1), ev = E[f] || [], nl = ev.find(x => NOLECT[x.t]);
+      h += `<div style="min-height:82px;border:${esHoy ? '2px solid #1F3864' : '1px solid var(--line,#C9D1E0)'};border-radius:6px;padding:3px 4px;background:${nl ? ESC[nl.t][0] : fin ? '#F4F6FA' : 'var(--card,#fff)'};overflow:hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px"><b style="${esHoy ? 'background:#1F3864;color:#fff;border-radius:9px;padding:0 6px' : ''}">${d}</b>${junt ? '<span title="Se juntan varias pruebas escritas el mismo día" style="color:#B3261E">⚠</span>' : nl && L.length ? '<span title="Hay un producto en un día no lectivo" style="color:#B3261E">⚠</span>' : ''}</div>
         ${H[f] ? `<div style="font-size:10.5px;font-weight:700;color:#1E6B2E;margin:1px 0">▶ ${H[f]}</div>` : ''}
+        ${ev.map(x => `<div title="${e(x.x)}" style="font-size:10.5px;font-weight:700;color:${ESC[x.t][1]};${NOLECT[x.t] ? '' : 'background:' + ESC[x.t][0] + ';'}border-radius:3px;padding:0 3px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e(x.x)}</div>`).join('')}
         ${L.map(it => { const [, bg, fg] = EST[it.k], mine = it.g === g0, tt = `${it.ins.name}${C.gs.length > 1 ? ' · ' + it.g.name : ''} · ${it.ins.cat || ''} · ${PN(Number(it.ins.period) || 1)} eval. · ${estTxt(it)}`;
           return `<div ${mine ? `data-act="instGo" data-i="${e(it.ins.id)}"` : ''} title="${e(tt)}" style="background:${bg};color:${fg};font-size:11px;border-radius:4px;padding:1px 4px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${mine ? 'cursor:pointer' : ''}">${e(it.ins.name)}${C.gs.length > 1 ? ` <span style="opacity:.75">· ${e(it.g.name)}</span>` : ''}</div>`; }).join('')}</div>`;
     }
-    return h + '</div></div>';
+    return h + '</div>' + (Object.keys(E).length ? `<div class="muted" style="margin-top:8px;font-size:12px;display:flex;gap:4px;flex-wrap:wrap;align-items:center">Calendario escolar: ${escLeyenda(E)}</div>` : '') + '</div>';
   }
   function calSemanas(api, g0, C, hoy) {
-    const e = api.esc, H = hitos(api);
+    const e = api.esc, H = hitos(api), u = api.st().ui, E = u.xtCalEsc !== false ? escDias(api) : {};
     if (!C.items.length) return '<div class="card empty">No hay productos con fecha.</div>';
     const W = new Map(); C.items.forEach(it => { const k = lunes(it.ins.date); if (!W.has(k)) W.set(k, []); W.get(k).push(it); });
     const esta = lunes(hoy); let h = '';
@@ -331,7 +418,9 @@
       const pe = {}; L.forEach(it => { if (/prueba/i.test(it.ins.cat || '')) pe[it.g.id] = (pe[it.g.id] || 0) + 1; });
       const junt = Object.entries(pe).filter(([, n]) => n > 1).map(([gid, n]) => `⚠ Se juntan ${n} pruebas escritas${C.gs.length > 1 ? ' de ' + e((C.gs.find(x => x.id === gid) || {}).name || '') : ''}`);
       const hi = Object.entries(H).filter(([f]) => f >= k && f <= kf).map(([, t]) => ` <span class="tag" ${tagSt('#DDF2DD', '#1E6B2E')}>▶ ${t}</span>`).join('');
-      h += `<div class="card" style="margin:8px 0;${k === esta ? 'border:2px solid #1F3864' : ''}"><div class="row" style="align-items:center"><b>Semana del ${api.fmtDate(k)} al ${api.fmtDate(kf)}</b>${k === esta ? ' <span class="tag">esta semana</span>' : ''}${hi}${junt.map(t => ` <span class="tag warn">${t}</span>`).join('')}</div>
+      const evs = {}; Object.keys(E).filter(f => f >= k && f <= kf).sort().forEach(f => E[f].forEach(x => { const id = x.t + '|' + x.x; if (!evs[id]) evs[id] = { x, a: f, b: f }; else evs[id].b = f; }));
+      const esc2 = Object.values(evs).map(({ x, a, b }) => ` <span class="tag" ${tagSt(ESC[x.t][0], ESC[x.t][1])}>${e(x.x)} · ${api.fmtDate(a).slice(0, 5)}${b !== a ? '–' + api.fmtDate(b).slice(0, 5) : ''}</span>`).join('');
+      h += `<div class="card" style="margin:8px 0;${k === esta ? 'border:2px solid #1F3864' : ''}"><div class="row" style="align-items:center"><b>Semana del ${api.fmtDate(k)} al ${api.fmtDate(kf)}</b>${k === esta ? ' <span class="tag">esta semana</span>' : ''}${hi}${esc2}${junt.map(t => ` <span class="tag warn">${t}</span>`).join('')}</div>
         <table style="width:100%;margin-top:6px"><tbody>${L.map(it => { const [, bg, fg] = EST[it.k], d = D0(it.ins.date);
           return `<tr><td style="width:80px;white-space:nowrap">${DIAS[(d.getDay() + 6) % 7]} ${api.fmtDate(it.ins.date)}</td><td class="l"><b>${e(it.ins.name)}</b>${C.gs.length > 1 ? ` <span class="muted">· ${e(it.g.name)}</span>` : ''} <span class="muted" style="font-size:12px">· ${e(it.ins.cat || '')} · ${PN(Number(it.ins.period) || 1)} eval.</span></td><td style="width:150px"><span class="tag" ${tagSt(bg, fg)}>${estTxt(it)}</span></td><td style="width:90px">${it.g === g0 ? `<button class="b sm" data-act="instGo" data-i="${e(it.ins.id)}">Registrar</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>`;
     });
@@ -435,6 +524,8 @@
   async function onAct(a, t, api) {
     const g = api.G(), S = api.st(), u = S.ui, d = t.dataset;
     switch (a) {
+      case 'xtRegP': { const p = Number(d.p) || 1, L = g.instruments.filter(i => perOf(i) === p), past = L.filter(i => i.date && i.date <= api.today()).sort((x, y) => x.date < y.date ? 1 : -1); u.xtRegP = p; u.instId = (past[0] || L[0] || {}).id || ''; u.xtQIdx = 0; api.save(); api.render(); return; }
+      case 'xtIniEsc': { const c = escolar(api); if (!c) return; S.evalIni = Object.assign({}, S.evalIni || {}, { 2: c.ini2, 3: c.ini3 }); api.save(); api.render(); return; }
       case 'xtCerrar': {
         const p = Number(d.p) || u.period, ya = !!cierre(g, p);
         if (!await api.ask(ya ? `Se guardarán como cerradas las calificaciones de ahora de la ${PN(p)} evaluación, en lugar de las del cierre anterior. ¿Continuar?` : `Se guardan tal cual las calificaciones de ahora de la ${PN(p)} evaluación (las que pasas a Pincel Ekade). Si después cambia alguna, el Resumen la marcará con ⚠. ¿Cerrar la ${PN(p)} evaluación?`, ya ? 'Actualizar' : 'Cerrar')) return;
@@ -491,10 +582,11 @@
       case 'xtQAuto': u.xtQAuto = t.checked; api.save(); return;
       case 'xtCalAll': u.xtCalAll = t.checked; api.save(); api.render(); return;
       case 'xtCalP': u.xtCalP = Number(t.value) || 0; api.save(); api.render(); return;
+      case 'xtCalEsc': u.xtCalEsc = t.checked; api.save(); api.render(); return;
       case 'xtAnaObs': { const A = ensure(g, 'anaObs'); if (t.value.trim()) A[u.period] = t.value; else delete A[u.period]; api.save(); return; }
     }
   }
 
   window.EXTRAS = { periodoDe, periodoHoy, fechasCard, fechaProducto, checkPeriodo, resumenTop, marcas, recTag, registroAviso,
-    viewRecup, quickBtn, quickView, fichaOpen, fichaBtn, viewCal, analisis, onAct, onChange };
+    viewRecup, quickBtn, quickView, fichaOpen, fichaBtn, viewCal, analisis, saveInd, undoToast, toastHide, regPeriod, regTabs, opcional, optField, optValue, pendiente, onAct, onChange };
 })();
