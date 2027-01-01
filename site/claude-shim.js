@@ -20,6 +20,8 @@
   try { if (window.parent !== window && window.parent.notasStore && window.parent.notasStore.ready()) store = window.parent.notasStore; } catch (e) { store = null; }
   /* Datos del curso (currículo elegido y nombre del grupo) para que la app empiece con sus criterios. */
   try { window.CURSO_INFO = (store && store.info) ? store.info(CURSO) : null; } catch (e) { window.CURSO_INFO = null; }
+  /* Fecha de la última copia completa descargada desde Perfil (o null). */
+  window.notasCopiaCompleta = function () { try { return store && store.copiaCompleta ? store.copiaCompleta() : null; } catch (e) { return null; } };
 
   /* Perfil (página principal): tema, tamaño de letra, datos del docente y aviso de actividad. */
   var DARK = '@media screen{html{background:#10141B!important;filter:invert(.9) hue-rotate(180deg)!important}' +

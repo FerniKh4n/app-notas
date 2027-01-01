@@ -542,7 +542,7 @@ function renderBanner(){
   } else if (!storageOK) h += `<div class="bn err"><b>Atención:</b> el navegador no permite guardar datos aquí. Lo que escribas se perderá al cerrar. Exporta una copia desde la pestaña Ajustes o abre el archivo en otro navegador.</div>`;
   else {
     const hasData = state.groups.some(g => g.instruments.some(i => Object.keys(i.levels).length));
-    const lb = state.lastBackup ? new Date(state.lastBackup) : null;
+    const lbk = lastBk(), lb = lbk ? new Date(lbk.d) : null;
     const days = lb ? Math.floor((Date.now() - lb.getTime()) / 86400000) : null;
     if (hasData && (days === null || days >= 7))
       h += `<div class="bn"><span>${days === null ? 'Todavía no has hecho ninguna copia de seguridad.' : `Tu última copia de seguridad es de hace ${days} días.`} Conviene tener también una copia propia.</span><button class="b sm" data-act="export">Descargar copia ahora</button></div>`;
@@ -1109,7 +1109,7 @@ function viewAlumnado(g){
 
 /* ------------------------ AJUSTES ------------------------ */
 function viewDatos(g){
-  const lb = state.lastBackup ? new Date(state.lastBackup).toLocaleString('es-ES') : 'nunca';
+  const lbk = lastBk(), lb = lbk ? new Date(lbk.d).toLocaleString('es-ES') + (lbk.full ? ' (copia completa, desde Perfil)' : '') : 'nunca';
   const where = PLATFORM === 'online'
     ? `Lo que escribes se guarda solo en <b>tu base de datos de Firebase (Firestore)</b>, protegida con tu usuario: lo tienes igual desde cualquier ordenador y en este navegador no se guarda nada. Aun así conviene descargar una copia (.json) de vez en cuando por si acaso.`
     : `Todo lo que escribes se guarda <b>en este navegador, en este ordenador</b>. No se envía a ningún servidor. Si borras los datos del navegador, cambias de equipo o de navegador, los perderías: por eso conviene descargar una copia de vez en cuando.`;
@@ -1203,6 +1203,8 @@ function exportCSV(){
 
 /* ------------------------ MEJORAS 2.1 (extras.js) ------------------------ */
 /* Lo que necesita de este curso el módulo común: cálculo de notas, guardado, diálogos… */
+/* Última copia de seguridad: la del curso o la copia completa de Perfil, la más reciente. */
+function lastBk() { const a = state.lastBackup, b = window.notasCopiaCompleta ? notasCopiaCompleta() : null; return b && (!a || b > a) ? { d: b, full: true } : a ? { d: a, full: false } : null; }
 function xtApi(){
   return { st: () => state, G, save, render, esc, fmtDate, critNum, modalOpen, modalClose, ask, tell, download, bar: evalBar,
     today: () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10),

@@ -406,6 +406,8 @@ window.notasStore = {
     return null;
   },
   /* Perfil: preferencias de aspecto, datos del docente (informes) y aviso de actividad (cierre por inactividad). */
+  /* Fecha de la última copia completa (Perfil): los cursos la cuentan como copia de seguridad. */
+  copiaCompleta: () => (indice && indice.ultimaCompleta) || null,
   prefs: () => perfil ? perfil.prefs : null,
   docente: () => perfil ? perfil.docente : null,
   logo: () => perfil ? perfil.logo || null : null,
@@ -791,7 +793,10 @@ async function copiaCompleta() {
 const bkMsg = (t, ok) => { $('pBkMsg').className = ok ? 'okm' : 'msg'; $('pBkMsg').textContent = t; };
 $('pBackup').addEventListener('click', async () => {
   $('pBackup').disabled = true; bkMsg('');
-  try { descargar(`copia_completa_APP_Notas_${sello()}.json`, JSON.stringify(await copiaCompleta())); bkMsg('Copia descargada (carpeta Descargas).', true); }
+  try {
+    descargar(`copia_completa_APP_Notas_${sello()}.json`, JSON.stringify(await copiaCompleta())); bkMsg('Copia descargada (carpeta Descargas).', true);
+    indice.ultimaCompleta = new Date().toISOString(); saveIndex().catch(e => console.error(e));   // para el aviso «última copia» de cada curso
+  }
   catch (err) { console.error(err); bkMsg('No se ha podido preparar la copia. Comprueba la conexión.'); }
   finally { $('pBackup').disabled = false; }
 });
@@ -828,7 +833,7 @@ $('pRestore').addEventListener('click', async e => {
     descargar(`copia_completa_APP_Notas_antes_de_restaurar_${sello()}.json`, JSON.stringify(await copiaCompleta()));
     $('frame').removeAttribute('src'); delete $('frame').dataset.c;   // que ningún curso abierto guarde encima
     for (const y of o.indice.years) for (const c of y.courses) { const d = o.cursos[c.id]; if (d) await notasStore.set(c.id, DOC_PATH[c.engine], d.data); }
-    indice = { v: 1, years: o.indice.years }; await saveIndex();
+    indice = { v: 1, years: o.indice.years, ultimaCompleta: o.fecha || null }; await saveIndex();
     if (o.perfil) {
       perfil.docente = Object.assign({ nombre: '', centro: '', dpto: '', esp: '', atencion: '', direccion: '' }, o.perfil.docente || {});
       perfil.prefs = Object.assign({}, PREFS0, o.perfil.prefs || {});

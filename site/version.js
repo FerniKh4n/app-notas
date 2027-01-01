@@ -1,8 +1,11 @@
 /* Versión de APP Notas y novedades. Al publicar un cambio: subir el número y añadir una entrada arriba. */
 window.APP_VERSION = {
-  v: '2.1.1',
+  v: '2.1.2',
   fecha: '2027-01-01',
   novedades: [
+    { v: '2.1.2', fecha: '2027-01-01', cambios: [
+      'Copia de seguridad: la copia completa (Perfil) ya cuenta en cada curso. El aviso «Tu última copia de seguridad es de hace… días» y Ajustes usan la más reciente entre la copia del curso y la copia completa. Cuenta a partir de la próxima copia completa que descargues.'
+    ] },
     { v: '2.1.1', fecha: '2027-01-01', cambios: [
       'Nueva pestaña «Calendario» (antes estaba dentro de Productos). Vista de mes, como un calendario de pared, y vista por semanas. Cada producto sale en su día con el color de su estado (próximo, sin corregir, a medias, corregido); al pulsarlo vas a registrar sus notas. También marca hoy, el comienzo de cada evaluación (fechas de Ajustes) y los días en que se juntan pruebas escritas.'
     ] },
