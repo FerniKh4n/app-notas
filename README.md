@@ -101,6 +101,27 @@ sin librerías) o en `.odt` editable (Word / LibreOffice). Los descriptores oper
 criterio en los currículos de Canarias; en «no superados», solo los de los criterios suspendidos). En la pestaña
 Criterios se pueden sustituir por competencia (`state.riDesc`); el resto se guarda en el grupo (`g.recInf`).
 
+## Mejoras del 2.º trimestre (versión 2.1)
+
+Están en `site/extras.js` (`window.EXTRAS`), común a los tres cursos. Cada curso le pasa sus funciones con
+`xtApi()` (cálculo de notas, guardado, diálogos…) y lo engancha en sus pantallas; las acciones y cambios empiezan por `xt`.
+
+- **Recuperaciones** (pestaña): seguimiento del alumnado con una evaluación suspensa. Se guarda en `g.recup[evaluación][alumno]`
+  = `{ ent, entF, prueba, est, obs }`; `est` = `si` / `no` / vacío (pendiente). En Bachillerato puede crear el producto
+  de categoría «Recuperación» con los criterios no superados.
+- **Cerrar una evaluación** (Resumen): `g.cierres[evaluación]` = `{ fecha, cum, notas: { alumno: nota } }`. El Resumen marca con ⚠
+  las calificaciones que cambian después, y el Registro avisa si el producto es de una evaluación cerrada.
+- **Alerta temprana** (Resumen): calificación suspensa, 2 o más criterios por debajo del suficiente o 2 o más entregas pendientes.
+- **Notas para Pincel Ekade** (Resumen): lista en orden alfabético con la calificación, para copiar.
+- **Registro rápido (móvil)** (Registro): un alumno/a cada vez con botones grandes.
+- **Fechas de cada evaluación** (Ajustes): `state.evalIni = { 2: fecha, 3: fecha }`; la evaluación de un producto sale de su fecha.
+- **Análisis de resultados** (Informes): también en PDF; la valoración se guarda en `g.anaObs[evaluación]`.
+- **Ficha del alumno/a**: evolución (gráfica y criterios por evaluación) y atención a la diversidad (`div`, `dnote`, `brecha`,
+  `adap`; las dos últimas rellenan el informe de suspenso).
+- **Hoja de registro** (Productos → Hoja) en PDF y **Calendario** de productos por semanas.
+
+Los PDF nuevos usan `RECUP.mkPdf` (en `informe-recup.js`): texto y tablas, sin librerías.
+
 ## Probar en local
 
 ```powershell

@@ -1,8 +1,19 @@
 /* Versión de APP Notas y novedades. Al publicar un cambio: subir el número y añadir una entrada arriba. */
 window.APP_VERSION = {
-  v: '2.0.12',
-  fecha: '2026-12-16',
+  v: '2.1',
+  fecha: '2027-01-01',
   novedades: [
+    { v: '2.1', fecha: '2027-01-01', cambios: [
+      'Nueva pestaña «Recuperaciones»: seguimiento del alumnado que suspendió una evaluación (entrega de resúmenes y ejercicios, nota de la prueba escrita y si la recupera). «Recuperada» sale en el Resumen y en el informe para familias.',
+      'Cerrar una evaluación (en el Resumen): guarda las calificaciones entregadas en Pincel Ekade y marca con ⚠ las que cambien después. Al registrar notas de una evaluación cerrada, la app lo avisa.',
+      'Alerta temprana en el Resumen: quién va mal en la evaluación (calificación suspensa, 2 o más criterios por debajo o 2 o más entregas pendientes).',
+      'Botón «Notas para Pincel Ekade»: la lista en orden alfabético con la calificación, para copiar y pegar.',
+      'Registro rápido (móvil), en el Registro: un alumno/a cada vez con botones grandes.',
+      'Fechas de cada evaluación (en Ajustes): al crear un producto la evaluación se elige sola según su fecha, y la app pregunta si eliges otra.',
+      'Informes → «Análisis de resultados»: aprobados, distribución de calificaciones, criterios con peores resultados y comparación entre grupos, con valoración propia. Se descarga en PDF.',
+      'Ficha de cada alumno/a (Alumnado → Ficha, o desde su nombre en el Resumen): gráfica de su evolución, nota de cada criterio en cada evaluación y datos de atención a la diversidad. La brecha y las adaptaciones se ponen solas en el informe de suspenso.',
+      'Productos: botón «Hoja» para descargar en PDF una hoja con la lista de clase y los criterios, para apuntar a mano; y vista «Calendario» por semanas, con avisos si se juntan pruebas y qué queda sin corregir.'
+    ] },
     { v: '2.0.12', fecha: '2026-12-16', cambios: [
       'Informe de suspenso: con «Alumnado suspenso» en el desplegable, «Descargar PDF» descarga un PDF por alumno/a, con su nombre en el archivo (informe_suspenso_Nombre_Apellidos_grupo_1evaluacion.pdf). Si el navegador pregunta si permites descargar varios archivos, acepta.'
     ] },

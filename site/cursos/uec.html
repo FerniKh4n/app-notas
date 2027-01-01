@@ -120,6 +120,7 @@ td.tiecell{white-space:nowrap;text-align:left;padding:3px 6px}
 <script src="../claude-shim.js?v=__BUILD__"></script>
 <script src="../descriptores.js?v=__BUILD__"></script>
 <script src="../informe-recup.js?v=__BUILD__"></script>
+<script src="../extras.js?v=__BUILD__"></script>
 </head>
 <body>
 <header class="top noprint">
@@ -498,7 +499,7 @@ function normalizeState(){
 /* ============================================================
    INTERFAZ
    ============================================================ */
-const TABS = [['resumen','Resumen'],['registro','Registro'],['entregas','Entregas'],['cobertura','Cobertura'],['informes','Informes'],['cuaderno','Cuaderno del profesor'],['instrumentos','Productos'],['criterios','Criterios'],['alumnado','Alumnado'],['datos','Ajustes']];
+const TABS = [['resumen','Resumen'],['registro','Registro'],['entregas','Entregas'],['cobertura','Cobertura'],['informes','Informes'],['recuperaciones','Recuperaciones'],['cuaderno','Cuaderno del profesor'],['instrumentos','Productos'],['criterios','Criterios'],['alumnado','Alumnado'],['datos','Ajustes']];
 const $ = id => document.getElementById(id);
 const CAN_PRINT = true;
 function fmtDate(d){ if (!d) return '—'; const [y,m,dd] = d.split('-'); return `${dd}/${m}/${y.slice(2)}`; }
@@ -552,7 +553,7 @@ function render(){
   normalizeState(); applyColors();
   renderHeader(); renderBanner();
   const g = G(), v = $('view'), t = state.ui.tab;
-  const views = { resumen: viewResumen, registro: viewRegistro, entregas: viewEntregas, cobertura: viewCobertura, informes: viewInformes, cuaderno: viewCuaderno, instrumentos: viewInstrumentos, criterios: viewCriterios, alumnado: viewAlumnado, datos: viewDatos };
+  const views = { recuperaciones: gg => (window.EXTRAS ? EXTRAS.viewRecup(xtApi(), gg) : ''), resumen: viewResumen, registro: viewRegistro, entregas: viewEntregas, cobertura: viewCobertura, informes: viewInformes, cuaderno: viewCuaderno, instrumentos: viewInstrumentos, criterios: viewCriterios, alumnado: viewAlumnado, datos: viewDatos };
   v.innerHTML = (views[t] || viewResumen)(g);
   v.insertAdjacentHTML('beforeend', `<div class="foot noprint">Calificadores cualitativos (IN, SU, BI, NT, SB). Sin notas numéricas, medias ni ponderaciones de productos. Todos los criterios pesan igual (Instrucción de evaluación y calificación 2026/27, Segunda). La tarea, la actitud y la puntualidad no se califican.</div>`);
 }
@@ -615,10 +616,11 @@ function viewResumen(g){
    ${CAN_PRINT ? '<button class="b" data-act="print">Imprimir / PDF</button>' : ''}
   </div></div></div>`;
   if (!g.students.length) return h + `<div class="card empty">Este grupo no tiene alumnado. Añádelo en la pestaña Alumnado.</div>`;
+  if (window.EXTRAS) h += EXTRAS.resumenTop(xtApi(), g);
   if (!crits.length) return h + `<div class="card empty">Aún no hay niveles registrados en esta evaluación. Ve a la pestaña Registro para empezar.</div>`;
   h += `<div class="scroll"><table><thead><tr><th class="l stick">Alumno/a</th>${crits.map(c => `<th title="${esc(c.desc)}">CE ${esc(c.code)}</th>`).join('')}<th>${g.minEv ? 'Criterios que cuentan' : 'Criterios con nivel'}</th>${LV.map(l => `<th>${l}</th>`).join('')}<th>Calificación</th>${g.minAprob ? `<th title="Criterios superados de los trabajados (mínimo ${g.minAprob} %)">Superados<br><span style="font-weight:400;font-size:11px">mín. ${g.minAprob} %</span></th>` : ''}${anyTie ? '<th>Desempate</th>' : ''}</tr></thead><tbody>`;
   rows.forEach(r => {
-    h += `<tr><td class="l stick"><a href="#" data-act="detS" data-s="${r.st.id}" style="color:inherit;text-decoration:none;font-weight:700">${esc(r.st.name)}</a></td>`;
+    h += `<tr><td class="l stick"><a href="#" data-act="detS" data-s="${r.st.id}" style="color:inherit;text-decoration:none;font-weight:700">${esc(r.st.name)}</a>${window.EXTRAS ? EXTRAS.marcas(xtApi(), g, r.st, u.period) : ''}</td>`;
     crits.forEach(c => { const pc = r.per[c.code], l = pc.level; const nc = l && !pc.counted; h += `<td class="lvcell ${l?'lv-'+l:''}${nc?' nocount':''}" ${nc?`title="Solo ${pc.evs.length} evidencia: no cuenta para la nota (hacen falta ${g.minEv})" `:pc.np?'title="No presentado: cuenta como IN" ':''}${l?`data-act="det" data-s="${r.st.id}" data-c="${esc(c.code)}"`:''}>${l}${pc.np?'<sup style="font-size:9px;font-weight:600"> NP</sup>':''}${nc?'<sup style="font-size:9px;font-weight:600"> ×</sup>':''}</td>`; });
     h += `<td>${r.n}</td>${LV.map(l => `<td>${r.counts[l] || ''}</td>`).join('')}<td class="lvcell ${r.final?'lv-'+r.final:''}" style="min-width:120px">${r.final ? LVNAME[r.final] : '—'}</td>${g.minAprob ? minCell(r) : ''}${anyTie ? `<td class="tiecell">${tieBox(r)}</td>` : ''}</tr>`;
   });
@@ -647,6 +649,7 @@ function detailStudent(sid){
   else h += `<table style="width:100%"><thead><tr><th>CE</th><th class="l">Evidencias (por fecha)</th><th>Nivel</th></tr></thead><tbody>${crits.map(c => {
     const per = rows.per[c.code], s = sortEv(per.evs);
     return `<tr><td><b>${esc(c.code)}</b></td><td class="l">${s.map(e => `<span title="${esc(e.ins.name)} · ${fmtDate(e.date)}">${chip(e.raw||e.lv)}</span>`).join(' ')}</td><td class="lvcell lv-${per.level}">${per.level}</td></tr>`; }).join('')}</tbody></table>`;
+  if (window.EXTRAS) h += EXTRAS.fichaBtn(sid);
   modalOpen(h);
 }
 
@@ -679,11 +682,12 @@ function viewRegistro(g){
     <label class="f">Producto<select data-chg="inst" style="min-width:340px">${Object.entries(byCat).map(([c, list]) => `<optgroup label="${esc(c)}">${list.map(i => `<option value="${i.id}" ${i.id===ins.id?'selected':''}>${esc(i.name)}${i.date?' · '+fmtDate(i.date):''}</option>`).join('')}</optgroup>`).join('')}</select></label>
     <div><div class="muted" style="font-size:12px">Evaluación ${ins.period}.ª · ${fmtDate(ins.date)}${sa ? ' · ' + esc(sa.name) : ''}${ins.nap ? ` · ${ins.nap} apartados por criterio` : ''}${ins.counts===false?' · <b>no cuenta</b>':''}</div><div>${ins.ces.length ? [...ins.ces].sort((a,b)=>critNum(a)-critNum(b)).map(c => `<span class="tag">CE ${esc(c)}</span>`).join('') : '<span class="tag warn">Sin criterios: edítalo en Productos</span>'}</div></div>
     <label class="f">Registrar con<select data-chg="regMode"><option value="select" ${state.ui.regMode !== 'btn' ? 'selected' : ''}>Desplegable</option><option value="btn" ${state.ui.regMode === 'btn' ? 'selected' : ''}>Botones (clic y teclado)</option></select></label>
-    <div style="flex:1"></div><button class="b sec" data-act="instEdit" data-i="${ins.id}">Editar producto</button></div>
+    <div style="flex:1"></div>${window.EXTRAS ? EXTRAS.quickBtn(xtApi()) : ''}<button class="b sec" data-act="instEdit" data-i="${ins.id}">Editar producto</button></div>
     <div class="leg">${LV.map((l,i) => `<span class="chip lv-${l}">${i+1} · ${l} ${LVNAME[l]}</span>`).join('')}<span class="chip lv-NP" title="No presentado: se registra como NP y cuenta como IN en el Resumen">6 · NP No presentado (= IN)</span></div>
     ${ins.nap ? `<p class="muted" style="margin:0;font-size:12px">Apartados: marca el nivel de cada apartado y el nivel del criterio sale solo (el más repetido; si hay empate, el mayor). Si aparece <b style="color:#B26A00">?</b> hay tantos niveles distintos que lo decides tú con la rúbrica: elige tú el nivel en la casilla «Nivel». Si cambias un apartado, el criterio vuelve a calcularse solo.</p>` : ''}</div>`;
   if (!g.students.length) return h + `<div class="card empty">Este grupo no tiene alumnado.</div>`;
   if (!ins.ces.length) return h;
+  if (window.EXTRAS) { h += EXTRAS.registroAviso(xtApi(), g, ins); if (state.ui.xtQuick) return h + EXTRAS.quickView(xtApi(), g, ins); }
   const ces = [...ins.ces].sort((a,b) => critNum(a) - critNum(b)), nap = ins.nap || 0, selMode = state.ui.regMode !== 'btn';
   h += `<div class="scroll"><table id="grid"><thead><tr><th rowspan="${nap?2:1}">Nº</th><th class="l stick" rowspan="${nap?2:1}">Alumno/a</th>`;
   ces.forEach(c => {
@@ -875,7 +879,7 @@ function recOf(g, sid, p){ return ((g.recs || {})[sid] || {})[p] || ''; }
 function repExtra(g, r, file){
   const u = state.ui, sid = r.st.id;
   let h = minNota(r) + `<h3>Evolución durante el curso</h3><table style="width:auto"><thead><tr>${[1,2,3].map(p => `<th>${perName(p)} evaluación</th>`).join('')}</tr></thead><tbody><tr>${[1,2,3].map(p => {
-    const x = p <= u.period ? repPer(g, p).get(sid) : null, v = x ? REP_FMT(x.final) : '';
+    const x = p <= u.period ? repPer(g, p).get(sid) : null, v = x ? REP_FMT(x.final) + (window.EXTRAS ? EXTRAS.recTag(g, sid, p) : '') : '';
     return `<td style="min-width:110px">${v || '<span class="muted">—</span>'}</td>`; }).join('')}</tr></tbody></table>`;
   const low = critRows(g, r).filter(c => REP_LOW(r.per[c.code].level)), rec = recOf(g, sid, u.period);
   h += '<h3>Qué tiene que reforzar</h3>';
@@ -915,7 +919,7 @@ function reportBlock(g, r, opt, file){
 function recupCur(){ return 'tyd1'; }   // currículo del curso, para los descriptores operativos
 function recupCtx(g){
   const u = state.ui, rows = summary(g, u.period, u.cum, g.proc);
-  return { st: state, g, cur: recupCur(), period: u.period, bar: evalBar, rows: rows.map(r => ({ sid: r.st.id, name: r.st.name,
+  return { st: state, g, cur: recupCur(), period: u.period, bar: evalBar, rows: rows.map(r => ({ sid: r.st.id, name: r.st.name, brecha: r.st.brecha || '', neae: r.st.adap || '',
     final: r.final || '', fail: REP_LOW(r.final), minTxt: r.minFail && r.minInfo ? `No alcanza el mínimo de criterios superados: ${r.minInfo.ok} de ${r.minInfo.n} (${r.minInfo.pct} %); se exige al menos el ${r.minInfo.need} %.` : '',
     crits: critRows(g, r).map(c => { const l = r.per[c.code].level; return { code: c.code, desc: c.desc, nota: l, low: REP_LOW(l) }; }) })) };
 }
@@ -926,6 +930,7 @@ function viewInformes(g){
   const sel = u.repSid !== 'all' && rows.some(r => r.st.id === u.repSid) ? u.repSid : 'all';
   const list = sel === 'all' ? rows : rows.filter(r => r.st.id === sel);
   if (u.repTipo === 'rec' && window.RECUP) return RECUP.tipoSel('rec') + RECUP.view(recupCtx(g));
+  if (u.repTipo === 'ana' && window.RECUP && window.EXTRAS) return RECUP.tipoSel('ana') + EXTRAS.analisis(xtApi(), g);
   let h = (window.RECUP ? RECUP.tipoSel('fam') : '') + `<div class="noprint"><h2>Informes para familias</h2><p class="hint">Un informe por alumno/a con la calificación, el nivel de cada criterio (con el desglose, en pequeño, del nivel de cada producto) y un comentario. <b>No incluye</b> las notas privadas ni las marcas de atención a la diversidad.</p></div>`;
   h += evalBar(`<label class="f">Alumno/a<select data-chg="repSid"><option value="all">Todo el grupo (${rows.length})</option>${rows.map(r => `<option value="${r.st.id}" ${r.st.id===sel?'selected':''}>${esc(r.st.name)}</option>`).join('')}</select></label>
    <label class="f" style="flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--txt)"><input type="checkbox" data-chg="repRub" ${u.repRub?'checked':''}> Incluir el descriptor de la rúbrica</label>
@@ -1018,6 +1023,7 @@ function viewSA(g){
 /* ------------------------ INSTRUMENTOS ------------------------ */
 function viewInstrumentos(g){
   let h = `<div class="row"><div><h2>Productos</h2><p class="hint">Lo que hace o entrega el alumnado (examen, proyecto, exposición…) y que sirve de evidencia. Cada producto tiene su categoría, su fecha, la evaluación a la que pertenece, la SA, los criterios (CE) que evidencia y los instrumentos de evaluación con los que se valora (rúbrica, lista de control…).</p></div><div style="flex:1"></div><button class="b" data-act="instNew">+ Nuevo producto</button></div>`;
+  if (window.EXTRAS) { h += EXTRAS.prodToggle(xtApi()); if (state.ui.xtProd === 'cal') return h + EXTRAS.calendario(xtApi(), g); }
   if (!g.instruments.length) return h + `<div class="card empty">Todavía no hay productos.</div>`;
   const cats = [...new Set([...CATS, ...g.instruments.map(i => i.cat || 'Sin categoría')])].filter(c => g.instruments.some(i => (i.cat || 'Sin categoría') === c));
   cats.forEach(cat => {
@@ -1025,7 +1031,7 @@ function viewInstrumentos(g){
     g.instruments.filter(i => (i.cat || 'Sin categoría') === cat).forEach(i => {
       const filled = Object.values(i.levels).reduce((n, m) => n + Object.keys(m).length, 0), total = g.students.length * i.ces.length, sa = g.sas.find(s => s.id === i.sa);
       h += `<tr><td class="l"><b>${esc(i.name)}</b>${i.counts===false?' <span class="tag warn">no cuenta</span>':''}${sa ? ` <span class="tag">${esc(sa.name)}</span>` : ''}${i.nap ? ` <span class="tag">${i.nap} apartados</span>` : ''}${(i.iev || []).length ? `<div style="font-size:11px;color:#5B6678;margin-top:2px">Instrumentos: ${esc(ievTxt(i))}</div>` : ''}</td><td>${fmtDate(i.date)}</td><td>${i.period}.ª</td><td class="l">${[...i.ces].sort((a,b)=>critNum(a)-critNum(b)).map(c => `<span class="tag">${esc(c)}</span>`).join('') || '<span class="tag warn">sin CE</span>'}</td><td>${filled}/${total}</td>
-      <td style="white-space:nowrap"><button class="b sm" data-act="instGo" data-i="${i.id}">Registrar</button> <button class="b sec sm" data-act="instEdit" data-i="${i.id}">Editar</button> <button class="b sec sm" data-act="instDup" data-i="${i.id}">Duplicar</button> <button class="b dan sm" data-act="instDel" data-i="${i.id}">Borrar</button></td></tr>`;
+      <td style="white-space:nowrap"><button class="b sm" data-act="instGo" data-i="${i.id}">Registrar</button> <button class="b sec sm" data-act="instEdit" data-i="${i.id}">Editar</button> <button class="b sec sm" data-act="instDup" data-i="${i.id}">Duplicar</button> <button class="b sec sm" data-act="xtHoja" data-i="${i.id}" title="Hoja con la lista de clase para apuntar a mano (PDF)">Hoja</button> <button class="b dan sm" data-act="instDel" data-i="${i.id}">Borrar</button></td></tr>`;
     });
     h += `</tbody></table></div>`;
   });
@@ -1045,7 +1051,7 @@ function ievRead(){
   return [...new Set(v)];
 }
 function instForm(id){
-  const g = G(); const ins = id ? g.instruments.find(i => i.id === id) : { name:'', cat: CATS[0], date: '', period: state.ui.period, ces: [], counts: true, sa: '', nap: 0 };
+  const g = G(); const ins = id ? g.instruments.find(i => i.id === id) : { name:'', cat: CATS[0], date: '', period: (window.EXTRAS && EXTRAS.periodoHoy(xtApi())) || state.ui.period, ces: [], counts: true, sa: '', nap: 0 };
   const crits = [...g.criteria].sort((a,b) => critNum(a.code) - critNum(b.code));
   modalOpen(`<h2>${id ? 'Editar producto' : 'Nuevo producto'}</h2>
   <div class="row"><label class="f" style="flex:1;min-width:260px">Nombre<input type="text" id="f_name" value="${esc(ins.name)}" placeholder="Ej.: PE 3. Polinomios"></label>
@@ -1065,6 +1071,7 @@ async function instSave(id){
   if (!name) { await tell('Escribe un nombre para el producto.'); return; }
   const ces = [...document.querySelectorAll('input[name=f_ce]:checked')].map(x => x.value);
   const data = { name, cat: $('f_cat').value.trim() || 'Sin categoría', date: $('f_date').value, period: Number($('f_period').value), ces, counts: $('f_counts').checked, iev: ievRead(), sa: $('f_sa').value, nap: Number($('f_nap').value) };
+  if (window.EXTRAS && !(await EXTRAS.checkPeriodo(xtApi(), data))) return;
   if (id) {
     const ins = g.instruments.find(i => i.id === id);
     if (ins.nap !== data.nap && Object.keys(ins.parts || {}).length) {
@@ -1097,7 +1104,7 @@ function viewAlumnado(g){
   g.students.forEach((s, i) => { h += `<tr><td>${i+1}</td><td class="l"><input type="text" style="width:100%" data-chg="stName" data-s="${s.id}" value="${esc(s.name)}"></td><td><input type="text" style="width:60px;text-align:center" data-chg="stTeam" data-s="${s.id}" value="${esc(s.team)}"></td>
     <td><select data-chg="stDiv" data-s="${s.id}"><option value="">—</option>${DIVS.map(d => `<option ${d===s.div?'selected':''}>${d}</option>`).join('')}</select></td>
     <td class="l"><input type="text" style="width:100%;min-width:200px" data-chg="stNote" data-s="${s.id}" value="${esc(s.dnote)}" placeholder="Medidas, observaciones…"></td>
-    <td><button class="b dan sm" data-act="stDel" data-s="${s.id}">Quitar</button></td></tr>`; });
+    <td style="white-space:nowrap"><button class="b sec sm" data-act="xtFicha" data-s="${s.id}">Ficha</button> <button class="b dan sm" data-act="stDel" data-s="${s.id}">Quitar</button></td></tr>`; });
   return h + `</tbody></table></div>`;
 }
 
@@ -1109,6 +1116,7 @@ function viewDatos(g){
     : `Todo lo que escribes se guarda <b>en este navegador, en este ordenador</b>. No se envía a ningún servidor. Si borras los datos del navegador, cambias de equipo o de navegador, los perderías: por eso conviene descargar una copia de vez en cuando.`;
   return `<h2>Ajustes y copias de seguridad</h2>
   ${colorCard()}
+  ${window.EXTRAS ? EXTRAS.fechasCard(xtApi()) : ''}
   <div class="card"><h3 style="margin-top:0">Copia de seguridad</h3><p>${where}</p>
   <p class="muted">Última copia de seguridad: ${lb}</p>
   <div class="row"><button class="b" data-act="export">Descargar copia de seguridad (.json)</button>
@@ -1194,12 +1202,25 @@ function exportCSV(){
   return download(`resumen_${g.name.replace(/[^\w]+/g,'_')}_${u.period}evaluacion.csv`, '﻿' + lines.join('\r\n'), 'text/csv;charset=utf-8');
 }
 
+/* ------------------------ MEJORAS 2.1 (extras.js) ------------------------ */
+/* Lo que necesita de este curso el módulo común: cálculo de notas, guardado, diálogos… */
+function xtApi(){
+  return { st: () => state, G, save, render, esc, fmtDate, critNum, modalOpen, modalClose, ask, tell, download, bar: evalBar,
+    today: () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10),
+    sum: (gg, p, cum) => summary(gg, p, cum, gg.proc),
+    fmt: v => v || '', band: v => v, low: REP_LOW, val: s => s || '',
+    num: v => ({ IN: 1, SU: 2, BI: 3, NT: 4, SB: 5, NP: 1 })[v] || 0, min: 1, max: 5, numeric: false, scale: REGV, recCat: '',
+    color: b => b === 'NP' ? '#DDE1E8' : ((state.colors || {})[b] || '#DDE1E8'),
+    entState, setLevel: (i, s, c, v) => setLevel(i, s, c, v, null, true), mkIns, instForm, divs: DIVS };
+}
+
 /* ------------------------ eventos ------------------------ */
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-act]'); if (!t) return;
   const a = t.dataset.act, g = G();
   if (a === 'detS' || a === 'det') e.preventDefault();
   if (window.RECUP && a.slice(0, 2) === 'ri') { await RECUP.onAct(a, t, recupCtx(g), { save, render, download, tell }); return; }
+  if (window.EXTRAS && a.slice(0, 2) === 'xt') { e.preventDefault(); await EXTRAS.onAct(a, t, xtApi()); return; }
   switch (a) {
     case 'theme': state.colors = Object.assign({}, THEMES[Number(t.dataset.i)][1]); save(); render(); break;
     case 'color': state.colors[t.dataset.l] = t.dataset.v; save(); render(); break;
@@ -1329,10 +1350,12 @@ document.addEventListener('click', async e => {
 document.addEventListener('change', async e => {
   const t = e.target;
   if (t.id === 'groupSel') { state.ui.groupId = t.value; save(); render(); return; }
+  if (t.id === 'f_date' && window.EXTRAS) { EXTRAS.fechaProducto(xtApi(), t); return; }
   const k = t.dataset.chg; if (!k) return;
   const g = G();
-  if (k === 'repTipo') { state.ui.repTipo = t.value === 'rec' ? 'rec' : 'fam'; save(); render(); return; }
+  if (k === 'repTipo') { state.ui.repTipo = ['rec', 'ana'].includes(t.value) ? t.value : 'fam'; save(); render(); return; }
   if (window.RECUP && k.slice(0, 2) === 'ri') { const rr = RECUP.onChange(state, g, t, state.ui.period); if (rr) { save(); if (rr > 1) render(); } return; }
+  if (window.EXTRAS && k.slice(0, 2) === 'xt') { await EXTRAS.onChange(k, t, xtApi()); return; }
   switch (k) {
     case 'regMode': state.ui.regMode = t.value; save(); render(); break;
     case 'cellsel': { const ins = g.instruments.find(i => i.id === state.ui.instId); setLevel(ins.id, t.dataset.s, t.dataset.c, t.value, t, true); break; }

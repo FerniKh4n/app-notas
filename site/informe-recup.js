@@ -86,7 +86,7 @@
     return {
       anio: anioAc(), p, materia: d.materia || ctx.g.subject || '', docente: doc.nombre || '', grupo: d.grupo || ctx.g.name || '', tutor: d.tutor || '',
       alumno: r.name, final: r.final || '', ev: grp(r.crits), ns: grp(r.crits.filter(c => c.low)),
-      brecha: s.brecha || '', neae: s.neae || '', obs: s.obs || '', cierre: d.cierre[p] != null ? d.cierre[p] : cierreDef(p),
+      brecha: s.brecha || r.brecha || '', neae: s.neae || r.neae || '',   // por defecto, lo de la ficha del alumno/a obs: s.obs || '', cierre: d.cierre[p] != null ? d.cierre[p] : cierreDef(p),
       fecha: d.fecha[p] || hoyISO(), localidad: d.localidad || locDef(doc.direccion), dir: doc.direccion || ''
     };
   }
@@ -343,6 +343,70 @@
     return new Blob(parts, { type: 'application/pdf' });
   }
 
+  /* ---------- PDF sencillo para otros documentos (análisis de resultados, hoja de registro) ----------
+     Texto y tablas con celdas de color. o: { landscape, head (texto pequeño arriba de cada página) }.
+     K.pageHook: función que se llama al empezar cada página nueva (p. ej. para repetir la cabecera de una tabla). */
+  function mkPdf(o) {
+    o = o || {};
+    const CM = 72 / 2.54, land = !!o.landscape, PW = land ? 841.89 : 595.28, PH = land ? 595.28 : 841.89, ML = 1.5 * CM, TOP = 1.6 * CM, BOT = PH - 1.6 * CM;
+    const f = n => String(Math.round(n * 100) / 100), LH = s => s * 1.2;
+    const rgb = hex => { const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || ''); return m ? [1, 2, 3].map(i => f(parseInt(m[i], 16) / 255)).join(' ') : null; };
+    const pages = []; let ops = null;
+    const K = { CM, PW, PH, ML, CW: PW - 2 * ML, y: 0, txtW, wrap, pageHook: null };
+    K.text = (x, yTop, t, size, b) => ops.push(`BT /${b ? 'F2' : 'F1'} ${f(size)} Tf ${f(x)} ${f(PH - yTop - size * 0.93)} Td (${pdfStr(t)}) Tj ET`);
+    K.rect = (x, yTop, w, h, fill) => { const c = fill && rgb(fill); ops.push(c ? `${c} rg ${f(x)} ${f(PH - yTop - h)} ${f(w)} ${f(h)} re f 0 g` : `0.5 w ${f(x)} ${f(PH - yTop - h)} ${f(w)} ${f(h)} re S`); };
+    K.page = () => { ops = []; pages.push(ops); K.y = TOP; if (o.head) K.text(ML, TOP - 0.75 * CM, o.head, 7.5, false); if (K.pageHook) K.pageHook(); };
+    K.need = h => { if (K.y + h > BOT) K.page(); };
+    K.blank = size => { K.y += LH(size || 10); };
+    K.para = (t, size, b, op) => {
+      op = op || {}; const ind = op.indent || 0;
+      wrap(t, size, b, K.CW - ind).forEach(l => { K.need(LH(size)); const w = txtW(l, size, b), x = op.center ? ML + (K.CW - w) / 2 : ML + ind; if (l) K.text(x, K.y, l, size, b); K.y += LH(size); });
+    };
+    // cells: [{ t, size, b, center, fill, w }]: w en puntos; las celdas sin w se reparten el ancho que sobra.
+    K.row = (cells, minH, pad) => {
+      pad = pad == null ? 3 : pad;
+      const fixed = cells.reduce((a, c) => a + (c.w || 0), 0), nFree = cells.filter(c => !c.w).length, free = nFree ? Math.max(20, (K.CW - fixed) / nFree) : 0;
+      let x = ML;
+      const L = cells.map(c => { const w = c.w || free, size = c.size || 9, lns = wrap(c.t == null ? '' : String(c.t), size, c.b, w - 2 * pad), r = { x, w, lns, size, c, hh: lns.length * LH(size) }; x += w; return r; });
+      const h = Math.max(minH || 0, ...L.map(r => r.hh + 2 * pad));
+      K.need(h);
+      L.forEach(r => {
+        if (r.c.fill) K.rect(r.x, K.y, r.w, h, r.c.fill);
+        K.rect(r.x, K.y, r.w, h);
+        let yy = K.y + (h - r.hh) / 2;
+        r.lns.forEach(l => { if (l) K.text(r.c.center ? r.x + (r.w - txtW(l, r.size, r.c.b)) / 2 : r.x + pad, yy, l, r.size, r.c.b); yy += LH(r.size); });
+      });
+      K.y += h; return h;
+    };
+    K.finish = title => {
+      pages.forEach((p, i) => { if (pages.length > 1) { const t = `Página ${i + 1} de ${pages.length}`; p.push(`BT /F1 7.5 Tf ${f(PW - ML - txtW(t, 7.5, false))} ${f(0.9 * CM)} Td (${pdfStr(t)}) Tj ET`); } });
+      const bytes = t => { const u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i) & 255; return u; };
+      const parts = [], offs = []; let len = 0;
+      const push = p => { const u = typeof p === 'string' ? bytes(p) : p; parts.push(u); len += u.length; };
+      const obj = (n, body) => { offs[n] = len; push(n + ' 0 obj\n'); [].concat(body).forEach(push); push('\nendobj\n'); };
+      const P0 = 5;
+      push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+      obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+      obj(2, `<< /Type /Pages /Kids [${pages.map((_, i) => (P0 + 2 * i) + ' 0 R').join(' ')}] /Count ${pages.length} >>`);
+      obj(3, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+      obj(4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+      const res = '<< /Font << /F1 3 0 R /F2 4 0 R >> >>';
+      pages.forEach((p, i) => {
+        const n = P0 + 2 * i, c = '0 g 0 G\n' + p.join('\n');
+        obj(n, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(PW)} ${f(PH)}] /Resources ${res} /Contents ${n + 1} 0 R >>`);
+        obj(n + 1, [`<< /Length ${c.length} >>\nstream\n`, c, '\nendstream']);
+      });
+      const info = P0 + 2 * pages.length, N = info + 1;
+      obj(info, `<< /Title (${pdfStr(title || 'APP Notas')}) /Producer (APP Notas) >>`);
+      const xref = len;
+      push(`xref\n0 ${N}\n0000000000 65535 f \n` + offs.slice(1, N).map(x => String(x).padStart(10, '0') + ' 00000 n \n').join(''));
+      push(`trailer\n<< /Size ${N} /Root 1 0 R /Info ${info} 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+      return new Blob(parts, { type: 'application/pdf' });
+    };
+    K.page();
+    return K;
+  }
+
   /* ---------- ODT (zip sin comprimir) ---------- */
   const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
   function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
@@ -531,8 +595,8 @@ ${pics.map(p => `<manifest:file-entry manifest:full-path="${p.path}" manifest:me
 <div class="scroll" style="max-height:none"><table style="width:100%"><thead><tr><th>Competencia</th><th class="l">Criterios</th><th class="l">Descriptores operativos</th></tr></thead><tbody>${ces.map(ce => `<tr><td><b>CE ${esc(ce)}</b></td><td class="l">${g.criteria.filter(c => ceOf(c.code) === ce).map(c => esc(c.code)).join(' · ')}</td><td class="l"><input type="text" style="width:100%;min-width:260px" data-chg="riDesc" data-ce="${esc(ce)}" value="${esc(st.riDesc[ce] || '')}" placeholder="${esc(dopDe(cur, g.criteria.filter(c => ceOf(c.code) === ce).map(c => c.code)) || 'CCL1, STEM1, CD2…')}" title="Vacío = los del currículo"></td></tr>`).join('')}</tbody></table></div>`;
   }
   function tipoSel(v) {
-    return `<div class="card noprint" style="padding:10px 16px"><label class="f" style="flex-direction:row;align-items:center;gap:8px">Tipo de informe<select data-chg="repTipo"><option value="fam" ${v !== 'rec' ? 'selected' : ''}>Para familias</option><option value="rec" ${v === 'rec' ? 'selected' : ''}>Suspenso y plan de recuperación</option></select></label></div>`;
+    return `<div class="card noprint" style="padding:10px 16px"><label class="f" style="flex-direction:row;align-items:center;gap:8px">Tipo de informe<select data-chg="repTipo"><option value="fam" ${v !== 'rec' && v !== 'ana' ? 'selected' : ''}>Para familias</option><option value="rec" ${v === 'rec' ? 'selected' : ''}>Suspenso y plan de recuperación</option><option value="ana" ${v === 'ana' ? 'selected' : ''}>Análisis de resultados (departamento)</option></select></label></div>`;
   }
 
-  window.RECUP = { view, pdf, odt, onChange, onAct, descEditor, tipoSel };
+  window.RECUP = { view, pdf, odt, onChange, onAct, descEditor, tipoSel, mkPdf };
 })();
