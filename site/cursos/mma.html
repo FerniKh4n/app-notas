@@ -621,7 +621,7 @@ function normalizeState(){
 /* ============================================================
    INTERFAZ
    ============================================================ */
-const TABS = [['resumen','Resumen'],['registro','Registro'],['entregas','Entregas'],['cuaderno','Cuaderno'],['cobertura','Cobertura'],['informes','Informes'],['recuperaciones','Recuperaciones'],['instrumentos','Productos'],['criterios','Criterios'],['alumnado','Alumnado'],['datos','Ajustes']];
+const TABS = [['resumen','Resumen'],['registro','Registro'],['entregas','Entregas'],['cuaderno','Cuaderno'],['cobertura','Cobertura'],['informes','Informes'],['recuperaciones','Recuperaciones'],['instrumentos','Productos'],['calendario','Calendario'],['criterios','Criterios'],['alumnado','Alumnado'],['datos','Ajustes']];
 const $ = id => document.getElementById(id);
 const CAN_PRINT = true;
 function fmtDate(d){ if (!d) return '—'; const [y,m,dd] = d.split('-'); return `${dd}/${m}/${y.slice(2)}`; }
@@ -677,7 +677,7 @@ function render(){
   if (!TABS.some(x => x[0] === state.ui.tab)) state.ui.tab = 'resumen';
   renderHeader(); renderBanner();
   const g = G(), v = $('view'), t = state.ui.tab;
-  const views = { recuperaciones: gg => (window.EXTRAS ? EXTRAS.viewRecup(xtApi(), gg) : ''), resumen: viewResumen, registro: viewRegistro, entregas: viewEntregas, cuaderno: viewCuaderno, cobertura: viewCobertura, informes: viewInformes,  instrumentos: viewInstrumentos, criterios: viewCriterios, alumnado: viewAlumnado, datos: viewDatos };
+  const views = { recuperaciones: gg => (window.EXTRAS ? EXTRAS.viewRecup(xtApi(), gg) : ''), calendario: gg => (window.EXTRAS ? EXTRAS.viewCal(xtApi(), gg) : ''), resumen: viewResumen, registro: viewRegistro, entregas: viewEntregas, cuaderno: viewCuaderno, cobertura: viewCobertura, informes: viewInformes,  instrumentos: viewInstrumentos, criterios: viewCriterios, alumnado: viewAlumnado, datos: viewDatos };
   v.innerHTML = (views[t] || viewResumen)(g);
   v.insertAdjacentHTML('beforeend', `<div class="foot noprint">Calificadores cualitativos (IN, SU, BI, NT, SB). Sin notas numéricas, medias ni ponderaciones de productos. Todos los criterios pesan igual (Instrucción de evaluación y calificación 2026/27, Segunda).</div>`);
 }
@@ -1181,7 +1181,6 @@ function officialGrader(g, ins, st, si){
 /* ------------------------ INSTRUMENTOS ------------------------ */
 function viewInstrumentos(g){
   let h = `<div class="row"><div><h2>Productos</h2><p class="hint">Lo que hace o entrega el alumnado (examen, proyecto, exposición…) y que sirve de evidencia. Cada producto tiene su categoría, su fecha, la evaluación a la que pertenece, los criterios (CE) que evidencia y los instrumentos de evaluación con los que se valora (rúbrica, lista de control…).</p></div><div style="flex:1"></div><button class="b" data-act="instNew">+ Nuevo producto</button></div>`;
-  if (window.EXTRAS) { h += EXTRAS.prodToggle(xtApi()); if (state.ui.xtProd === 'cal') return h + EXTRAS.calendario(xtApi(), g); }
   if (!g.instruments.length) return h + `<div class="card empty">Todavía no hay productos.</div>`;
   const cats = [...new Set([...CATS, ...g.instruments.map(i => i.cat || 'Sin categoría')])].filter(c => g.instruments.some(i => (i.cat || 'Sin categoría') === c));
   cats.forEach(cat => {

@@ -263,41 +263,81 @@
   }
   const fichaBtn = sid => `<p style="margin-top:10px"><button class="b sec sm" data-act="xtFicha" data-s="${String(sid).replace(/"/g, '&quot;')}">Ver ficha: evolución y atención a la diversidad</button></p>`;
 
-  /* ================= 11 · CALENDARIO DE PRODUCTOS ================= */
-  const prodToggle = api => { const v = api.st().ui.xtProd === 'cal' ? 'cal' : 'lista'; return `<div class="row noprint" style="margin:4px 0 10px;gap:6px"><button class="b ${v === 'lista' ? '' : 'sec'} sm" data-act="xtProdView" data-v="lista">Lista</button><button class="b ${v === 'cal' ? '' : 'sec'} sm" data-act="xtProdView" data-v="cal">Calendario</button></div>`; };
+  /* ================= 11 · CALENDARIO (pestaña) ================= */
   const D0 = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const lunes = s => { const d = D0(s), k = (d.getDay() + 6) % 7; d.setDate(d.getDate() - k); return iso(d); };
   const DIAS = ['lu', 'ma', 'mi', 'ju', 'vi', 'sá', 'do'];
-  function calendario(api, g0) {
-    const u = api.st().ui, e = api.esc, hoy = api.today(), P = Number(u.xtCalP) || 0;
-    const gs = u.xtCalAll ? api.st().groups : [g0];
-    const items = [], sinF = [];
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const EST = { prox: ['Próximo', '#E3ECF9', '#1F3864'], sin: ['Sin corregir', '#FADBD8', '#8A1C12'], medias: ['A medias', '#FFF1C9', '#7A5B00'], ok: ['Corregido', '#DDF2DD', '#1E6B2E'] };
+  function calItems(api, g0) {
+    const u = api.st().ui, P = Number(u.xtCalP) || 0, hoy = api.today(), gs = u.xtCalAll ? api.st().groups : [g0], items = [], sinF = [];
     gs.forEach(g => g.instruments.forEach(ins => {
       if (P && Number(ins.period) !== P) return;
       const filled = Object.values(ins.levels || {}).reduce((n, m) => n + Object.values(m).filter(has).length, 0), total = g.students.length * ins.ces.length;
-      const it = { g, ins, filled, total };
+      const k = ins.date && ins.date > hoy ? 'prox' : !filled ? 'sin' : filled < total ? 'medias' : 'ok';
+      const it = { g, ins, filled, total, k };
       if (ins.date) items.push(it); else sinF.push(it);
     }));
-    let h = `<div class="card noprint"><div class="row" style="align-items:flex-end"><label class="f">Evaluación<select data-chg="xtCalP"><option value="0">Todas</option>${[1, 2, 3].map(p => `<option value="${p}" ${p === P ? 'selected' : ''}>${PN(p)}</option>`).join('')}</select></label>
+    items.sort((x, y) => x.ins.date < y.ins.date ? -1 : x.ins.date > y.ins.date ? 1 : 0);
+    return { gs, items, sinF };
+  }
+  const estTxt = it => it.k === 'medias' ? `A medias (${it.filled}/${it.total})` : EST[it.k][0];
+  // marcas del calendario: hoy y el comienzo de cada evaluación (Ajustes)
+  function hitos(api) { const f = api.st().evalIni || {}, m = {}; [2, 3].forEach(p => { if (f[p]) m[f[p]] = `Empieza la ${PN(p)} evaluación`; }); return m; }
+  function viewCal(api, g0) {
+    const u = api.st().ui, e = api.esc, hoy = api.today(), P = Number(u.xtCalP) || 0, vista = u.xtCalV === 'sem' ? 'sem' : 'mes';
+    let h = `<div class="noprint"><h2>Calendario</h2><p class="hint">Los productos de ${u.xtCalAll ? 'todos tus grupos de este curso' : 'este grupo'} en su fecha, con su estado: <b>próximo</b>, <b>sin corregir</b> (ya pasó la fecha y no tiene ninguna nota), <b>a medias</b> o <b>corregido</b>. Pulsa un producto de este grupo para registrar sus notas. También se marcan hoy y el comienzo de cada evaluación (las fechas de Ajustes).</p></div>
+    <div class="card noprint"><div class="row" style="align-items:flex-end;gap:8px">
+      <div class="row" style="gap:6px"><button class="b ${vista === 'mes' ? '' : 'sec'} sm" data-act="xtCalV" data-v="mes">Mes</button><button class="b ${vista === 'sem' ? '' : 'sec'} sm" data-act="xtCalV" data-v="sem">Semanas</button></div>
+      <label class="f">Evaluación<select data-chg="xtCalP"><option value="0">Todas</option>${[1, 2, 3].map(p => `<option value="${p}" ${p === P ? 'selected' : ''}>${PN(p)}</option>`).join('')}</select></label>
       ${api.st().groups.length > 1 ? `<label class="f" style="${chk}"><input type="checkbox" data-chg="xtCalAll" ${u.xtCalAll ? 'checked' : ''}> Todos los grupos de este curso</label>` : ''}
-      <span class="muted" style="font-size:12px;align-self:center">Por semanas. «Sin corregir»: ya pasó la fecha y no tiene ninguna nota registrada.</span></div></div>`;
-    if (!items.length && !sinF.length) return h + '<div class="card empty">No hay productos.</div>';
-    const est = it => it.ins.date > hoy ? ['Próximo', '#E3ECF9', '#1F3864'] : !it.filled ? ['Sin corregir', '#FADBD8', '#8A1C12'] : it.filled < it.total ? [`A medias (${it.filled}/${it.total})`, '#FFF1C9', '#7A5B00'] : ['Corregido', '#DDF2DD', '#1E6B2E'];
-    const W = new Map();
-    items.sort((a, b) => a.ins.date < b.ins.date ? -1 : a.ins.date > b.ins.date ? 1 : 0).forEach(it => { const k = lunes(it.ins.date); if (!W.has(k)) W.set(k, []); W.get(k).push(it); });
-    const esta = lunes(hoy);
-    W.forEach((L, k) => {
-      const fin = D0(k); fin.setDate(fin.getDate() + 6);
-      const pe = {}; L.forEach(it => { if (/prueba/i.test(it.ins.cat || '')) pe[it.g.id] = (pe[it.g.id] || 0) + 1; });
-      const junt = Object.entries(pe).filter(([, n]) => n > 1).map(([gid, n]) => `⚠ Se juntan ${n} pruebas escritas${gs.length > 1 ? ' de ' + e((gs.find(x => x.id === gid) || {}).name || '') : ''}`);
-      h += `<div class="card" style="margin:8px 0;${k === esta ? 'border:2px solid #1F3864' : ''}"><div class="row" style="align-items:center"><b>Semana del ${api.fmtDate(k)} al ${api.fmtDate(iso(fin))}</b>${k === esta ? ' <span class="tag">esta semana</span>' : ''}${junt.map(t => ` <span class="tag warn">${t}</span>`).join('')}</div>
-        <table style="width:100%;margin-top:6px"><tbody>${L.map(it => { const [t, bg, fg] = est(it), d = D0(it.ins.date);
-          return `<tr><td style="width:80px;white-space:nowrap">${DIAS[(d.getDay() + 6) % 7]} ${api.fmtDate(it.ins.date)}</td><td class="l"><b>${e(it.ins.name)}</b>${gs.length > 1 ? ` <span class="muted">· ${e(it.g.name)}</span>` : ''} <span class="muted" style="font-size:12px">· ${e(it.ins.cat || '')} · ${PN(Number(it.ins.period) || 1)} eval.</span></td><td style="width:150px"><span class="tag" ${tagSt(bg, fg)}>${t}</span></td><td style="width:90px">${it.g === g0 ? `<button class="b sm" data-act="instGo" data-i="${e(it.ins.id)}">Registrar</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>`;
-    });
-    if (sinF.length) h += `<div class="card"><b>Sin fecha</b><div style="margin-top:4px">${sinF.map(it => `<span class="tag">${e(it.ins.name)}${gs.length > 1 ? ' · ' + e(it.g.name) : ''}</span>`).join(' ')}</div></div>`;
+      <div style="flex:1"></div><span style="display:flex;gap:4px;flex-wrap:wrap">${Object.values(EST).map(([t, bg, fg]) => `<span class="tag" ${tagSt(bg, fg)}>${t}</span>`).join('')}</span></div></div>`;
+    const C = calItems(api, g0);
+    h += vista === 'mes' ? calMes(api, g0, C, hoy) : calSemanas(api, g0, C, hoy);
+    if (C.sinF.length) h += `<div class="card"><b>Productos sin fecha</b> <span class="muted" style="font-size:12px">(ponles fecha en Productos → Editar para que salgan en el calendario)</span><div style="margin-top:4px">${C.sinF.map(it => `<span class="tag">${e(it.ins.name)}${C.gs.length > 1 ? ' · ' + e(it.g.name) : ''}</span>`).join(' ')}</div></div>`;
     return h;
   }
+  function calMes(api, g0, C, hoy) {
+    const u = api.st().ui, e = api.esc, mes = /^\d{4}-\d{2}$/.test(u.xtCalM || '') ? u.xtCalM : hoy.slice(0, 7);
+    const [y, m] = mes.split('-').map(Number), ini = new Date(y, m - 1, 1), k0 = (ini.getDay() + 6) % 7, dias = new Date(y, m, 0).getDate();
+    const H = hitos(api), porDia = {}; C.items.forEach(it => { (porDia[it.ins.date] = porDia[it.ins.date] || []).push(it); });
+    const prev = iso(new Date(y, m - 2, 1)).slice(0, 7), next = iso(new Date(y, m, 1)).slice(0, 7);
+    const nMes = C.items.filter(it => it.ins.date.slice(0, 7) === mes).length;
+    let h = `<div class="card"><div class="row" style="align-items:center;gap:8px;margin-bottom:8px"><button class="b sec sm" data-act="xtCalM" data-v="${prev}">← ${MESES[(m + 10) % 12]}</button>
+      <h3 style="margin:0;min-width:170px;text-align:center;text-transform:capitalize">${MESES[m - 1]} ${y}</h3><button class="b sec sm" data-act="xtCalM" data-v="${next}">${MESES[m % 12]} →</button>
+      ${mes !== hoy.slice(0, 7) ? '<button class="b sec sm" data-act="xtCalM" data-v="">Hoy</button>' : ''}<span class="muted" style="font-size:12px">${nMes} producto${nMes === 1 ? '' : 's'} este mes</span></div>
+      <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px">${DIAS.map((d, i) => `<div style="text-align:center;font-size:12px;font-weight:700;color:${i > 4 ? '#8A93A3' : '#1F3864'};padding:2px 0">${d}</div>`).join('')}`;
+    for (let i = 0; i < k0; i++) h += '<div></div>';
+    for (let d = 1; d <= dias; d++) {
+      const f = iso(new Date(y, m - 1, d)), L = porDia[f] || [], fin = ((k0 + d - 1) % 7) > 4, esHoy = f === hoy;
+      const pe = {}; L.forEach(it => { if (/prueba/i.test(it.ins.cat || '')) pe[it.g.id] = (pe[it.g.id] || 0) + 1; });
+      const junt = Object.values(pe).some(n => n > 1);
+      h += `<div style="min-height:82px;border:${esHoy ? '2px solid #1F3864' : '1px solid var(--line,#C9D1E0)'};border-radius:6px;padding:3px 4px;background:${fin ? '#F4F6FA' : 'var(--card,#fff)'};overflow:hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px"><b style="${esHoy ? 'background:#1F3864;color:#fff;border-radius:9px;padding:0 6px' : ''}">${d}</b>${junt ? '<span title="Se juntan varias pruebas escritas el mismo día" style="color:#B3261E">⚠</span>' : ''}</div>
+        ${H[f] ? `<div style="font-size:10.5px;font-weight:700;color:#1E6B2E;margin:1px 0">▶ ${H[f]}</div>` : ''}
+        ${L.map(it => { const [, bg, fg] = EST[it.k], mine = it.g === g0, tt = `${it.ins.name}${C.gs.length > 1 ? ' · ' + it.g.name : ''} · ${it.ins.cat || ''} · ${PN(Number(it.ins.period) || 1)} eval. · ${estTxt(it)}`;
+          return `<div ${mine ? `data-act="instGo" data-i="${e(it.ins.id)}"` : ''} title="${e(tt)}" style="background:${bg};color:${fg};font-size:11px;border-radius:4px;padding:1px 4px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${mine ? 'cursor:pointer' : ''}">${e(it.ins.name)}${C.gs.length > 1 ? ` <span style="opacity:.75">· ${e(it.g.name)}</span>` : ''}</div>`; }).join('')}</div>`;
+    }
+    return h + '</div></div>';
+  }
+  function calSemanas(api, g0, C, hoy) {
+    const e = api.esc, H = hitos(api);
+    if (!C.items.length) return '<div class="card empty">No hay productos con fecha.</div>';
+    const W = new Map(); C.items.forEach(it => { const k = lunes(it.ins.date); if (!W.has(k)) W.set(k, []); W.get(k).push(it); });
+    const esta = lunes(hoy); let h = '';
+    W.forEach((L, k) => {
+      const fin = D0(k); fin.setDate(fin.getDate() + 6); const kf = iso(fin);
+      const pe = {}; L.forEach(it => { if (/prueba/i.test(it.ins.cat || '')) pe[it.g.id] = (pe[it.g.id] || 0) + 1; });
+      const junt = Object.entries(pe).filter(([, n]) => n > 1).map(([gid, n]) => `⚠ Se juntan ${n} pruebas escritas${C.gs.length > 1 ? ' de ' + e((C.gs.find(x => x.id === gid) || {}).name || '') : ''}`);
+      const hi = Object.entries(H).filter(([f]) => f >= k && f <= kf).map(([, t]) => ` <span class="tag" ${tagSt('#DDF2DD', '#1E6B2E')}>▶ ${t}</span>`).join('');
+      h += `<div class="card" style="margin:8px 0;${k === esta ? 'border:2px solid #1F3864' : ''}"><div class="row" style="align-items:center"><b>Semana del ${api.fmtDate(k)} al ${api.fmtDate(kf)}</b>${k === esta ? ' <span class="tag">esta semana</span>' : ''}${hi}${junt.map(t => ` <span class="tag warn">${t}</span>`).join('')}</div>
+        <table style="width:100%;margin-top:6px"><tbody>${L.map(it => { const [, bg, fg] = EST[it.k], d = D0(it.ins.date);
+          return `<tr><td style="width:80px;white-space:nowrap">${DIAS[(d.getDay() + 6) % 7]} ${api.fmtDate(it.ins.date)}</td><td class="l"><b>${e(it.ins.name)}</b>${C.gs.length > 1 ? ` <span class="muted">· ${e(it.g.name)}</span>` : ''} <span class="muted" style="font-size:12px">· ${e(it.ins.cat || '')} · ${PN(Number(it.ins.period) || 1)} eval.</span></td><td style="width:150px"><span class="tag" ${tagSt(bg, fg)}>${estTxt(it)}</span></td><td style="width:90px">${it.g === g0 ? `<button class="b sm" data-act="instGo" data-i="${e(it.ins.id)}">Registrar</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>`;
+    });
+    return h;
+  }
+
 
   /* ================= 10 · HOJA DE REGISTRO IMPRIMIBLE (PDF) ================= */
   async function hojaPdf(api, insId) {
@@ -419,7 +459,8 @@
         if (has(d.v) && full && u.xtQAuto !== false && (Number(u.xtQIdx) || 0) < g.students.length - 1) u.xtQIdx = (Number(u.xtQIdx) || 0) + 1;
         api.save(); api.render(); return;
       }
-      case 'xtProdView': u.xtProd = d.v === 'cal' ? 'cal' : 'lista'; api.save(); api.render(); return;
+      case 'xtCalV': u.xtCalV = d.v === 'sem' ? 'sem' : 'mes'; api.save(); api.render(); return;
+      case 'xtCalM': u.xtCalM = d.v || ''; api.save(); api.render(); return;
       case 'xtHoja': await hojaPdf(api, d.i); return;
       case 'xtAnaPdf': await analisisPdf(api); return;
       case 'xtRecIns': {
@@ -455,5 +496,5 @@
   }
 
   window.EXTRAS = { periodoDe, periodoHoy, fechasCard, fechaProducto, checkPeriodo, resumenTop, marcas, recTag, registroAviso,
-    viewRecup, quickBtn, quickView, fichaOpen, fichaBtn, prodToggle, calendario, analisis, onAct, onChange };
+    viewRecup, quickBtn, quickView, fichaOpen, fichaBtn, viewCal, analisis, onAct, onChange };
 })();

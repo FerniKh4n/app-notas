@@ -1,8 +1,11 @@
 /* Versión de APP Notas y novedades. Al publicar un cambio: subir el número y añadir una entrada arriba. */
 window.APP_VERSION = {
-  v: '2.1',
+  v: '2.1.1',
   fecha: '2027-01-01',
   novedades: [
+    { v: '2.1.1', fecha: '2027-01-01', cambios: [
+      'Nueva pestaña «Calendario» (antes estaba dentro de Productos). Vista de mes, como un calendario de pared, y vista por semanas. Cada producto sale en su día con el color de su estado (próximo, sin corregir, a medias, corregido); al pulsarlo vas a registrar sus notas. También marca hoy, el comienzo de cada evaluación (fechas de Ajustes) y los días en que se juntan pruebas escritas.'
+    ] },
     { v: '2.1', fecha: '2027-01-01', cambios: [
       'Nueva pestaña «Recuperaciones»: seguimiento del alumnado que suspendió una evaluación (entrega de resúmenes y ejercicios, nota de la prueba escrita y si la recupera). «Recuperada» sale en el Resumen y en el informe para familias.',
       'Cerrar una evaluación (en el Resumen): guarda las calificaciones entregadas en Pincel Ekade y marca con ⚠ las que cambien después. Al registrar notas de una evaluación cerrada, la app lo avisa.',

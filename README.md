@@ -118,7 +118,9 @@ Están en `site/extras.js` (`window.EXTRAS`), común a los tres cursos. Cada cur
 - **Análisis de resultados** (Informes): también en PDF; la valoración se guarda en `g.anaObs[evaluación]`.
 - **Ficha del alumno/a**: evolución (gráfica y criterios por evaluación) y atención a la diversidad (`div`, `dnote`, `brecha`,
   `adap`; las dos últimas rellenan el informe de suspenso).
-- **Hoja de registro** (Productos → Hoja) en PDF y **Calendario** de productos por semanas.
+- **Hoja de registro** (Productos → Hoja) en PDF.
+- **Calendario** (pestaña propia desde la 2.1.1, `viewCal`): vista mensual y por semanas, con el estado de cada producto, hoy y el comienzo
+  de cada evaluación. Guarda la vista en `state.ui.xtCalV` (`mes` / `sem`) y el mes en `state.ui.xtCalM`.
 
 Los PDF nuevos usan `RECUP.mkPdf` (en `informe-recup.js`): texto y tablas, sin librerías.
 
