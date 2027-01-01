@@ -1,8 +1,11 @@
 /* Versión de APP Notas y novedades. Al publicar un cambio: subir el número y añadir una entrada arriba. */
 window.APP_VERSION = {
-  v: '2.2',
+  v: '2.2.1',
   fecha: '2027-01-01',
   novedades: [
+    { v: '2.2.1', fecha: '2027-01-01', cambios: [
+      'La barra de arriba de cada curso (título, deshacer, guardado, grupo y botones) va en una sola línea en el ordenador: si no cabe, el título se acorta con «…» (entero al pasar el ratón). En el móvil, el desplegable del grupo ya no se sale de la pantalla.'
+    ] },
     { v: '2.2', fecha: '2027-01-01', cambios: [
       'Indicador de guardado arriba, en color: «✓ Guardado» con la hora, «Guardando…», o en rojo «⚠ No se ha guardado» / «⚠ Sin conexión». Si falla, se vuelve a intentar solo al recuperar la conexión.',
       'Deshacer: tras cada cambio sale abajo un aviso con «↶ Deshacer» durante unos segundos. 1.º ESO Tecnología tiene ahora también los botones ↶ ↷ y Ctrl+Z / Ctrl+Y, como los otros cursos.',

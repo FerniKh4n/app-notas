@@ -16,6 +16,14 @@ header.top{background:var(--navy);color:#fff;padding:10px 18px;display:flex;alig
 header.top h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.2px}
 header.top .sp{flex:1}
 header.top select,header.top button{font:inherit}
+header.top>#groupSel{max-width:100%;text-overflow:ellipsis}
+@media (min-width:900px){   /* cabecera en una sola línea: el título se acorta con «…» (entero al pasar el ratón) */
+  header.top{flex-wrap:nowrap;gap:10px}
+  header.top h1{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header.top .sp{flex:1 0 6px}
+  header.top>*:not(h1):not(.sp){flex-shrink:0;white-space:nowrap}
+  header.top>#groupSel{flex-shrink:1;min-width:140px;max-width:320px;text-overflow:ellipsis}
+}
 nav#tabs{background:#fff;border-bottom:1px solid var(--line);padding:0 12px;display:flex;gap:2px;flex-wrap:wrap}
 nav#tabs button{background:none;border:0;padding:11px 16px;font:inherit;font-weight:700;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent}
 nav#tabs button.on{color:var(--navy);border-bottom-color:var(--navy)}
@@ -125,7 +133,7 @@ td.tiecell{white-space:nowrap;text-align:left;padding:3px 6px}
 </head>
 <body>
 <header class="top noprint">
-  <h1>Registro de evaluación · LOMLOE Canarias · Tecnología y Digitalización 1.º ESO</h1>
+  <h1 title="Registro de evaluación · LOMLOE Canarias · Tecnología y Digitalización 1.º ESO">Registro de evaluación · LOMLOE Canarias · Tecnología y Digitalización 1.º ESO</h1>
   <div class="sp"></div>
   <button class="b sec sm" id="undoBtn" data-act="undo" title="Deshacer (Ctrl+Z)" disabled>↶</button><button class="b sec sm" id="redoBtn" data-act="redo" title="Rehacer (Ctrl+Y)" disabled>↷</button>
   <span id="saveInd"></span>
